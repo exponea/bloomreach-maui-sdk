@@ -65,3 +65,11 @@ When events are tracked and for any reason can not be sent to the server immedia
 
 ## Manual session tracking
 If you decide to opt out of our `AutomaticSessionTracking`, you can track sessions manually with `BloomreachSDK.TrackSessionStart()` and `BloomreachSDK.TrackSessionEnd()`.
+
+## 🔍 Track Token
+
+You can manually track token for Push notification receiving. Token is assigned to currently logged customer (with `indentifyCustomer` method).
+
+Invoking of this method will track a push token immediately regardless of SDK configuration for 'tokenTrackFrequency' (see [configuration](CONFIG.md))
+
+Every time, when app become active, SDK call verifyPushStatusAndTrackPushToken and track token.
