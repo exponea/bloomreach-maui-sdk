@@ -2,7 +2,7 @@
 //  MockExponea.swift
 //  BloomreachSDKMauiIOSTests
 //
-//  Created by Michal Severín on 20.09.2023.
+//  Created by Ankmara on 20.09.2023.
 //
 
 import ExponeaSDK

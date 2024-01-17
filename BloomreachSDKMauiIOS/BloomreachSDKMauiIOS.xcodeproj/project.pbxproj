@@ -19,6 +19,9 @@
 		313DA6F42A9CC86A00B49508 /* Customer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 313DA6F32A9CC86A00B49508 /* Customer.swift */; };
 		313DA6F62A9CD32700B49508 /* Int.swift in Sources */ = {isa = PBXBuildFile; fileRef = 313DA6F52A9CD32700B49508 /* Int.swift */; };
 		315601AF2A9F315900CD8F22 /* BloomreachSDKMauiIOSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 315601AE2A9F315900CD8F22 /* BloomreachSDKMauiIOSTests.swift */; };
+		315A7E002B4ED3C400984079 /* AnyCodable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 315A7DFF2B4ED3C400984079 /* AnyCodable.swift */; };
+		315A7E022B4ED3F800984079 /* AnyDecodable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 315A7E012B4ED3F800984079 /* AnyDecodable.swift */; };
+		315A7E042B4ED43200984079 /* AnyEncodable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 315A7E032B4ED43200984079 /* AnyEncodable.swift */; };
 		31AEEFE92ABAF9E8007E2F9E /* InAppMessageActionDelegateObject.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31AEEFE82ABAF9E8007E2F9E /* InAppMessageActionDelegateObject.swift */; };
 		31B6B7752AB877CA00B8BD2C /* Dictionary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31B6B7742AB877CA00B8BD2C /* Dictionary.swift */; };
 		31B6B7772AB8784F00B8BD2C /* PushNotificationManagerDelegateObject.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31B6B7762AB8784F00B8BD2C /* PushNotificationManagerDelegateObject.swift */; };
@@ -64,6 +67,9 @@
 		313DA6F52A9CD32700B49508 /* Int.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Int.swift; sourceTree = "<group>"; };
 		315601AC2A9F315900CD8F22 /* BloomreachSDKMauiIOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BloomreachSDKMauiIOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		315601AE2A9F315900CD8F22 /* BloomreachSDKMauiIOSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BloomreachSDKMauiIOSTests.swift; sourceTree = "<group>"; };
+		315A7DFF2B4ED3C400984079 /* AnyCodable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnyCodable.swift; sourceTree = "<group>"; };
+		315A7E012B4ED3F800984079 /* AnyDecodable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnyDecodable.swift; sourceTree = "<group>"; };
+		315A7E032B4ED43200984079 /* AnyEncodable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnyEncodable.swift; sourceTree = "<group>"; };
 		31AEEFE82ABAF9E8007E2F9E /* InAppMessageActionDelegateObject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppMessageActionDelegateObject.swift; sourceTree = "<group>"; };
 		31B6B7742AB877CA00B8BD2C /* Dictionary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dictionary.swift; sourceTree = "<group>"; };
 		31B6B7762AB8784F00B8BD2C /* PushNotificationManagerDelegateObject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationManagerDelegateObject.swift; sourceTree = "<group>"; };
@@ -197,6 +203,9 @@
 			children = (
 				550893692AB313DA00ABBEF5 /* BloomreachDataError.swift */,
 				55C4649F2AB1ED0200BB9CBF /* JsonDataParser.swift */,
+				315A7DFF2B4ED3C400984079 /* AnyCodable.swift */,
+				315A7E032B4ED43200984079 /* AnyEncodable.swift */,
+				315A7E012B4ED3F800984079 /* AnyDecodable.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -386,7 +395,6 @@
 			);
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests/Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/AnyCodable-FlightSchool/AnyCodable.framework",
 				"${BUILT_PRODUCTS_DIR}/ExponeaSDK/ExponeaSDK.framework",
 				"${BUILT_PRODUCTS_DIR}/ExponeaSDK-Notifications/ExponeaSDK_Notifications.framework",
 				"${BUILT_PRODUCTS_DIR}/SwiftSoup/SwiftSoup.framework",
@@ -395,7 +403,6 @@
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/AnyCodable.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExponeaSDK.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExponeaSDK_Notifications.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SwiftSoup.framework",
@@ -474,8 +481,10 @@
 				313DA6EC2A9CA5FD00B49508 /* String.swift in Sources */,
 				313DA6F42A9CC86A00B49508 /* Customer.swift in Sources */,
 				550893682AB313CD00ABBEF5 /* BloomreachMethodType.swift in Sources */,
+				315A7E002B4ED3C400984079 /* AnyCodable.swift in Sources */,
 				31B6B7752AB877CA00B8BD2C /* Dictionary.swift in Sources */,
 				550917172A8A57FA00ACED6C /* BloomreachSdkIOS.swift in Sources */,
+				315A7E042B4ED43200984079 /* AnyEncodable.swift in Sources */,
 				312E76D42AA334E100ECC118 /* Array+JSON.swift in Sources */,
 				313DA6F02A9CA70A00B49508 /* Double.swift in Sources */,
 				313DA6F22A9CC47D00B49508 /* Configuration.swift in Sources */,
@@ -492,6 +501,7 @@
 				31D74D412AF3DED200539720 /* BloomreachViewMethodType.swift in Sources */,
 				5508936A2AB313DA00ABBEF5 /* BloomreachDataError.swift in Sources */,
 				554C3FA02AC849E50023EAA8 /* BloomreachInvokable+FetchApi.swift in Sources */,
+				315A7E022B4ED3F800984079 /* AnyDecodable.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

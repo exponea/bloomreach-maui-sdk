@@ -2,7 +2,7 @@
 //  Dictionary.swift
 //  BloomreachSDKMauiIOS
 //
-//  Created by Michal Severín on 18.09.2023.
+//  Created by Ankmara on 18.09.2023.
 //
 
 import Foundation

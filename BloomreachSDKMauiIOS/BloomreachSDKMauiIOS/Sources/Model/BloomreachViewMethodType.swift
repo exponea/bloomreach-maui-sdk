@@ -2,7 +2,7 @@
 //  BloomreachViewMethodType.swift
 //  BloomreachSDKMauiIOS
 //
-//  Created by Michal Severín on 02.11.2023.
+//  Created by Ankmara on 02.11.2023.
 //
 
 import Foundation

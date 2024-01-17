@@ -5,7 +5,6 @@ target 'BloomreachSDKMauiIOS' do
   # Pods for BloomreachSDKMauiIOS
   pod "ExponeaSDK", "2.21.2"
   pod "ExponeaSDK-Notifications", "2.21.2"
-  pod "AnyCodable-FlightSchool", "0.6.0"
 
   target 'BloomreachSDKMauiIOSTests' do
     # Pods for testing

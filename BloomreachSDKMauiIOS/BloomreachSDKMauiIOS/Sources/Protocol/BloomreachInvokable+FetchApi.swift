@@ -7,7 +7,6 @@
 
 import Foundation
 import ExponeaSDK
-import AnyCodable
 
 // MARK: - FetchAPI
 
