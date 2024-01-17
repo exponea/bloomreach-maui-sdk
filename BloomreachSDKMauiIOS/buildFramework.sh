@@ -75,7 +75,7 @@ done
 
 # Some invalid definitions are produced, i.e. IAuthorizationProviderType so we need to update ApiDefinition manually
 # uncomment only occasionally
-#echo "Generating binding api definition and structs"
-#sharpie bind --sdk=iphoneos --output="./frameworks" --namespace="BloomreachSdkNativeiOS" --scope="$SWIFT_OUTPUT_PATH/$SWIFT_PROJECT_NAME.framework/Headers/" "$SWIFT_OUTPUT_PATH/$SWIFT_PROJECT_NAME.framework/Headers/$SWIFT_PROJECT_NAME-Swift.h"
+echo "Generating binding api definition and structs"
+sharpie bind --sdk=iphoneos16.4 --output="./frameworks" --namespace="BloomreachSdkNativeiOS" --scope="$SWIFT_OUTPUT_PATH/$SWIFT_PROJECT_NAME.framework/Headers/" "$SWIFT_OUTPUT_PATH/$SWIFT_PROJECT_NAME.framework/Headers/$SWIFT_PROJECT_NAME-Swift.h"
 
 echo "Done!"

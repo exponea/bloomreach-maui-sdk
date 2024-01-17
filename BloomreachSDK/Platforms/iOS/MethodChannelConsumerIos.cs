@@ -1,4 +1,4 @@
-﻿
+
 
 using Foundation;
 using UIKit;
@@ -21,6 +21,37 @@ namespace Bloomreach.Platforms.iOS
             return mauiResult;
         }
 
+
+        MethodMauiResultForView IMethodChannelConsumerPlatformSpecific.InvokeAsyncMethodForUIWithMethod(string method, string? data, Action<MethodMauiResult, Exception?> action)
+        {
+            var nativeResult = NativeSdk.InvokeAsyncMethodForUIWithMethod(method, data, delegate (BloomreachSdkNativeiOS.MethodResult nativeResult)
+            {
+                try
+                {
+                    var mauiResult = new MethodMauiResult(
+                        nativeResult.Success,
+                        nativeResult.Data,
+                        nativeResult.Error
+                    );
+                    action.Invoke(mauiResult, null);
+                }
+                catch (Exception e)
+                {
+                    action.Invoke(
+                        new MethodMauiResult(false, "", $"Native {method} failed, see logs"),
+                        e
+                    );
+                }
+            });
+            var mauiResult = new MethodMauiResultForView(
+                nativeResult.Success,
+                nativeResult.Data,
+                nativeResult.Error
+            );
+            return mauiResult;
+        }
+
+  
         void IMethodChannelConsumerPlatformSpecific.InvokeMethodAsync(string method, string? data, Action<MethodMauiResult, Exception?> action)
         {
             try

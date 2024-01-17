@@ -39,7 +39,7 @@ public class BloomreachSdkIOS: NSObject, BloomreachInvokable {
 
     @objc
     public static var instance = BloomreachSdkIOS()
-
+    
     var notificationService: ExponeaNotificationService?
 
     public var exponeaSDK: ExponeaType = Exponea.shared
@@ -61,7 +61,7 @@ public class BloomreachSdkIOS: NSObject, BloomreachInvokable {
     ) {
         return parseAsync(method: method, params: params, done: done)
     }
-
+    
     @objc
     public func invokeMethodForUI(method: String?, params: String?) -> MethodResultForUI {
         switch method {
@@ -72,6 +72,11 @@ public class BloomreachSdkIOS: NSObject, BloomreachInvokable {
         }
     }
 
+    @objc
+    public func invokeAsyncMethodForUI(method: String?, params: String?, done: @escaping (MethodResult) -> Void) -> MethodResultForUI {
+        parseAsyncMethodForUI(method: method, params: params, done: done)
+    }
+    
     @objc
     public func handleRemoteMessage(
         appGroup: String,

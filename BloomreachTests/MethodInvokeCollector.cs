@@ -62,6 +62,28 @@ public class MethodInvokeCollector : IMethodChannelConsumerPlatformSpecific
         return FindMethodResultForUiMethod(method);
     }
 
+
+    public MethodMauiResultForView InvokeInvokeMethodForUIWithMethod(string method, string? data, Action<MethodMauiResult, Exception?> action)
+    {
+        _invokedMethods.Add(new MethodInvoke(method, data));
+        Task.Run(() =>
+        {
+            MethodMauiResult result;
+            Exception? exception = null;
+            try
+            {
+                result = FindMethodResultForMethod(method);
+            }
+            catch (Exception e)
+            {
+                exception = e;
+                result = new MethodMauiResult(false, "", $"Registered result for {method} failed");
+            }
+            action.Invoke(result, exception);
+        });
+        return FindMethodResultForUiMethod(method);
+    }
+
     public void InvokeMethodAsync(string method, string? data, Action<MethodMauiResult, Exception?> action)
     {
         _invokedMethods.Add(new MethodInvoke(method, data));
@@ -234,5 +256,10 @@ public class MethodInvokeCollector : IMethodChannelConsumerPlatformSpecific
     public void RegisterDefaultMethodResult(MethodMauiResult defaultResult)
     {
         this.DefaultMethodResult = defaultResult;
+    }
+
+    MethodMauiResultForView IMethodChannelConsumerPlatformSpecific.InvokeAsyncMethodForUIWithMethod(string method, string? data, Action<MethodMauiResult, Exception?> action)
+    {
+        throw new NotImplementedException();
     }
 }

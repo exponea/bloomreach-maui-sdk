@@ -362,7 +362,7 @@ public class AppInboxApiTests
             BackgroundColor = "#00FF00",
             BorderRadius = "20px",
             Enabled = true,
-            ShowIcon = "random.png",
+            ShowIcon = null,
             TextColor = "#FF0000",
             TextOverride = "Test unit",
             TextSize = "20sp",

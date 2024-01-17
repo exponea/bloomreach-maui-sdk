@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+
 using Bloomreach;
 using Bloomreach.View;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Embedding;
+using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
 using Microsoft.Maui.Storage;
 #if IOS
@@ -15,7 +17,6 @@ namespace ExampleApp;
 
 public partial class MainPage : ContentPage
 {
-    
     public MainPage()
     {
         InitializeComponent();
@@ -25,10 +26,12 @@ public partial class MainPage : ContentPage
         SessionEndButton.IsVisible = !Bloomreach.BloomreachSDK.IsAutomaticSessionTracking();
         CustomizeAppInboxStyle();
         var appInbox = Bloomreach.BloomreachSDK.GetAppInboxButton();
+
         if (appInbox != null)
         {
             AppInboxTargetLayout.Add(appInbox);
         }
+
         RegisterCustomizedInAppHandler();
     }
 
@@ -74,6 +77,11 @@ public partial class MainPage : ContentPage
                 }
             }
         );
+    }
+
+    async void OpenContentBlock(object sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new ContentBlockView());
     }
 
     async void ShowConfiguration(object sender, EventArgs e)

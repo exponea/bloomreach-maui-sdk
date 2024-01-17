@@ -11,6 +11,7 @@ namespace Bloomreach.Platforms.Android
             Platform.CurrentActivity ?? Platform.AppContext
         );
 
+
         MethodMauiResult IMethodChannelConsumerPlatformSpecific.InvokeMethod(string method, string? data)
         {
             var nativeResult = NativeSdk.InvokeMethod(method, data);
@@ -20,6 +21,11 @@ namespace Bloomreach.Platforms.Android
                 nativeResult.Error
             );
             return mauiResult;
+        }
+
+        MethodMauiResultForView IMethodChannelConsumerPlatformSpecific.InvokeAsyncMethodForUIWithMethod(string method, string? data, Action<MethodMauiResult, Exception?> action)
+        {
+            return new MethodMauiResultForView(false, null, "");
         }
 
         void IMethodChannelConsumerPlatformSpecific.InvokeMethodAsync(string method, string? data, Action<MethodMauiResult, Exception?> action)

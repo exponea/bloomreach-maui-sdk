@@ -1,6 +1,6 @@
 PODS:
   - AnyCodable-FlightSchool (0.6.0)
-  - ExponeaSDK (2.18.0):
+  - ExponeaSDK (2.21.1):
     - SwiftSoup (= 2.6.1)
   - ExponeaSDK-Notifications (2.18.0)
   - Nimble (10.0.0)
@@ -9,7 +9,7 @@ PODS:
 
 DEPENDENCIES:
   - AnyCodable-FlightSchool (= 0.6.0)
-  - ExponeaSDK (= 2.18.0)
+  - ExponeaSDK (= 2.21.1)
   - ExponeaSDK-Notifications (= 2.18.0)
   - Nimble
   - Quick
@@ -25,12 +25,12 @@ SPEC REPOS:
 
 SPEC CHECKSUMS:
   AnyCodable-FlightSchool: 7f109e39278ee0c6d02506530e930e7cff1aa07c
-  ExponeaSDK: 9dd54f7d073beddc7d5ab191e8737fb56fc48ba1
+  ExponeaSDK: bbe6c205db2dd73ef6d2032f0113c8afbc2cb0f4
   ExponeaSDK-Notifications: 60c9ec6c9f0766e7d962aae0127cabf803545295
   Nimble: 5316ef81a170ce87baf72dd961f22f89a602ff84
   Quick: 749aa754fd1e7d984f2000fe051e18a3a9809179
   SwiftSoup: 5dd2c1b06afc964f30d99894af6ede22ede627aa
 
-PODFILE CHECKSUM: 764442533afbc49732988448fbb7aa89cb16b0f2
+PODFILE CHECKSUM: 0f7f30ad2274acbaaef7f328197ff2d06a22db33
 
-COCOAPODS: 1.11.3
+COCOAPODS: 1.13.0

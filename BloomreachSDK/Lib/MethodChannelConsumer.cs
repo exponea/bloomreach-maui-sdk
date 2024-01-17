@@ -5,6 +5,7 @@ using UIKit;
 using UserNotifications;
 #endif
 
+
 namespace Bloomreach
 {
     public class MethodMauiResultForView
@@ -97,6 +98,27 @@ namespace Bloomreach
             });
         }
 
+
+        internal virtual object? InvokeAsyncMethodForUIWithMethod(string method, string? data, Action<MethodMauiResult?, Exception?> action)
+        {
+            return _channelInternal?.InvokeAsyncMethodForUIWithMethod(method, data, (result, exception) =>
+            {
+                try
+                {
+                    action.Invoke(result, exception);
+                    if (result?.Success == false)
+                    {
+                        BloomreachSDK.ThrowOrLog(new Exception($"Method {method} return failure status, see logs"));
+                    }
+                }
+                catch (Exception e)
+                {
+                    action.Invoke(null, e);
+                }
+            });
+        }
+
+
         internal virtual object? InvokeUiMethod(string method, string? data)
         {
             try
@@ -179,5 +201,6 @@ namespace Bloomreach
         MethodMauiResult InvokeMethod(string method, string? data);
         void InvokeMethodAsync(string method, string? data, Action<MethodMauiResult, Exception?> action);
         MethodMauiResultForView InvokeUiMethod(string method, string? data);
+        MethodMauiResultForView InvokeAsyncMethodForUIWithMethod(string method, string? data, Action<MethodMauiResult, Exception?> action);
     }
 }

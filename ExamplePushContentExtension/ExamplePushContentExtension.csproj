@@ -17,14 +17,14 @@
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
         <WarningLevel>4</WarningLevel>
         <CreatePackage>false</CreatePackage>
-        <CodesignProvision>Exponea iOS SDK Example App Notification Content</CodesignProvision>
-        <CodesignKey>Apple Development: Adam Mihalik (9ZX7RBSVJF)</CodesignKey>
+        <CodesignProvision>VS: com.exponea.ExponeaSDK-Example2.ExampleNotificationContent Development</CodesignProvision>
+        <CodesignKey>Apple Development: Michal Severin (7ZYMT22876)</CodesignKey>
         <DeviceSpecificBuild>true</DeviceSpecificBuild>
     </PropertyGroup>
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
         <CreatePackage>false</CreatePackage>
-        <CodesignProvision>Exponea iOS SDK Example App Notification Content</CodesignProvision>
-        <CodesignKey>Apple Development: Adam Mihalik (9ZX7RBSVJF)</CodesignKey>
+        <CodesignProvision>VS: com.exponea.ExponeaSDK-Example2.ExampleNotificationContent Development</CodesignProvision>
+        <CodesignKey>Apple Development: Michal Severin (7ZYMT22876)</CodesignKey>
         <DeviceSpecificBuild>true</DeviceSpecificBuild>
     </PropertyGroup>
     <PropertyGroup Condition=" '$(Platform)' == 'iPhoneSimulator' ">

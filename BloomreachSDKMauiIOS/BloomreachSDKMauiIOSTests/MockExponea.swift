@@ -10,6 +10,39 @@ import Foundation
 import Nimble
 
 class MockExponea: ExponeaType {
+    
+    func trackInAppContentBlockClick(placeholderId: String, action: ExponeaSDK.InAppContentBlockAction, message: ExponeaSDK.InAppContentBlockResponse) {
+        
+    }
+    
+    func trackInAppContentBlockClickWithoutTrackingConsent(placeholderId: String, action: ExponeaSDK.InAppContentBlockAction, message: ExponeaSDK.InAppContentBlockResponse) {
+        
+    }
+    
+    func trackInAppContentBlockClose(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse) {
+        
+    }
+    
+    func trackInAppContentBlockCloseWithoutTrackingConsent(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse) {
+        
+    }
+    
+    func trackInAppContentBlockShown(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse) {
+        
+    }
+    
+    func trackInAppContentBlockShownWithoutTrackingConsent(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse) {
+        
+    }
+    
+    func trackInAppContentBlockError(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse, errorMessage: String) {
+        
+    }
+    
+    func trackInAppContentBlockErrorWithoutTrackingConsent(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse, errorMessage: String) {
+        
+    }
+    
 
     var inAppContentBlocksManager: ExponeaSDK.InAppContentBlocksManagerType?
 

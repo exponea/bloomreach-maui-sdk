@@ -12,6 +12,7 @@ public protocol BloomreachInvokable {
     var exponeaSDK: ExponeaType { get set }
     func parse(method: String?, params: String?) -> MethodResult
     func parseAsync(method: String?, params: String?, done: @escaping (MethodResult) -> Void)
+    func parseAsyncMethodForUI(method: String?, params: String?, done: @escaping (MethodResult) -> Void) -> MethodResultForUI
 
     // MARK: - Base
     func anonymize(data: [String: Any]) -> MethodResult
@@ -85,6 +86,18 @@ public protocol BloomreachInvokable {
 }
 
 public extension BloomreachInvokable {
+    func parseAsyncMethodForUI(method: String?, params: String?, done: @escaping (MethodResult) -> Void) -> MethodResultForUI {
+        switch BloomreachViewMethodType(method: method, params: params) {
+        case let .fetchStaticContentBlock(data):
+            guard let placeholder = data else { return .failure("Invalid id") }
+            return .success(StaticInAppContentBlockView(placeholder: placeholder) { height in
+                done(.success("\(height)"))
+            })
+        case .unsupported:
+            return .failure("Unsupported")
+        }
+    }
+
     func parseAsync(method: String?, params: String?, done: @escaping TypeBlock<MethodResult>) {
         switch BloomreachAsyncMethodType(method: method, params: params, asyncBlock: done) {
         case let .flushData(data):

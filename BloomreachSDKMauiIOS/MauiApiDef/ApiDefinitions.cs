@@ -40,9 +40,17 @@ namespace BloomreachSdkNativeiOS
 		[Export ("invokeMethodAsyncWithMethod:params:done:")]
 		void InvokeMethodAsyncWithMethod ([NullAllowed] string method, [NullAllowed] string @params, Action<MethodResult> done);
 
+        // @property (copy, nonatomic) void (^ _Nullable)(CGFloat) contentCompletion;
+        [NullAllowed, Export ("contentCompletion", ArgumentSemantic.Copy)]
+        Action<nfloat> ContentCompletion { get; set; }
+
 		// -(MethodResultForUI * _Nonnull)invokeMethodForUIWithMethod:(NSString * _Nullable)method params:(NSString * _Nullable)params __attribute__((warn_unused_result("")));
 		[Export ("invokeMethodForUIWithMethod:params:")]
 		MethodResultForUI InvokeMethodForUIWithMethod ([NullAllowed] string method, [NullAllowed] string @params);
+
+        // -(MethodResultForUI * _Nonnull)invokeAsyncMethodForUIWithMethod:(NSString * _Nullable)method params:(NSString * _Nullable)params done:(void (^ _Nonnull)(MethodResult * _Nonnull))done __attribute__((warn_unused_result("")));
+        [Export ("invokeAsyncMethodForUIWithMethod:params:done:")]
+        MethodResultForUI InvokeAsyncMethodForUIWithMethod ([NullAllowed] string method, [NullAllowed] string @params, Action<MethodResult> done);
 
 		// -(MethodResult * _Nonnull)handleRemoteMessageWithAppGroup:(NSString * _Nonnull)appGroup notificationRequest:(UNNotificationRequest * _Nonnull)notificationRequest handler:(void (^ _Nonnull)(UNNotificationContent * _Nonnull))handler __attribute__((warn_unused_result("")));
 		[Export ("handleRemoteMessageWithAppGroup:notificationRequest:handler:")]

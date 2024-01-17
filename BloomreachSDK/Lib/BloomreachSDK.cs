@@ -9,9 +9,9 @@ using Foundation;
 
 namespace Bloomreach
 {
-	public class BloomreachSDK
-	{
-        
+    public class BloomreachSDK
+    {
+
         private static bool _safeMode = true;
 
         public static BloomreachSDK Instance = new BloomreachSDK();
@@ -500,6 +500,7 @@ namespace Bloomreach
                 {
                     ThrowOrLog(e);
                 }
+
             });
         }
 
@@ -538,10 +539,15 @@ namespace Bloomreach
         {
             return GetAppInboxNativeButton() == null ? null : new AppInboxButton();
         }
-        
+
         internal static object? GetAppInboxNativeButton()
         {
             return Instance.Channel.InvokeUiMethod("GetAppInboxButton", null);
+        }
+
+        public static object? GetNativeStaticContentBlockView(string placeholer, Action<MethodMauiResult?, Exception?> action)
+        {
+            return Instance.Channel.InvokeAsyncMethodForUIWithMethod("GetStaticContentBlockView", placeholer, action);
         }
 
         public static void SetAppInboxProvider(AppInboxStyle style)

@@ -24,6 +24,7 @@
                         Clicked="SessionEnd" />
                 <Button BackgroundColor="#fed500" Text="Anonymize" Clicked="Anonymize" />
                 <Button BackgroundColor="#fed500" Text="Flush" Clicked="Flush" />
+                <Button BackgroundColor="#fed500" Text="ContentBlock" Clicked="OpenContentBlock" />
                 <Button Text="Identify Customer" Clicked="IdentifyCustomer" />
                 <StackLayout x:Name="AppInboxTargetLayout"/>
                 <Button Text="Fetch AppInbox" Clicked="Fetch_AppInbox_ClickedAsync"/>
