@@ -13,7 +13,7 @@ Before using most of the SDK functionality, you'll need to configure Bloomreach 
 #### Authorization
 
 * Bloomreach **public** key.
-* For more information, please see [Exponea API documentation](https://docs.exponea.com/reference#access-keys)
+* For more information, please see [Exponea API documentation](https://documentation.bloomreach.com/engagement/reference/welcome#access-keys)
 
 #### BaseURL
 
