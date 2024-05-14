@@ -9,7 +9,7 @@ public partial class ContentBlockView : ContentPage
 {
 
 #if IOS
-    StaticViewControlView contentBlock = new StaticViewControlView("example_top");
+    InAppContentBlockPlaceholder contentBlock = new InAppContentBlockPlaceholder("example_top");
 #endif
 
     public ContentBlockView()
