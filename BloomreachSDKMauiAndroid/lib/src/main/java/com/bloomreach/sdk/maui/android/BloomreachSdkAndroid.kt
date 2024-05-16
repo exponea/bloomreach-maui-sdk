@@ -23,6 +23,7 @@ import getCustomerCookie
 import getDefaultProperties
 import getFlushMode
 import getFlushPeriod
+import getInAppContentBlocksPlaceholder
 import getLogLevel
 import getSessionTimeout
 import getTokenTrackFrequency
@@ -204,6 +205,23 @@ class BloomreachSdkAndroid(
     fun invokeMethodForUI(method: String?, params: String?): MethodResultForView = runCatching {
         val methodResult = when (method) {
             "GetAppInboxButton" -> this.getAppInboxButton(context)
+            else -> {
+                throw BloomreachUnsupportedException("Method $method is currently unsupported")
+            }
+        }
+        return@runCatching methodResult
+    }.returnOnException { t ->
+        MethodResultForView.failure("Method $method failed: ${t.localizedMessage ?: t.javaClass.name}")
+    }
+
+    @Suppress("unused")
+    fun invokeMethodAsyncForUI(method: String?, params: String?, callback: (MethodResult) -> Unit): MethodResultForView = runCatching {
+        val methodResult = when (method) {
+            "GetInAppContentBlocksPlaceholder" -> this.getInAppContentBlocksPlaceholder(params, context) { newHeight ->
+                runCatching {
+                    callback(MethodResult.success(serializeData(newHeight)))
+                }.logOnException()
+            }
             else -> {
                 throw BloomreachUnsupportedException("Method $method is currently unsupported")
             }

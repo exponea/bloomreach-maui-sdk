@@ -18,7 +18,7 @@ public enum BloomreachViewMethodType {
             return
         }
         switch methodName.lowercased() {
-        case "getstaticcontentblockview":
+        case "getinappcontentblocksplaceholder":
             self = .fetchStaticContentBlock(data: params)
         default:
             self = .unsupported

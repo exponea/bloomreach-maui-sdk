@@ -16,19 +16,19 @@ public class InAppContentBlockPlaceholder : View
     }
 }
 
-public partial class StaticViewHandler {}
+public partial class InAppContentBlockPlaceholderHandler { }
 
 #if IOS
 
-public partial class StaticViewHandler : ViewHandler<InAppContentBlockPlaceholder, UIView>
+public partial class InAppContentBlockPlaceholderHandler : ViewHandler<InAppContentBlockPlaceholder, UIView>
 {
 
-    public StaticViewHandler() : base(PropertyMapper) {}
+    public InAppContentBlockPlaceholderHandler() : base(PropertyMapper) {}
 
     UIView contentBlock = new UIView();
 
-    public static IPropertyMapper<InAppContentBlockPlaceholder, StaticViewHandler> PropertyMapper =
-        new PropertyMapper<InAppContentBlockPlaceholder, StaticViewHandler>(ViewHandler.ViewMapper)
+    public static IPropertyMapper<InAppContentBlockPlaceholder, InAppContentBlockPlaceholderHandler> PropertyMapper =
+        new PropertyMapper<InAppContentBlockPlaceholder, InAppContentBlockPlaceholderHandler>(ViewHandler.ViewMapper)
         {
 
         };
@@ -40,7 +40,7 @@ public partial class StaticViewHandler : ViewHandler<InAppContentBlockPlaceholde
 
     protected override UIView CreatePlatformView()
     {
-        var data = (MethodMauiResultForView)Bloomreach.BloomreachSDK.GetNativeStaticContentBlockView(VirtualView.placeholder, (result, exception) =>
+        var data = (MethodMauiResultForView)Bloomreach.BloomreachSDK.GetInAppContentBlocksPlaceholder(VirtualView.placeholder, (result, exception) =>
         {
             var data = result.Data;
             float height = (float)Convert.ToDouble(data);

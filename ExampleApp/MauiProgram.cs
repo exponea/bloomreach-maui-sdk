@@ -18,7 +18,7 @@ public static class MauiProgram
 			})
             .ConfigureMauiHandlers(handlers =>
             {
-				handlers.AddHandler(typeof(InAppContentBlockPlaceholder), typeof(StaticViewHandler));
+				handlers.AddHandler(typeof(InAppContentBlockPlaceholder), typeof(InAppContentBlockPlaceholderHandler));
             }); 
         return builder.Build();
 	}

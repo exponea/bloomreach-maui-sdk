@@ -25,7 +25,30 @@ namespace Bloomreach.Platforms.Android
 
         MethodMauiResultForView IMethodChannelConsumerPlatformSpecific.InvokeAsyncMethodForUIWithMethod(string method, string? data, Action<MethodMauiResult, Exception?> action)
         {
-            return new MethodMauiResultForView(false, null, "");
+            var nativeSyncResult = NativeSdk.InvokeMethodAsyncForUI(method, data, new KotlinCallback<MethodResult>((nativeResult) =>
+            {
+                try
+                {
+                    var mauiResult = new MethodMauiResult(
+                        nativeResult.Success,
+                        nativeResult.Data,
+                        nativeResult.Error
+                    );
+                    action.Invoke(mauiResult, null);
+                }
+                catch (Exception e)
+                {
+                    action.Invoke(
+                        new MethodMauiResult(false, "", $"Native {method} failed, see logs"),
+                        e
+                    );
+                }
+            }));
+            return new MethodMauiResultForView(
+                nativeSyncResult.Success,
+                nativeSyncResult.Data,
+                nativeSyncResult.Error
+            );
         }
 
         void IMethodChannelConsumerPlatformSpecific.InvokeMethodAsync(string method, string? data, Action<MethodMauiResult, Exception?> action)
