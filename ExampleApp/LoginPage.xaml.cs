@@ -39,7 +39,7 @@ public partial class LoginPage : ContentPage
             AutomaticPushNotification = true,
             AdvancedAuthEnabled = false
         };
-
+        config.InAppContentBlockPlaceholdersAutoLoad = new List<string> { "example_top" };
         Bloomreach.BloomreachSDK.Configure(config);
         var flushModeSelected = (FlushMode)FlushMode.SelectedItem;
         Bloomreach.BloomreachSDK.SetFlushMode(flushModeSelected);

@@ -95,7 +95,10 @@ automatically send `session_start` and `session_end` events to Bloomreach API
 If true, push notification registration and push token tracking are only done if the device is authorized to display push notifications. Unless you're using silent notifications, keep the default value `true`.
 
 #### AppGroup (Working on iOS)
- App group used for communication between the main app and notification extensions. AppGroup is a required field for Rich push notification setup.
+App group used for communication between the main app and notification extensions. AppGroup is a required field for Rich push notification setup.
+
+#### InAppContentBlockPlaceholdersAutoLoad
+Prefetchs in-app content blocks for specific placeholders to make them display as soon as possible
 
 #### Example
 ``` csharp

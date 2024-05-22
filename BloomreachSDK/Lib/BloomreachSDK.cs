@@ -545,9 +545,31 @@ namespace Bloomreach
             return Instance.Channel.InvokeUiMethod("GetAppInboxButton", null);
         }
 
-        public static object? GetInAppContentBlocksPlaceholder(string placeholer, Action<MethodMauiResult?, Exception?> action)
+        internal static object? GetInAppContentBlocksPlaceholder(string placeholer, bool invokeDefault, Action<InAppContentBlockNativeData> action)
         {
-            return Instance.Channel.InvokeAsyncMethodForUIWithMethod("GetInAppContentBlocksPlaceholder", placeholer, action);
+            var configurationData = new Dictionary<string, object>()
+            {
+                { "placeholderId", placeholer },
+                { "invokeDefault", invokeDefault }
+            };
+            return Instance.Channel.InvokeAsyncMethodForUIWithMethod(
+                "GetInAppContentBlocksPlaceholder",
+                ConverterUtils.SerializeInput(configurationData),
+                (nativeActionResult, exception) => {
+                    if (exception != null)
+                    {
+                        ThrowOrLog(exception);
+                        return;
+                    }
+                    if (nativeActionResult == null)
+                    {
+                        Log("Native InAppCB action got empty in app message data");
+                        return;
+                    }
+                    var nativeActionData = ConverterUtils.DeserializeOutput<InAppContentBlockNativeData>(nativeActionResult?.Data);
+                    action(nativeActionData);
+                }
+            );
         }
 
         public static void SetAppInboxProvider(AppInboxStyle style)
@@ -731,6 +753,96 @@ namespace Bloomreach
                 ConverterUtils.SerializeInput(options),
                 new List<CustomerRecommendation>()
             );
+        }
+        
+        public static void TrackInAppContentBlockClick(string placeholderId, InAppContentBlockAction action, InAppContentBlock contentBlock)
+        {
+            var trackData = new Dictionary<string, object>()
+            {
+                { "placeholderId", placeholderId },
+                { "action", action },
+                { "contentBlock", contentBlock },
+            };
+            Instance.Channel.InvokeMethod("TrackInAppContentBlockClick", ConverterUtils.SerializeInput(trackData));
+        }
+        
+        public static void TrackInAppContentBlockClickWithoutTrackingConsent(string placeholderId, InAppContentBlockAction action, InAppContentBlock contentBlock)
+        {
+            var trackData = new Dictionary<string, object>()
+            {
+                { "placeholderId", placeholderId },
+                { "action", action },
+                { "contentBlock", contentBlock },
+            };
+            Instance.Channel.InvokeMethod("TrackInAppContentBlockClickWithoutTrackingConsent", ConverterUtils.SerializeInput(trackData));
+        }
+        
+        public static void TrackInAppContentBlockClose(string placeholderId, InAppContentBlock contentBlock)
+        {
+            var trackData = new Dictionary<string, object>()
+            {
+                { "placeholderId", placeholderId },
+                { "contentBlock", contentBlock },
+            };
+            Instance.Channel.InvokeMethod("TrackInAppContentBlockClose", ConverterUtils.SerializeInput(trackData));
+        }
+        
+        public static void TrackInAppContentBlockCloseWithoutTrackingConsent(string placeholderId, InAppContentBlock contentBlock)
+        {
+            var trackData = new Dictionary<string, object>()
+            {
+                { "placeholderId", placeholderId },
+                { "contentBlock", contentBlock },
+            };
+            Instance.Channel.InvokeMethod("TrackInAppContentBlockCloseWithoutTrackingConsent", ConverterUtils.SerializeInput(trackData));
+        }
+        
+        public static void TrackInAppContentBlockShown(string placeholderId, InAppContentBlock contentBlock)
+        {
+            var trackData = new Dictionary<string, object>()
+            {
+                { "placeholderId", placeholderId },
+                { "contentBlock", contentBlock },
+            };
+            Instance.Channel.InvokeMethod("TrackInAppContentBlockShown", ConverterUtils.SerializeInput(trackData));
+        }
+        
+        public static void TrackInAppContentBlockShownWithoutTrackingConsent(string placeholderId, InAppContentBlock contentBlock)
+        {
+            var trackData = new Dictionary<string, object>()
+            {
+                { "placeholderId", placeholderId },
+                { "contentBlock", contentBlock },
+            };
+            Instance.Channel.InvokeMethod("TrackInAppContentBlockShownWithoutTrackingConsent", ConverterUtils.SerializeInput(trackData));
+        }
+        
+        public static void TrackInAppContentBlockError(string placeholderId, InAppContentBlock? contentBlock, string errorMessage)
+        {
+            var trackData = new Dictionary<string, object>()
+            {
+                { "placeholderId", placeholderId },
+                { "errorMessage", errorMessage },
+            };
+            if (contentBlock != null)
+            {
+                trackData["contentBlock"] = contentBlock;
+            }
+            Instance.Channel.InvokeMethod("TrackInAppContentBlockError", ConverterUtils.SerializeInput(trackData));
+        }
+        
+        public static void TrackInAppContentBlockErrorWithoutTrackingConsent(string placeholderId, InAppContentBlock? contentBlock, string errorMessage)
+        {
+            var trackData = new Dictionary<string, object>()
+            {
+                { "placeholderId", placeholderId },
+                { "errorMessage", errorMessage },
+            };
+            if (contentBlock != null)
+            {
+                trackData["contentBlock"] = contentBlock;
+            }
+            Instance.Channel.InvokeMethod("TrackInAppContentBlockErrorWithoutTrackingConsent", ConverterUtils.SerializeInput(trackData));
         }
 
         internal static void ThrowOrLog(Exception exception)

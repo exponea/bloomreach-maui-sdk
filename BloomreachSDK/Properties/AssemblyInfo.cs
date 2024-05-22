@@ -27,3 +27,5 @@ using System.Runtime.CompilerServices;
 [assembly: Android.App.MetaData("BloomreachMauiSDK", Value = "true")]
 [assembly: Android.App.MetaData("BloomreachMauiSDKVersion", Value = "1.0.0")]
 #endif
+
+[assembly:InternalsVisibleTo("BloomreachTests")]

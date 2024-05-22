@@ -101,21 +101,34 @@ namespace Bloomreach
 
         internal virtual object? InvokeAsyncMethodForUIWithMethod(string method, string? data, Action<MethodMauiResult?, Exception?> action)
         {
-            return _channelInternal?.InvokeAsyncMethodForUIWithMethod(method, data, (result, exception) =>
+            try
             {
-                try
+                var result = _channelInternal?.InvokeAsyncMethodForUIWithMethod(method, data, (result, exception) =>
                 {
-                    action.Invoke(result, exception);
-                    if (result?.Success == false)
+                    try
                     {
-                        BloomreachSDK.ThrowOrLog(new Exception($"Method {method} return failure status, see logs"));
+                        action.Invoke(result, exception);
+                        if (result?.Success == false)
+                        {
+                            BloomreachSDK.ThrowOrLog(new Exception($"Method {method} return failure status, see logs"));
+                        }
                     }
-                }
-                catch (Exception e)
+                    catch (Exception e)
+                    {
+                        action.Invoke(null, e);
+                    }
+                });
+                if (result?.Success == false)
                 {
-                    action.Invoke(null, e);
+                    BloomreachSDK.ThrowOrLog(new Exception($"Method {method} return failure status, see logs"));
                 }
-            });
+                return result?.Data;
+            }
+            catch (Exception e)
+            {
+                BloomreachSDK.ThrowOrLog(e);
+                return null;
+            }
         }
 
 

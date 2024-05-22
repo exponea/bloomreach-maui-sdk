@@ -37,6 +37,7 @@ namespace Bloomreach
         // ReSharper disable once InconsistentNaming
         public bool? RequirePushAuthorization { get; set; }
         public string? AppGroup { get; set; }
+        public List<string>? InAppContentBlockPlaceholdersAutoLoad { get; set; }
     }
 }
 

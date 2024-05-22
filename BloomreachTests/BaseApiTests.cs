@@ -144,6 +144,7 @@ public class BaseApiTests
                 "https://url.com"
             )            
         });
+        config.InAppContentBlockPlaceholdersAutoLoad = new List<string> { "example_top" };
         BloomreachSDK.Configure(config);
         _methodCollector.VerifyMethodCalled("Configure");
         _methodCollector.VerifyMethodInput("Configure", TestUtils.ReadFile("Configure_FullConfiguration_Input"));

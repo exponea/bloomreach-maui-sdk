@@ -3,7 +3,6 @@
 	<PropertyGroup>
 		<PackageId>BloomreachSDK</PackageId>
 		<PackageVersion>1.0.0</PackageVersion>
-		<ReleaseVersion>1.0.0</ReleaseVersion>
 		<Authors>Bloomreach</Authors>
 		<Title>BloomreachSDK</Title>
 		<Description>Bloomreach SDK allows your application to interact with the Bloomreach Customer Data &amp; Experience Platform. Bloomreach empowers B2C marketers to raise conversion rates, improve acquisition ROI, and maximize customer lifetime value.</Description>
@@ -61,6 +60,7 @@
 	  <None Remove="Platforms\iOS\" />
 	  <None Remove="Lib\" />
 	  <None Remove="Lib\Models\" />
+	  <None Remove="Lib\Callbacks\" />
 	</ItemGroup>
 	<ItemGroup Condition="$(TargetFramework.StartsWith('net6.0-android')) != true">
 		<Compile Remove="**\Android\**\*.cs" />
@@ -150,6 +150,9 @@
 	</ItemGroup>
 	<ItemGroup>
 	  <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="Lib\Callbacks\" />
 	</ItemGroup>
 </Project>
 

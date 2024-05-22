@@ -154,7 +154,8 @@ class BaseApiTests : TestsBase() {
                     pushChannelName = "notifs",
                     pushChannelDescription = "push desc",
                     pushChannelId = "pushChanId",
-                    pushNotificationImportance = 2
+                    pushNotificationImportance = 2,
+                    inAppContentBlockPlaceholdersAutoLoad = listOf("example_top")
                 )
             )
         }
