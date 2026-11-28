@@ -10,7 +10,7 @@ namespace ExampleApp
         {
         }
 
-        public string AuthorizationToken => CustomerTokenStorage.INSTANCE.RetrieveJwtToken();
+        public string? AuthorizationToken => CustomerTokenStorage.INSTANCE.RetrieveJwtToken();
 
     }
 

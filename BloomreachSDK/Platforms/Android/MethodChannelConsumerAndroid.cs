@@ -5,7 +5,7 @@ using Object = Java.Lang.Object;
 
 namespace Bloomreach.Platforms.Android
 {
-	internal class MethodChannelConsumerAndroid : IMethodChannelConsumerPlatformSpecific
+    internal class MethodChannelConsumerAndroid : IMethodChannelConsumerPlatformSpecific
     {
         private static readonly BloomreachSdkAndroid NativeSdk = new(
             Platform.CurrentActivity ?? Platform.AppContext
@@ -94,9 +94,9 @@ namespace Bloomreach.Platforms.Android
             );
         }
     }
-    
+
     internal class KotlinCallback<TArg> : Object, IFunction1
-        where TArg: Object?
+        where TArg : Object?
     {
         private readonly Action<TArg> _callback;
 

@@ -7,7 +7,7 @@
 	<key>CFBundleName</key>
 	<string>ExamplePushServiceExtension</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.exponea.ExponeaSDK-Example2.ExampleNotificationService</string>
+	<string>com.exponea.sdk.example.notification-service</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -26,6 +26,6 @@
 	<key>CFBundleVersion</key>
 	<string>4</string>
 	<key>MinimumOSVersion</key>
-	<string>16.1</string>
+	<string>15.0</string>
 </dict>
 </plist>

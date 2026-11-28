@@ -39,6 +39,14 @@ public class MethodResult: NSObject {
     public static func unsupportedMethod(_ method: String) -> MethodResult {
         .failure("Method \(method) is currently unsupported")
     }
+
+    public static func missingProperty(_ property: String) -> MethodResult {
+        .failure("Property '\(property)' is required.")
+    }
+
+    public static func invalidData(_ property: String) -> MethodResult {
+        .failure("Property '\(property)' contains invalid or non-parsable data.")
+    }
 }
 
 @objc(MethodResultForUI)
@@ -71,5 +79,9 @@ public class MethodResultForUI: NSObject {
 
     public static func unsupportedMethod(_ method: String) -> MethodResultForUI {
         return .failure("Method \(method) is currently unsupported")
+    }
+
+    public static func missingProperty(_ property: String) -> MethodResultForUI {
+        .failure("Property '\(property)' is required.")
     }
 }

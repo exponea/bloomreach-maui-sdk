@@ -1,9 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.exponea.example" android:versionCode="1" android:versionName="1.0">
-	<!--suppress CheckTagEmptyBody -->
-	<application android:allowBackup="true" android:icon="@mipmap/appicon_example" android:supportsRtl="true" android:label="ExampleApp"></application>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.exponea.sdk.example">
+	<application android:allowBackup="false" android:icon="@mipmap/appicon_example" android:supportsRtl="true">
+		<!-- Advanced (customer token) authorization, see ExampleAuthProvider.cs -->
+		<meta-data android:name="ExponeaAuthProvider" android:value="ExampleApp.ExampleAuthProvider" />
+	</application>
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission android:name="android.permission.INTERNET" />
-	<uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />
-	<meta-data android:name="ExponeaAuthProvider" android:value="ExampleApp.ExampleAuthProvider" />
+	<!-- Android 13+: needed for RequestPushAuthorization and to show push notifications -->
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

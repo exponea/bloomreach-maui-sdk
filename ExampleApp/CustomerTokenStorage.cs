@@ -22,19 +22,18 @@ namespace ExampleApp
             }
         }
 
-        private string host = null;
-        private string projectToken = null;
-        private string publicKey = null;
-        private IDictionary<string, string> customerIds = null;
-        private int? expiration = null;
-        private string tokenCache = null;
-        private long lastTokenRequestTime = 0;
+        private string? host;
+        private string? projectToken;
+        private string? publicKey;
+        private IDictionary<string, string>? customerIds;
+        private string? tokenCache;
+        private long lastTokenRequestTime;
 
         public void Configure(
-            string host = null,
-            string projectToken = null,
-            string publicKey = null,
-            IDictionary<string, string> customerIds = null
+            string? host = null,
+            string? projectToken = null,
+            string? publicKey = null,
+            IDictionary<string, string>? customerIds = null
         )
         {
             this.host = host ?? this.host;
@@ -43,7 +42,7 @@ namespace ExampleApp
             this.customerIds = customerIds ?? this.customerIds;
         }
 
-        public string RetrieveJwtToken()
+        public string? RetrieveJwtToken()
         {
             long now = DateTime.Now.Ticks / TimeSpan.TicksPerSecond;
             long timeDiffMinutes = Math.Abs(now - lastTokenRequestTime) / 60;
@@ -62,7 +61,7 @@ namespace ExampleApp
             return tokenCache;
         }
 
-        private string LoadJwtTokenAsync()
+        private string? LoadJwtTokenAsync()
         {
             if (
                 this.host == null
@@ -77,7 +76,8 @@ namespace ExampleApp
             }
             var client = new HttpClient();
             client.BaseAddress = new Uri(this.host);
-            var content = new StringContent(JsonConvert.SerializeObject(new {
+            var content = new StringContent(JsonConvert.SerializeObject(new
+            {
                 project_id = this.projectToken,
                 kid = this.publicKey,
                 sub = customerIds
@@ -99,7 +99,7 @@ namespace ExampleApp
             Task<string> responseTask = response.Content.ReadAsStringAsync();
             responseTask.Wait();
             string responseJson = responseTask.Result;
-            TokenResponse responseData = JsonConvert.DeserializeObject<TokenResponse>(responseJson);
+            TokenResponse? responseData = JsonConvert.DeserializeObject<TokenResponse>(responseJson);
             if (responseData == null || responseData.customer_token == null)
             {
                 Console.WriteLine("Example token received NULL");
@@ -111,7 +111,7 @@ namespace ExampleApp
 
         public class TokenResponse
         {
-            public string customer_token;
+            public string? customer_token;
         }
     }
 }

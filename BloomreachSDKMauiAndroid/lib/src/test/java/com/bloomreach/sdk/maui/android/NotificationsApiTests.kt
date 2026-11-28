@@ -117,7 +117,10 @@ class NotificationsApiTests : TestsBase() {
         }
         assertTrue(result.success)
         assertEquals(Intent.ACTION_VIEW, intentSlot.captured.action)
-        assertEquals("https://google.com/unit/test/with?params=1&orparam=true", intentSlot.captured.data?.toString())
+        assertEquals(
+            "https://google.com/unit/test/with?params=1&orparam=true",
+            intentSlot.captured.data?.toString()
+        )
     }
 
     @Test

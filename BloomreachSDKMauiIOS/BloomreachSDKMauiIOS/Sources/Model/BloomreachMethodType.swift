@@ -5,6 +5,7 @@
 //  Created by Ankmara on 28.08.2023.
 //
 
+import Foundation
 import ExponeaSDK
 
 public enum BloomreachMethodType {
@@ -25,6 +26,18 @@ public enum BloomreachMethodType {
     case isAutomaticSessionTracking
     case isAutoPushNotification
     case isConfigured
+    case clearLocalCustomerData(appGroup: String?)
+    case unregisterSegmentationDataCallback(callbackId: String?)
+    case unregisterLoggerCallback
+    case setSdkAuthToken(token: String?)
+    case inAppContentBlocksInvalidate(data: [String: Any])
+    case removeSdkAuthErrorCallback
+    case removeInAppMessageCallback
+    case contentBlockCarouselSelectorResponse(data: [String: Any])
+    case removeOpenedPushCallback
+    case removeReceivedPushCallback
+    case setAutoPushNotification
+    case setCampaignTTL
     case isSafeMode
     case setAutomaticSessionTracking(data: Bool)
     case setCheckPushSetup(data: Bool)
@@ -57,6 +70,14 @@ public enum BloomreachMethodType {
     case trackAppInboxClickWithoutTrackingConsent(data: [String: Any])
     case trackAppInboxOpened(data: [String: Any])
     case trackAppInboxOpenedWithoutTrackingConsent(data: [String: Any])
+    case trackInAppContentBlockClick(data: [String: Any])
+    case trackInAppContentBlockClickWithoutTrackingConsent(data: [String: Any])
+    case trackInAppContentBlockShown(data: [String: Any])
+    case trackInAppContentBlockShownWithoutTrackingConsent(data: [String: Any])
+    case trackInAppContentBlockClose(data: [String: Any])
+    case trackInAppContentBlockCloseWithoutTrackingConsent(data: [String: Any])
+    case trackInAppContentBlockError(data: [String: Any])
+    case trackInAppContentBlockErrorWithoutTrackingConsent(data: [String: Any])
     case unsupported
 
     init(method: String?, params: String?) {
@@ -107,6 +128,30 @@ public enum BloomreachMethodType {
             self = .isAutoPushNotification
         case "isconfigured":
             self = .isConfigured
+        case "inappcontentblocksinvalidate":
+            self = .inAppContentBlocksInvalidate(data: params.json)
+        case "setsdkauthtoken":
+            self = .setSdkAuthToken(token: params)
+        case "removesdkautherrorcallback":
+            self = .removeSdkAuthErrorCallback
+        case "contentblockcarouselselectorresponse":
+            self = .contentBlockCarouselSelectorResponse(data: params.json)
+        case "removeinappmessagecallback":
+            self = .removeInAppMessageCallback
+        case "removeopenedpushcallback":
+            self = .removeOpenedPushCallback
+        case "removereceivedpushcallback":
+            self = .removeReceivedPushCallback
+        case "setautopushnotification":
+            self = .setAutoPushNotification
+        case "setcampaignttl":
+            self = .setCampaignTTL
+        case "unregisterloggercallback":
+            self = .unregisterLoggerCallback
+        case "unregistersegmentationdatacallback":
+            self = .unregisterSegmentationDataCallback(callbackId: params)
+        case "clearlocalcustomerdata":
+            self = .clearLocalCustomerData(appGroup: params)
         case "issafemode":
             self = .isSafeMode
         case "setautomaticsessiontracking":
@@ -163,6 +208,22 @@ public enum BloomreachMethodType {
             self = .trackAppInboxOpened(data: params.json)
         case "trackappinboxopenedwithouttrackingconsent":
             self = .trackAppInboxOpenedWithoutTrackingConsent(data: params.json)
+        case "trackinappcontentblockclick":
+            self = .trackInAppContentBlockClick(data: params.json)
+        case "trackinappcontentblockclickwithouttrackingconsent":
+            self = .trackInAppContentBlockClickWithoutTrackingConsent(data: params.json)
+        case "trackinappcontentblockclose":
+            self = .trackInAppContentBlockClose(data: params.json)
+        case "trackinappcontentblockclosewithouttrackingconsent":
+            self = .trackInAppContentBlockCloseWithoutTrackingConsent(data: params.json)
+        case "trackinappcontentblockshown":
+            self = .trackInAppContentBlockShown(data: params.json)
+        case "trackinappcontentblockshownwithouttrackingconsent":
+            self = .trackInAppContentBlockShownWithoutTrackingConsent(data: params.json)
+        case "trackinappcontentblockerror":
+            self = .trackInAppContentBlockError(data: params.json)
+        case "trackinappcontentblockerrorwithouttrackingconsent":
+            self = .trackInAppContentBlockErrorWithoutTrackingConsent(data: params.json)
         default:
             self = .unsupported
         }

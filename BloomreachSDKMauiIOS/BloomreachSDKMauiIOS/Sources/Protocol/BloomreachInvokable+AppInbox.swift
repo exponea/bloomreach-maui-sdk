@@ -156,7 +156,7 @@ public extension BloomreachInvokable {
         return .success(nil)
     }
 
-    // swiftlint:disable large_tuple
+    // swiftlint:disable:next large_tuple
     private func parseAppInboxActionAndMessage(_ source: [String: Any]) -> (action: MessageItemAction?, message: MessageItem?, error: MethodResult?) {
         guard let actionData = source["action"] as? [String: Any] else {
             return (nil, nil, .failure("Property 'action' is required."))

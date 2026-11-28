@@ -50,7 +50,9 @@ internal fun BloomreachSdkAndroid.fetchRecommendation(
         onSuccess = { recommendationResult ->
             runCatching {
                 if (recommendationResult.success != true) {
-                    done(MethodResult.failure("Fetching of Recommendation ends with fail, see logs"))
+                    done(
+                        MethodResult.failure("Fetching of Recommendation ends with fail, see logs")
+                    )
                     return@runCatching
                 }
                 val result = recommendationResult.results
@@ -79,23 +81,19 @@ private fun CustomerRecommendation.toMap(): Map<String, Any> {
     return target
 }
 
-private fun Consent.toMap(): Map<String, Any> {
-    return mapOf(
-        "id" to this.id,
-        "legitimateInterest" to this.legitimateInterest,
-        "sources" to this.sources.toMap(),
-        "translations" to this.translations
-    )
-}
+private fun Consent.toMap(): Map<String, Any> = mapOf(
+    "id" to this.id,
+    "legitimateInterest" to this.legitimateInterest,
+    "sources" to this.sources.toMap(),
+    "translations" to this.translations
+)
 
-private fun ConsentSources.toMap(): Map<String, Any> {
-    return mapOf(
-        "createdFromCrm" to this.createdFromCRM,
-        "imported" to this.imported,
-        "fromConsentPage" to this.fromConsentPage,
-        "privateApi" to this.privateAPI,
-        "publicApi" to this.publicAPI,
-        "trackedFromScenario" to this.trackedFromScenario
+private fun ConsentSources.toMap(): Map<String, Any> = mapOf(
+    "createdFromCrm" to this.createdFromCRM,
+    "imported" to this.imported,
+    "fromConsentPage" to this.fromConsentPage,
+    "privateApi" to this.privateAPI,
+    "publicApi" to this.publicAPI,
+    "trackedFromScenario" to this.trackedFromScenario
 
-    )
-}
+)

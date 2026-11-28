@@ -1,4 +1,5 @@
 {
+  "originHash" : "ecfaab6c78916e4d2199583e07af1d688080041abc8ec68f0f1f082ef07d1b14",
   "pins" : [
     {
       "identity" : "cwlcatchexception",
@@ -23,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/exponea/exponea-ios-sdk.git",
       "state" : {
-        "revision" : "7e045b9a899ee56bb128a332eb452b7f35917074",
-        "version" : "2.17.0"
+        "revision" : "7d95c7d3529171bf4b9c022a1b692d432d7ce3a8",
+        "version" : "5.1.0"
       }
     },
     {
@@ -32,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Quick/Nimble.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "8e562c76a582855ca2eca8fc125d46cb9ace615e"
+        "revision" : "1f3bde57bde12f5e7b07909848c071e9b73d6edc",
+        "version" : "10.0.0"
       }
     },
     {
@@ -41,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Quick/Quick.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "b96f6f166ff2114efd852e36bd77f99d58047a83"
+        "revision" : "f9d519828bb03dfc8125467d8f7b93131951124c",
+        "version" : "5.0.1"
       }
     },
     {
@@ -50,10 +51,10 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/scinfu/SwiftSoup.git",
       "state" : {
-        "revision" : "8b6cf29eead8841a1fa7822481cb3af4ddaadba6",
-        "version" : "2.6.1"
+        "revision" : "8397a860c6955924b584c50c5265c6aac0970015",
+        "version" : "2.14.4"
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }

@@ -7,6 +7,8 @@
 
 import ExponeaSDK
 import Foundation
+import UIKit
+import UserNotifications
 
 public protocol BloomreachInvokable {
     var exponeaSDK: ExponeaType { get set }
@@ -33,6 +35,16 @@ public protocol BloomreachInvokable {
     func isAutomaticSessionTracking() -> MethodResult
     func isAutoPushNotification() -> MethodResult
     func isConfigured() -> MethodResult
+    func clearLocalCustomerData(appGroup: String?) -> MethodResult
+    func stopIntegration(completion: TypeBlock<MethodResult>?)
+    func getSegments(data: [String: Any], completion: TypeBlock<MethodResult>?)
+    func registerSegmentationDataCallback(data: [String: Any], completion: TypeBlock<MethodResult>?)
+    func unregisterSegmentationDataCallback(callbackId: String?) -> MethodResult
+    func registerLoggerCallback(completion: TypeBlock<MethodResult>?)
+    func unregisterLoggerCallback() -> MethodResult
+    func setSdkAuthToken(token: String?) -> MethodResult
+    func setSdkAuthErrorCallback(completion: TypeBlock<MethodResult>?)
+    func removeSdkAuthErrorCallback() -> MethodResult
     func isSafeMode() -> MethodResult
     func setAutomaticSessionTracking(value: Bool) -> MethodResult
     func setCheckPushSetup(value: Bool) -> MethodResult
@@ -83,16 +95,40 @@ public protocol BloomreachInvokable {
     // MARK: - FetchAPI
     func fetchConsents(completion: TypeBlock<MethodResult>?)
     func fetchRecommendation(optionsData: [String: Any], completion: TypeBlock<MethodResult>?)
+
+    // MARK: - InAppContentBlock
+    func getInAppContentBlocksPlaceholder(params: [String: Any], actionUpdateCallback: @escaping TypeBlock<InAppContentBlockUpdateData>) -> MethodResultForUI
+    func trackInAppContentBlockClick(data: [String: Any]) -> MethodResult
+    func trackInAppContentBlockClickWithoutTrackingConsent(data: [String: Any]) -> MethodResult
+    func trackInAppContentBlockShown(data: [String: Any]) -> MethodResult
+    func trackInAppContentBlockShownWithoutTrackingConsent(data: [String: Any]) -> MethodResult
+    func trackInAppContentBlockClose(data: [String: Any]) -> MethodResult
+    func trackInAppContentBlockCloseWithoutTrackingConsent(data: [String: Any]) -> MethodResult
+    func trackInAppContentBlockError(data: [String: Any]) -> MethodResult
+    func trackInAppContentBlockErrorWithoutTrackingConsent(data: [String: Any]) -> MethodResult
 }
 
 public extension BloomreachInvokable {
     func parseAsyncMethodForUI(method: String?, params: String?, done: @escaping (MethodResult) -> Void) -> MethodResultForUI {
         switch BloomreachViewMethodType(method: method, params: params) {
-        case let .fetchStaticContentBlock(data):
-            guard let placeholder = data else { return .failure("Invalid id") }
-            return .success(StaticInAppContentBlockView(placeholder: placeholder) { height in
-                done(.success("\(height)"))
-            })
+        case let .fetchContentBlockCarousel(data):
+            return getInAppContentBlocksCarousel(params: data) { update in
+                guard let jsonData = try? JSONSerialization.data(withJSONObject: update, options: []),
+                      let stringData = String(data: jsonData, encoding: .utf8) else {
+                    done(.failure("Can't notify InAppContentBlockCarousel with native update"))
+                    return
+                }
+                done(.success(stringData))
+            }
+        case .fetchStaticContentBlock:
+            return getInAppContentBlocksPlaceholder(params: params.json) { updateData in
+                guard let jsonData = try? JSONSerialization.data(withJSONObject: updateData.toMauiMap, options: []),
+                      let stringData = String(data: jsonData, encoding: .utf8) else {
+                    done(.failure("Can't notify InAppContentBlockPlaceholder with native update"))
+                    return
+                }
+                done(.success(stringData))
+            }
         case .unsupported:
             return .failure("Unsupported")
         }
@@ -103,7 +139,8 @@ public extension BloomreachInvokable {
         case let .flushData(data):
             flushData(completion: data)
         case .unsupported:
-            break
+            // always complete, otherwise the MAUI task never finishes
+            done(.unsupportedMethod(method ?? "nil"))
         case let .setReceivedPushCallback(data):
             setReceivedPushCallback(completion: data)
         case let .setOpenedPushCallback(data):
@@ -122,6 +159,20 @@ public extension BloomreachInvokable {
             fetchConsents(completion: completion)
         case .fetchRecommendation(data: let data, completion: let completion):
             fetchRecommendation(optionsData: data, completion: completion)
+        case .stopIntegration(completion: let completion):
+            stopIntegration(completion: completion)
+        case let .inAppContentBlocksPrefetch(data, completion):
+            inAppContentBlocksPrefetch(data: data, completion: completion)
+        case let .inAppContentBlocksAvailability(data, completion):
+            inAppContentBlocksAvailability(data: data, completion: completion)
+        case let .setSdkAuthErrorCallback(completion):
+            setSdkAuthErrorCallback(completion: completion)
+        case let .registerLoggerCallback(completion):
+            registerLoggerCallback(completion: completion)
+        case let .getSegments(data, completion):
+            getSegments(data: data, completion: completion)
+        case let .registerSegmentationDataCallback(data, completion):
+            registerSegmentationDataCallback(data: data, completion: completion)
         }
     }
 
@@ -163,6 +214,36 @@ public extension BloomreachInvokable {
             return isAutoPushNotification()
         case .isConfigured:
             return isConfigured()
+        case let .inAppContentBlocksInvalidate(data):
+            return inAppContentBlocksInvalidate(data: data)
+        case let .setSdkAuthToken(token):
+            return setSdkAuthToken(token: token)
+        case .removeSdkAuthErrorCallback:
+            return removeSdkAuthErrorCallback()
+        case let .contentBlockCarouselSelectorResponse(data):
+            return contentBlockCarouselSelectorResponse(data: data)
+        case .removeInAppMessageCallback:
+            // back to the SDK defaults: SDK handles actions and tracks them
+            exponeaSDK.inAppMessagesDelegate = InAppMessageActionDelegateObject(
+                overrideDefaultBehavior: false, trackActions: true, completion: nil
+            )
+            return .success(nil)
+        case .removeOpenedPushCallback:
+            MauiPushNotificationDelegate.shared.setOpenedCompletion(nil)
+            return .success(nil)
+        case .removeReceivedPushCallback:
+            MauiPushNotificationDelegate.shared.setReceivedCompletion(nil)
+            return .success(nil)
+        case .setAutoPushNotification, .setCampaignTTL:
+            // Android-only runtime options; iOS sets them at configure time
+            Exponea.logger.log(.warning, message: "\(method ?? "") is not supported on iOS, ignoring")
+            return .success(nil)
+        case .unregisterLoggerCallback:
+            return unregisterLoggerCallback()
+        case let .unregisterSegmentationDataCallback(callbackId):
+            return unregisterSegmentationDataCallback(callbackId: callbackId)
+        case let .clearLocalCustomerData(appGroup):
+            return clearLocalCustomerData(appGroup: appGroup)
         case .isSafeMode:
             return isSafeMode()
         case let .setAutomaticSessionTracking(data):
@@ -227,6 +308,22 @@ public extension BloomreachInvokable {
             return trackAppInboxOpened(data: data)
         case let .trackAppInboxOpenedWithoutTrackingConsent(data):
             return trackAppInboxOpenedWithoutTrackingConsent(data: data)
+        case .trackInAppContentBlockClick(data: let data):
+            return trackInAppContentBlockClick(data: data)
+        case .trackInAppContentBlockClickWithoutTrackingConsent(data: let data):
+            return trackInAppContentBlockClickWithoutTrackingConsent(data: data)
+        case .trackInAppContentBlockShown(data: let data):
+            return trackInAppContentBlockShown(data: data)
+        case .trackInAppContentBlockShownWithoutTrackingConsent(data: let data):
+            return trackInAppContentBlockShownWithoutTrackingConsent(data: data)
+        case .trackInAppContentBlockClose(data: let data):
+            return trackInAppContentBlockClose(data: data)
+        case .trackInAppContentBlockCloseWithoutTrackingConsent(data: let data):
+            return trackInAppContentBlockCloseWithoutTrackingConsent(data: data)
+        case .trackInAppContentBlockError(data: let data):
+            return trackInAppContentBlockError(data: data)
+        case .trackInAppContentBlockErrorWithoutTrackingConsent(data: let data):
+            return trackInAppContentBlockErrorWithoutTrackingConsent(data: data)
         }
     }
 }
@@ -234,31 +331,57 @@ public extension BloomreachInvokable {
 // MARK: - Base
 public extension BloomreachInvokable {
     func anonymize(data: [String: Any]) -> MethodResult {
-        if let projectDic = data["project"] as? [String: Any],
-           let mappingsDic = data["projectMapping"] as? [String: Any],
-           let project = parseExponeaProject(projectDic, defaultBaseUrl: exponeaSDK.configuration?.baseUrl ?? Constants.Repository.baseUrl) {
-            let mappings = parseProjectMappings(mappingsDic)
-            exponeaSDK.anonymize(
-                exponeaProject: project,
-                projectMapping: mappings
-            )
-        } else {
-            exponeaSDK.anonymize()
+        do {
+            let defaultBaseUrl = exponeaSDK.configuration?.baseUrl ?? Constants.Repository.baseUrl
+            let mappingDic = data["projectMapping"] as? [String: Any]
+            // 1. Resolve the integration to switch to: a stream, a project, or the current main project
+            //    when only a route map is given.
+            let integration: (any ExponeaIntegrationType)?
+            if let streamDic = data["stream"] as? [String: Any] {
+                guard let streamId = streamDic["streamId"] as? String, !streamId.isEmpty else {
+                    throw BloomreachError.missingProperty(key: "stream.streamId")
+                }
+                integration = ExponeaIntegration(baseUrl: streamDic["baseUrl"] as? String ?? defaultBaseUrl, streamId: streamId)
+            } else if let projectDic = data["project"] as? [String: Any] {
+                integration = try parseExponeaProject(projectDic, defaultBaseUrl: defaultBaseUrl)
+            } else if mappingDic != nil {
+                guard let current = exponeaSDK.configuration?.mainProject else {
+                    throw BloomreachError.missingProperty(key: "project")
+                }
+                integration = current
+            } else {
+                integration = nil
+            }
+            // 2. Route maps only apply to projects; nil clears existing overrides.
+            var mappings: [EventType: [ExponeaProject]]?
+            if integration is ExponeaProject, let mappingDic {
+                mappings = try parseProjectMappings(mappingDic, defaultBaseUrl: defaultBaseUrl)
+            } else if integration is ExponeaIntegration, mappingDic?.isEmpty == false {
+                Exponea.logger.log(.warning, message: "Project mapping is ignored when anonymizing into an event stream")
+            }
+            if let integration {
+                exponeaSDK.anonymize(exponeaIntegrationType: integration, exponeaProjectMapping: mappings)
+            } else {
+                exponeaSDK.anonymize()
+            }
+            return MethodResult.success("Anonymized")
+        } catch {
+            return .failure("Anonymize error: \(error.localizedDescription)")
         }
-        return MethodResult.success("Anonymized")
     }
 
-    private func parseExponeaProject(_ source: [String: Any], defaultBaseUrl: String) -> ExponeaProject? {
-        guard let projectToken = source["projectToken"] as? String,
-              let authorizationString = source["authorization"] as? String else {
-            return nil
+    private func parseExponeaProject(_ source: [String: Any], defaultBaseUrl: String) throws -> ExponeaProject {
+        guard let projectToken = source["projectToken"] as? String else {
+            throw BloomreachError.missingProperty(key: "projectToken")
+        }
+        guard let authorizationString = source["authorization"] as? String else {
+            throw BloomreachError.missingProperty(key: "authorization")
         }
         let baseUrl = source["baseUrl"] as? String ?? defaultBaseUrl
         return ExponeaProject(baseUrl: baseUrl, projectToken: projectToken, authorization: .token(authorizationString))
     }
 
-    private func parseProjectMappings(_ source: [String: Any]) -> [EventType: [ExponeaProject]] {
-        let defaultBaseUrl = exponeaSDK.configuration?.baseUrl ?? Constants.Repository.baseUrl
+    private func parseProjectMappings(_ source: [String: Any], defaultBaseUrl: String) throws -> [EventType: [ExponeaProject]] {
         var mapping: [EventType: [ExponeaProject]]  = [:]
         for (key, value) in source {
             let eventType: EventType
@@ -286,49 +409,100 @@ public extension BloomreachInvokable {
             case "banner":
                 eventType = EventType.banner
             default:
-                eventType = EventType.customEvent
+                throw BloomreachError.invalidValue(key: "EventType", value: key)
             }
-            guard let projectArray: [Any] = value as? [Any] else {
-                continue
+            guard let projectArray = value as? [Any] else {
+                throw BloomreachError.invalidValue(key: key, value: String(describing: value))
             }
-            var exponeaProjects: [ExponeaProject] = []
-            for item in projectArray {
-                guard let projectDic = item as? [String: Any],
-                      let project = parseExponeaProject(projectDic, defaultBaseUrl: defaultBaseUrl) else {
-                    continue
+            mapping[eventType] = try projectArray.map { item in
+                guard let projectDic = item as? [String: Any] else {
+                    throw BloomreachError.invalidValue(key: key, value: String(describing: item))
                 }
-                exponeaProjects.append(project)
+                return try parseExponeaProject(projectDic, defaultBaseUrl: defaultBaseUrl)
             }
-            mapping[eventType] = exponeaProjects
         }
         return mapping
     }
 
     func configure(data: [String: Any]) -> MethodResult {
-        let configuration: Configuration = .init(data: data)
+        guard !exponeaSDK.isConfigured else {
+            return .failure("SDK is already configured")
+        }
         do {
-            try (exponeaSDK as! ExponeaInternal).configure(
-                with: .init(
-                    projectToken: configuration.projectToken,
-                    projectMapping: nil,
-                    authorization: .token(configuration.token),
-                    baseUrl: configuration.baseUrl,
-                    defaultProperties: nil,
-                    inAppContentBlocksPlaceholders: nil,
+            let configuration = try Configuration(data: data)
+            let defaultProperties = configuration.defaultProperties.map { JsonDataParser.parse(dictionary: $0) }
+            let sdkConfiguration: ExponeaSDK.Configuration
+            // The app calls handlePushNotificationOpened/handlePushNotificationToken from its AppDelegate;
+            // native swizzling would track every push open a second time on top of those calls.
+            let automaticPushNotificationTracking = false
+            if let streamId = configuration.streamId {
+                // Event streams (Data Hub): authorized per customer with SDK auth tokens (JWT), no project token.
+                sdkConfiguration = try .init(
+                    integrationConfig: Exponea.StreamSettings(
+                        streamId: streamId,
+                        baseUrl: configuration.baseUrl
+                    ),
+                    appGroup: configuration.appGroup,
+                    defaultProperties: defaultProperties,
+                    inAppContentBlocksPlaceholders: configuration.inAppContentBlocksPlaceholders,
                     sessionTimeout: configuration.sessionTimeout,
                     automaticSessionTracking: configuration.automaticSessionTracking,
-                    automaticPushNotificationTracking: configuration.automaticPushNotificationTracking,
+                    automaticPushNotificationTracking: automaticPushNotificationTracking,
                     requirePushAuthorization: configuration.requirePushAuthorization,
                     tokenTrackFrequency: configuration.tokenTrackFrequency,
-                    appGroup: configuration.appGroup,
                     flushEventMaxRetries: configuration.flushEventMaxRetries,
                     allowDefaultCustomerProperties: configuration.allowDefaultCustomerProperties,
-                    advancedAuthEnabled: configuration.advancedAuthEnabled
+                    advancedAuthEnabled: nil,
+                    manualSessionAutoClose: configuration.manualSessionAutoClose,
+                    applicationID: configuration.applicationID,
+                    regenerateDeviceIdOnAnonymize: configuration.regenerateDeviceIdOnAnonymize
                 )
-            )
+            } else {
+                guard let projectToken = configuration.projectToken, !projectToken.isEmpty else {
+                    throw BloomreachError.missingProperty(key: "projectToken")
+                }
+                guard let token = configuration.token, !token.isEmpty else {
+                    throw BloomreachError.missingProperty(key: "authorization")
+                }
+                let baseUrl = configuration.baseUrl ?? Constants.Repository.baseUrl
+                sdkConfiguration = try .init(
+                    projectToken: projectToken,
+                    projectMapping: try configuration.projectRouteMap.map {
+                        try parseProjectMappings($0, defaultBaseUrl: baseUrl)
+                    },
+                    authorization: .token(token),
+                    baseUrl: baseUrl,
+                    appGroup: configuration.appGroup,
+                    defaultProperties: defaultProperties,
+                    inAppContentBlocksPlaceholders: configuration.inAppContentBlocksPlaceholders,
+                    sessionTimeout: configuration.sessionTimeout,
+                    automaticSessionTracking: configuration.automaticSessionTracking,
+                    automaticPushNotificationTracking: automaticPushNotificationTracking,
+                    requirePushAuthorization: configuration.requirePushAuthorization,
+                    tokenTrackFrequency: configuration.tokenTrackFrequency,
+                    flushEventMaxRetries: configuration.flushEventMaxRetries,
+                    allowDefaultCustomerProperties: configuration.allowDefaultCustomerProperties,
+                    advancedAuthEnabled: configuration.advancedAuthEnabled,
+                    manualSessionAutoClose: configuration.manualSessionAutoClose,
+                    applicationID: configuration.applicationID,
+                    regenerateDeviceIdOnAnonymize: configuration.regenerateDeviceIdOnAnonymize
+                )
+            }
+            let authContext = (data["customerIdentity"] as? [String: Any]).map {
+                CustomerIdentity(
+                    customerIds: $0["customerIds"] as? [String: String] ?? [:],
+                    jwtToken: $0["sdkAuthToken"] as? String
+                )
+            }
+            exponeaSDK.configure(with: sdkConfiguration, authContext: authContext)
+            guard exponeaSDK.isConfigured else {
+                return .failure("SDK failed to initialize, see native logs for details")
+            }
+            // the native SDK holds the delegate weakly; the shared instance keeps it alive
+            exponeaSDK.pushNotificationsDelegate = MauiPushNotificationDelegate.shared
             return .success("Configuration done")
         } catch let error {
-            return .failure("Configuration error \(error)")
+            return .failure("Configuration error: \(error.localizedDescription)")
         }
     }
 
@@ -343,6 +517,8 @@ public extension BloomreachInvokable {
                 completion?(.failure("No internet connection"))
             case let .error(error):
                 completion?(.failure("Flush error \(error.localizedDescription)"))
+            @unknown default:
+                completion?(.failure("Flush ended with an unknown result"))
             }
         }
     }
@@ -385,6 +561,8 @@ public extension BloomreachInvokable {
             flushMode = "manual"
         case .periodic:
             flushMode = "period"
+        @unknown default:
+            return .failure("Unknown flush mode")
         }
         return .success(flushMode)
     }
@@ -420,6 +598,8 @@ public extension BloomreachInvokable {
             tokenFrequencyString = "every_launch"
         case .onTokenChange:
             tokenFrequencyString = "on_token_change"
+        @unknown default:
+            return .failure("Unknown token track frequency")
         }
         return .success(tokenFrequencyString)
     }
@@ -450,6 +630,8 @@ public extension BloomreachInvokable {
             logLevelString = "off"
         case .warning:
             logLevelString = "warn"
+        @unknown default:
+            return .failure("Unknown log level")
         }
         return .success(logLevelString)
     }
@@ -457,11 +639,19 @@ public extension BloomreachInvokable {
     @discardableResult
     func identifyCustomer(data: [String: Any]) -> MethodResult {
         let customer: Customer = .init(data: data)
-        exponeaSDK.identifyCustomer(
-            customerIds: customer.customerIds,
-            properties: customer.properties,
-            timestamp: customer.timestamp
-        )
+        if let token = customer.sdkAuthToken {
+            exponeaSDK.identifyCustomer(
+                context: CustomerIdentity(customerIds: customer.customerIds ?? [:], jwtToken: token),
+                properties: customer.properties,
+                timestamp: customer.timestamp
+            )
+        } else {
+            exponeaSDK.identifyCustomer(
+                customerIds: customer.customerIds,
+                properties: customer.properties,
+                timestamp: customer.timestamp
+            )
+        }
         return .success("Identify customer done")
     }
 
@@ -473,6 +663,112 @@ public extension BloomreachInvokable {
         .success(exponeaSDK.configuration?.automaticPushNotificationTracking == true ? "true" : "false")
     }
 
+    func clearLocalCustomerData(appGroup: String?) -> MethodResult {
+        guard !exponeaSDK.isConfigured else {
+            return .failure("ClearLocalCustomerData is unavailable while the SDK integration is running; call StopIntegration first")
+        }
+        guard let appGroup, !appGroup.isEmpty else {
+            return .failure("appGroup is required for ClearLocalCustomerData on iOS")
+        }
+        exponeaSDK.clearLocalCustomerData(appGroup: appGroup)
+        return .success(nil)
+    }
+
+    func stopIntegration(completion: TypeBlock<MethodResult>?) {
+        guard exponeaSDK.isConfigured else {
+            // Native SDK does not call back when not configured; report failure instead of hanging.
+            completion?(MethodResult(success: false, data: "false", error: "SDK is not configured"))
+            return
+        }
+        exponeaSDK.stopIntegration {
+            SegmentationRegistry.shared.releaseAll()
+            completion?(.success("true"))
+        }
+    }
+
+    func getSegments(data: [String: Any], completion: TypeBlock<MethodResult>?) {
+        guard exponeaSDK.isConfigured else {
+            completion?(.failure("SDK is not configured"))
+            return
+        }
+        guard let category = data["exposingCategory"] as? String else {
+            completion?(.missingProperty("exposingCategory"))
+            return
+        }
+        let force = data["force"] as? Bool ?? false
+        exponeaSDK.getSegments(force: force, category: SegmentCategory(type: category, data: [])) { segments in
+            completion?(.success(segments.toMauiList.jsonData))
+        }
+    }
+
+    func registerSegmentationDataCallback(data: [String: Any], completion: TypeBlock<MethodResult>?) {
+        guard let callbackId = data["callbackId"] as? String else {
+            completion?(.missingProperty("callbackId"))
+            return
+        }
+        guard let category = data["exposingCategory"] as? String else {
+            completion?(.missingProperty("exposingCategory"))
+            return
+        }
+        SegmentationRegistry.shared.register(
+            callbackId: callbackId,
+            category: category,
+            includeFirstLoad: data["includeFirstLoad"] as? Bool ?? false
+        ) { segments in
+            completion?(.success(segments.jsonData))
+        }
+    }
+
+    func setSdkAuthToken(token: String?) -> MethodResult {
+        guard let token, !token.isEmpty else {
+            return .missingProperty("token")
+        }
+        exponeaSDK.setSdkAuthToken(token)
+        return .success(nil)
+    }
+
+    /// Forwards SDK auth (JWT) errors to .NET so the app can supply a new token with SetSdkAuthToken.
+    /// Error codes match the Android SDK.
+    func setSdkAuthErrorCallback(completion: TypeBlock<MethodResult>?) {
+        exponeaSDK.setJwtErrorHandler { context in
+            let errorCode: String
+            switch context.reason {
+            case .notProvided: errorCode = "TOKEN_NOT_PROVIDED"
+            case .invalid: errorCode = "TOKEN_REJECTED"
+            case .expired: errorCode = "TOKEN_EXPIRED"
+            case .expiredSoon: errorCode = "TOKEN_ABOUT_TO_EXPIRE"
+            case .insufficient: errorCode = "TOKEN_INSUFFICIENT"
+            @unknown default: errorCode = "TOKEN_REJECTED"
+            }
+            let payload: [String: Any] = ["errorCode": errorCode, "customerIds": context.customerIds ?? [:]]
+            completion?(.success(payload.jsonData))
+        }
+    }
+
+    func removeSdkAuthErrorCallback() -> MethodResult {
+        exponeaSDK.setJwtErrorHandler { _ in }
+        return .success(nil)
+    }
+
+    func registerLoggerCallback(completion: TypeBlock<MethodResult>?) {
+        LoggerBridge.shared.register { entry in
+            completion?(.success(entry.jsonData))
+        }
+    }
+
+    func unregisterLoggerCallback() -> MethodResult {
+        LoggerBridge.shared.unregister()
+        return .success(nil)
+    }
+
+    func unregisterSegmentationDataCallback(callbackId: String?) -> MethodResult {
+        guard let callbackId else {
+            return .missingProperty("callbackId")
+        }
+        SegmentationRegistry.shared.unregister(callbackId: callbackId)
+        return .success(nil)
+    }
+
     func isConfigured() -> MethodResult {
         .success(exponeaSDK.isConfigured ? "true" : "false")
     }
@@ -482,7 +778,9 @@ public extension BloomreachInvokable {
     }
 
     func setAutomaticSessionTracking(value: Bool) -> MethodResult {
-        (exponeaSDK as! ExponeaInternal).setAutomaticSessionTracking(automaticSessionTracking: value ? .enabled() : .disabled)
+        // keep the configured session timeout instead of resetting it to the default
+        let timeout = exponeaSDK.configuration?.sessionTimeout ?? Constants.Session.defaultTimeout
+        (exponeaSDK as! ExponeaInternal).setAutomaticSessionTracking(automaticSessionTracking: value ? .enabled(timeout: timeout) : .disabled)
         return .success("Automatic session set")
     }
 
@@ -628,6 +926,10 @@ public extension BloomreachInvokable {
     }
 
     func trackPushToken(token: String?) -> MethodResult {
+        guard let token else {
+            // the native SDK would only log an error for a nil token
+            return .failure("Push token is missing")
+        }
         exponeaSDK.trackPushToken(token)
         return .success(nil)
     }
@@ -647,11 +949,13 @@ public extension BloomreachInvokable {
     }
 
     func setOpenedPushCallback(completion: TypeBlock<MethodResult>?) {
-        exponeaSDK.pushNotificationsDelegate = PushNotificationManagerDelegateObject(completion: completion)
+        MauiPushNotificationDelegate.shared.setOpenedCompletion(completion)
+        exponeaSDK.pushNotificationsDelegate = MauiPushNotificationDelegate.shared
     }
 
     func setReceivedPushCallback(completion: TypeBlock<MethodResult>?) {
-        exponeaSDK.pushNotificationsDelegate = PushNotificationManagerDelegateObject(completion: completion)
+        MauiPushNotificationDelegate.shared.setReceivedCompletion(completion)
+        exponeaSDK.pushNotificationsDelegate = MauiPushNotificationDelegate.shared
     }
 
     func requestPushAuthorization(completion: TypeBlock<MethodResult>?) {
@@ -686,7 +990,7 @@ public extension BloomreachInvokable {
         }
         exponeaSDK.trackInAppMessageClick(
             message: .init(
-                data: messageData.json
+                mauiDataMap: messageData.json
             ),
             buttonText: data["buttonText"] as? String,
             buttonLink: data["buttonLink"] as? String
@@ -700,7 +1004,7 @@ public extension BloomreachInvokable {
         }
         exponeaSDK.trackInAppMessageClickWithoutTrackingConsent(
             message: .init(
-                data: messageData.json
+                mauiDataMap: messageData.json
             ),
             buttonText: data["buttonText"] as? String,
             buttonLink: data["buttonLink"] as? String
@@ -714,8 +1018,9 @@ public extension BloomreachInvokable {
         }
         exponeaSDK.trackInAppMessageClose(
             message: .init(
-                data: messageData.json
+                mauiDataMap: messageData.json
             ),
+            buttonText: data["buttonText"] as? String,
             isUserInteraction: data["isUserInteraction"] as? Bool ?? false
         )
         return .success(nil)
@@ -727,29 +1032,11 @@ public extension BloomreachInvokable {
         }
         exponeaSDK.trackInAppMessageCloseClickWithoutTrackingConsent(
             message: .init(
-                data: messageData.json
+                mauiDataMap: messageData.json
             ),
+            buttonText: data["buttonText"] as? String,
             isUserInteraction: data["isUserInteraction"] as? Bool ?? false
         )
         return .success(nil)
-    }
-}
-
-extension InAppMessage {
-    init(data: [String: Any]) {
-        self.init(
-            id: data["id"] as? String ?? "",
-            name: data["name"] as? String ?? "",
-            rawMessageType: data["rawMessageType"] as? String,
-            rawFrequency: data["rawFrequency"] as? String ?? "",
-            variantId: data["variantId"] as? Int ?? 0,
-            variantName: data["variantName"] as? String ?? "",
-            trigger: .init(eventType: data["eventType"] as? String ?? "", filter: []),
-            dateFilter: .init(enabled: false, startDate: nil, endDate: nil),
-            payloadHtml: data["payloadHtml"] as? String,
-            isHtml: data["isHtml"] as? Bool,
-            hasTrackingConsent: data["hasTrackingConsent"] as? Bool,
-            consentCategoryTracking: data["consentCategoryTracking"] as? String
-        )
     }
 }

@@ -23,7 +23,8 @@ internal fun BloomreachSdkAndroid.trackPaymentEvent(params: Map<String, Any?>) {
         receipt = paymentData.getNullSafely("receipt")
     )
     Exponea.trackPaymentEvent(
-        timestamp = timestamp, purchasedItem = purchasedItem
+        timestamp = timestamp,
+        purchasedItem = purchasedItem
     )
 }
 

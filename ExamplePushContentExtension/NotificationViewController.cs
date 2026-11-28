@@ -1,4 +1,6 @@
+using Foundation;
 using ObjCRuntime;
+using UIKit;
 using UserNotifications;
 using UserNotificationsUI;
 
@@ -23,5 +25,5 @@ public class NotificationViewController : UIViewController, IUNNotificationConte
     {
         Bloomreach.BloomreachSDK.HandleNotificationReceived(notification, ExtensionContext, this);
     }
-    
+
 }

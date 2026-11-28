@@ -1,8 +1,8 @@
 namespace Bloomreach;
 
-public class BloomreachException: Exception
+public class BloomreachException : Exception
 {
-    internal BloomreachException(string message): base(message) { }
+    internal BloomreachException(string message) : base(message) { }
 
     public static BloomreachException Common(string message)
     {

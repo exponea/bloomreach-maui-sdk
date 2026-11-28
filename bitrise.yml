@@ -1,0 +1,326 @@
+# Bitrise CI for the MAUI SDK. Every workflow runs the same `make` targets as CONTRIBUTING.md, and the Bitrise CLI
+# runs this file on a developer Mac as well (`make ci WORKFLOW=primary`): the steps that only exist on bitrise.io
+# (clone, caches, artifact upload) are gated with `run_if: .IsCI`, everything else is identical in both places.
+#
+# Project settings on bitrise.io this file relies on:
+#   - the configuration is read from this file in the repository, not from a copy on the website
+#   - `meta` pins the Xcode stack the Microsoft.iOS workload is built against (global.json pins the workload set)
+#     and the machine type; both can also be overridden per workflow under its own `meta`
+#   - the repository is connected through the GitHub App (short-lived clone tokens), so no SSH key is needed
+#   - secrets of the release workflow: NUGET_API_KEY (NuGet.org key of an owner of BloomreachSDK, push only),
+#     GITHUB_TOKEN (token of the release bot that can push to this repository and to the public one), and for the
+#     example apps SERVICE_ACCOUNT_KEY (JSON key of a Firebase service account with the App Distribution role of the
+#     Firebase project of the Bloomreach example apps)
+#   - code signing files of the example apps uploaded to the project: the development certificate of the SDK team
+#     and its three provisioning profiles (app, notification service and content extensions)
+#   - a scheduled build starts the pipeline `example_app_nightly_builds` on develop every night; the UI test suites
+#     (test-hub) install the artifacts of the latest `example_app_builds` build of develop
+format_version: "26"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: other
+
+meta:
+  bitrise.io:
+    stack: osx-xcode-27.2.x
+    machine_type_id: g2.mac.large
+
+app:
+  envs:
+    - DOTNET_ROOT: $HOME/.dotnet
+    - DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    - DOTNET_NOLOGO: "1"
+    # the example apps in the Firebase project of the Bloomreach example apps (Firebase App Distribution)
+    - FIREBASE_ANDROID_APP_ID: 1:678450700063:android:84c1107469bb30d887da2a
+      opts:
+        is_expand: false
+    - FIREBASE_IOS_APP_ID: 1:678450700063:ios:c80f425438491c1487da2a
+      opts:
+        is_expand: false
+
+pipelines:
+  # Nightly signed example apps for the UI test suites, as in the React Native project: a scheduled build on
+  # bitrise.io starts the pipeline on develop every night, and the apps are only built when the day had a commit.
+  example_app_nightly_builds:
+    workflows:
+      check_commits: {}
+      example_app_builds:
+        depends_on: [check_commits]
+        run_if:
+          expression: '{{enveq "HAS_COMMIT_TODAY" "true"}}'
+
+workflows:
+  # ----- workflows to select on bitrise.io, or to run locally with `make ci WORKFLOW=<name>` -----
+
+  # Pull requests and the main branches: lint, unit tests and both example apps in one build.
+  primary:
+    triggers:
+      pull_request:
+        - source_branch: "*"
+      push:
+        - branch: develop
+        - branch: master
+    before_run: [_setup]
+    after_run: [_lint, _test, _examples, _finish]
+
+  lint:
+    before_run: [_setup]
+    after_run: [_lint, _finish]
+
+  # Unit tests of the .NET API, the Kotlin wrapper and the Swift wrapper; results go to the Test Reports add-on.
+  test:
+    before_run: [_setup]
+    after_run: [_test, _finish]
+
+  # The example apps the UI test suites consume: Android APK with embedded assemblies, iOS simulator app (zipped).
+  example_apps:
+    before_run: [_setup]
+    after_run: [_examples, _finish]
+
+  # Signed Release builds of the example apps for testers and the UI test suites (the APK and the IPA as build
+  # artifacts). The nightly pipeline runs it on develop when the day had a commit; the release workflow builds the
+  # same and uploads them to Firebase App Distribution.
+  example_app_builds:
+    before_run: [_setup]
+    after_run: [_example_release, _finish]
+
+  # First workflow of the nightly pipeline: HAS_COMMIT_TODAY tells the next one whether the branch had a commit
+  # today (UTC), so a quiet day costs no build.
+  check_commits:
+    steps:
+      - git-clone@8:
+          run_if: .IsCI
+      - script@1:
+          title: Has commit from today
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                today="$(date -u +%Y-%m-%d)"
+                count="$(git log --since="$today 00:00:00" --oneline | wc -l | tr -d ' ')"
+                echo "$count commit(s) today on ${BITRISE_GIT_BRANCH:-$(git rev-parse --abbrev-ref HEAD)}"
+                if [ "$count" -gt 0 ]; then has=true; else has=false; fi
+                envman add --key HAS_COMMIT_TODAY --value "$has"
+      - share-pipeline-variable@1:
+          run_if: .IsCI
+          inputs:
+            - variables: HAS_COMMIT_TODAY
+
+  # Manual workflow on master for a release (CONTRIBUTING.md, Release): the release checks, lint, tests and the NuGet
+  # package as a build artifact always run; the tag, the mirror push to the public repository, the push to NuGet.org
+  # and the GitHub release only when the build is started with RELEASE_PUBLISH=true, otherwise they are a dry run.
+  # After the SDK is out, the signed example apps are built and, when publishing, sent to the testers through
+  # Firebase App Distribution; a failure there fails the build but does not undo the release.
+  release:
+    before_run: [_setup, _release_check]
+    after_run: [_lint, _test, _pack, _release_publish, _example_release, _example_firebase, _finish]
+
+  # ----- building blocks -----
+
+  # Checkout, caches and the toolchain (`make setup` installs the pinned .NET SDK, workloads and Android packages).
+  _setup:
+    steps:
+      - git-clone@8:
+          run_if: .IsCI
+      - restore-cache@2:
+          run_if: .IsCI
+          title: Restore the .NET SDK and workloads
+          inputs:
+            - key: dotnet-{{ .OS }}-{{ .Arch }}-{{ checksum "global.json" }}
+      - restore-cache@2:
+          run_if: .IsCI
+          title: Restore NuGet and Gradle packages
+          inputs:
+            - key: |-
+                packages-{{ .OS }}-{{ .Arch }}-{{ checksum "nuget.config" "**/*.csproj" "BloomreachSDKMauiAndroid/**/*.gradle" "BloomreachSDKMauiAndroid/gradle/wrapper/gradle-wrapper.properties" }}
+                packages-{{ .OS }}-{{ .Arch }}-
+      - script@1:
+          title: Toolchain (make setup)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                make setup
+      - save-cache@1:
+          run_if: .IsCI
+          title: Save the .NET SDK and workloads
+          inputs:
+            - key: dotnet-{{ .OS }}-{{ .Arch }}-{{ checksum "global.json" }}
+            - paths: $HOME/.dotnet
+
+  _lint:
+    steps:
+      - script@1:
+          title: Lint (make lint)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                make lint
+
+  _test:
+    steps:
+      - script@1:
+          title: Unit tests (make test)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                make test
+
+  _examples:
+    steps:
+      - script@1:
+          title: Example app, Android (make example-android)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                make example-android
+      - script@1:
+          title: Example app, iOS simulator (make example-ios)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                make example-ios
+
+  _pack:
+    steps:
+      - script@1:
+          title: NuGet packages (make pack)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                make pack
+                cp artifacts/nuget/*.nupkg "$BITRISE_DEPLOY_DIR/"
+
+  # Version, release notes and NuGet.org state (scripts/release.sh check); exports SDK_VERSION for the later steps.
+  _release_check:
+    steps:
+      - script@1:
+          title: Release checks (make release-check)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                make release-check
+
+  # The steps that publish, in this order so that a failure leaves nothing half-announced: the tag, the mirror push,
+  # the package on NuGet.org, the GitHub release. Each is a dry run unless RELEASE_PUBLISH=true (scripts/release.sh).
+  _release_publish:
+    steps:
+      - script@1:
+          title: Tag (make release-tag)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                make release-tag
+      - script@1:
+          title: Mirror to the public repository (make release-mirror)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                make release-mirror
+      - script@1:
+          title: Publish to NuGet.org (make publish)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                if [ "${RELEASE_PUBLISH:-}" = true ]; then make publish; else scripts/publish-nuget.sh --dry-run; fi
+      - script@1:
+          title: GitHub release (make release-github)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                make release-github
+
+  # Signed Release builds of the example apps for testers (scripts/publish-example.sh), into artifacts/example and the
+  # build artifacts. On bitrise.io the certificate and the provisioning profiles of the SDK team come from the
+  # project's code signing files; on a developer Mac the own Apple Development identity signs instead.
+  _example_release:
+    steps:
+      - certificate-and-profile-installer@1:
+          run_if: .IsCI
+      - script@1:
+          title: Example app, Android signed APK (make example-android-release)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                make example-android-release
+      - script@1:
+          title: Example app, iOS signed IPA (make example-ios-release)
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                if [ "${CI:-}" = true ]; then
+                  export EXAMPLE_IOS_PROFILE_APP="Exponea SDK Example App"
+                  export EXAMPLE_IOS_PROFILE_SERVICE="Exponea SDK Example Notification Service"
+                  export EXAMPLE_IOS_PROFILE_CONTENT="Exponea SDK Example Notification Content"
+                fi
+                make example-ios-release
+
+  # Firebase App Distribution of the signed example apps to the tester groups, only when the build publishes
+  # (RELEASE_PUBLISH=true). The service account key comes from the secret and lives outside the source tree.
+  _example_firebase:
+    steps:
+      - script@1:
+          run_if: '{{enveq "RELEASE_PUBLISH" "true"}}'
+          title: Firebase service account from the secret
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                umask 077
+                printf '%s' "$SERVICE_ACCOUNT_KEY" > "$HOME/firebase-service-account.json"
+      - firebase-app-distribution@0:
+          run_if: '{{enveq "RELEASE_PUBLISH" "true"}}'
+          title: Firebase App Distribution, Android
+          inputs:
+            - app: $FIREBASE_ANDROID_APP_ID
+            - app_path: $BITRISE_SOURCE_DIR/artifacts/example/com.exponea.sdk.example-Signed.apk
+            - groups: bloomreach-pm, bloomreach-qa, bloomreach-qa-team-distribution-group
+            - service_credentials_file: $HOME/firebase-service-account.json
+      - firebase-app-distribution@0:
+          run_if: '{{enveq "RELEASE_PUBLISH" "true"}}'
+          title: Firebase App Distribution, iOS
+          inputs:
+            - app: $FIREBASE_IOS_APP_ID
+            - app_path: $BITRISE_SOURCE_DIR/artifacts/example/ExampleApp.ipa
+            - groups: bloomreach-pm, bloomreach-qa, bloomreach-qa-team-distribution-group
+            - service_credentials_file: $HOME/firebase-service-account.json
+      - script@1:
+          run_if: '{{enveq "RELEASE_PUBLISH" "true"}}'
+          is_always_run: true
+          title: Remove the Firebase service account file
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                rm -f "$HOME/firebase-service-account.json"
+
+  # Package caches and the build artifacts (example apps, test results, packages); also after a failed step.
+  _finish:
+    steps:
+      - save-cache@1:
+          run_if: .IsCI
+          title: Save NuGet and Gradle packages
+          inputs:
+            - key: packages-{{ .OS }}-{{ .Arch }}-{{ checksum "nuget.config" "**/*.csproj" "BloomreachSDKMauiAndroid/**/*.gradle" "BloomreachSDKMauiAndroid/gradle/wrapper/gradle-wrapper.properties" }}
+            - paths: |-
+                $HOME/.nuget/packages
+                $HOME/.gradle/caches
+                $HOME/.gradle/wrapper
+      - deploy-to-bitrise-io@2:
+          run_if: .IsCI
+          is_always_run: true
+          inputs:
+            - deploy_path: $BITRISE_DEPLOY_DIR
+            # the example APK is for the UI test suites and project members only: no public install page, no emails
+            - is_enable_public_page: "false"
+            - notify_user_groups: none

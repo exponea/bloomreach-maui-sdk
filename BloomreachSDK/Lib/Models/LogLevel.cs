@@ -3,9 +3,9 @@ using System.Runtime.Serialization;
 
 namespace Bloomreach
 {
-	public enum LogLevel
-	{
-		[EnumMember(Value = "unknown")]
+    public enum LogLevel
+    {
+        [EnumMember(Value = "unknown")]
         Unknown,
         [EnumMember(Value = "off")]
         Off,

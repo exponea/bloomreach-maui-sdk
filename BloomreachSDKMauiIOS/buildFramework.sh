@@ -1,81 +1,62 @@
 #!/bin/bash
+# Builds BloomreachSDKMauiIOS.xcframework (device arm64 + simulator arm64/x86_64).
+# ExponeaSDK and its dependencies come from Swift Package Manager and are linked statically
+# into the wrapper, so the single xcframework is all the .NET binding needs.
+#
+# Usage: ./buildFramework.sh [--sharpie]
+#   --sharpie  also regenerate binding definitions with Objective Sharpie into ./frameworks/sharpie
+#              (output must be reviewed and merged into MauiApiDef/ApiDefinitions.cs by hand)
+set -euo pipefail
+cd "$(dirname "$0")"
 
-# Builds a fat library for a given xcode project (framework)
+PROJECT="BloomreachSDKMauiIOS"
+BUILD_DIR="build/xcframework"
+OUTPUT_DIR="frameworks"
 
-echo "Define parameters"
-IOS_SDK_VERSION="16.4" # xcodebuild -showsdks
-SWIFT_PROJECT_NAME="BloomreachSDKMauiIOS"
+rm -rf "$BUILD_DIR" "$OUTPUT_DIR/$PROJECT.xcframework"
+mkdir -p "$OUTPUT_DIR"
 
-SWIFT_BUILD_DIR="build"
-SWIFT_BUILD_RELATIVE_PATH="./$SWIFT_BUILD_DIR"
-SWIFT_BUILD_ABSOLUTE_PATH="$(pwd)/$SWIFT_BUILD_DIR"
-SWIFT_OUTPUT_PATH="./frameworks"
-SWIFT_OUTPUT_HEADER_FILE="$SWIFT_OUTPUT_PATH/$SWIFT_PROJECT_NAME.framework/Headers/$SWIFT_PROJECT_NAME-Swift.h"
-
-echo "Build iOS framework for simulator and device"
-rm -Rf "$SWIFT_BUILD_RELATIVE_PATH"
-xcodebuild -sdk iphonesimulator -workspace "$SWIFT_PROJECT_NAME.xcworkspace" -scheme "$SWIFT_PROJECT_NAME" -configuration Release SKIP_INSTALL=NO BUILD_LIBRARIES_FOR_DISTRIBUTION=YES CONFIGURATION_BUILD_DIR="$SWIFT_BUILD_ABSOLUTE_PATH/Release-iphonesimulator"
-xcodebuild -sdk iphonesimulator -workspace "$SWIFT_PROJECT_NAME.xcworkspace" -scheme "$SWIFT_PROJECT_NAME" -configuration Debug SKIP_INSTALL=NO BUILD_LIBRARIES_FOR_DISTRIBUTION=YES CONFIGURATION_BUILD_DIR="$SWIFT_BUILD_ABSOLUTE_PATH/Debug-iphonesimulator"
-xcodebuild -sdk iphoneos -workspace "$SWIFT_PROJECT_NAME.xcworkspace" -scheme "$SWIFT_PROJECT_NAME" -configuration Release SKIP_INSTALL=NO BUILD_LIBRARIES_FOR_DISTRIBUTION=YES CONFIGURATION_BUILD_DIR="$SWIFT_BUILD_ABSOLUTE_PATH/Release-iphoneos"
-xcodebuild -sdk iphoneos -workspace "$SWIFT_PROJECT_NAME.xcworkspace" -scheme "$SWIFT_PROJECT_NAME" -configuration Debug SKIP_INSTALL=NO BUILD_LIBRARIES_FOR_DISTRIBUTION=YES CONFIGURATION_BUILD_DIR="$SWIFT_BUILD_ABSOLUTE_PATH/Debug-iphoneos"
-
-echo "Create fat binaries for Release-iphoneos and Release-iphonesimulator configuration"
-echo "Copy one build as a fat framework"
-cp -R "$SWIFT_BUILD_RELATIVE_PATH/Release-iphoneos" "$SWIFT_BUILD_RELATIVE_PATH/Release-fat"
-
-echo "Create fat binaries for Debug-iphoneos and Debug-iphonesimulator configuration"
-echo "Copy one build as a fat framework"
-cp -R "$SWIFT_BUILD_RELATIVE_PATH/Debug-iphoneos" "$SWIFT_BUILD_RELATIVE_PATH/Debug-fat"
-
-rm -Rf "$SWIFT_OUTPUT_PATH"
-mkdir "$SWIFT_OUTPUT_PATH"
-
-combine_to_fat_debug () {
-
-	echo "Combine modules from another build with the fat framework modules for $1"
-	cp -R "$SWIFT_BUILD_RELATIVE_PATH/Debug-iphonesimulator/$1.framework/Modules/$1.swiftmodule/" "$SWIFT_BUILD_RELATIVE_PATH/Debug-fat/$1.framework/Modules/$1.swiftmodule/"
-
-	lipo -remove arm64 "$SWIFT_BUILD_RELATIVE_PATH/Debug-iphonesimulator/$1.framework/$1" -output "$SWIFT_BUILD_RELATIVE_PATH/Debug-iphonesimulator/$1.framework/$1"
-
-	echo "Combine iphoneos + iphonesimulator configuration as fat libraries"
-	lipo -create -output "$SWIFT_BUILD_RELATIVE_PATH/Debug-fat/$1.framework/$1" "$SWIFT_BUILD_RELATIVE_PATH/Debug-iphoneos/$1.framework/$1" "$SWIFT_BUILD_RELATIVE_PATH/Debug-iphonesimulator/$1.framework/$1"
-
-	echo "Verify results"
-	lipo -info "$SWIFT_BUILD_RELATIVE_PATH/Debug-fat/$1.framework/$1"
-
-	echo "Copy fat frameworks to the output folder"
-	cp -Rf "$SWIFT_BUILD_RELATIVE_PATH/Debug-fat/$1.framework" "$SWIFT_OUTPUT_PATH"
+archive () {
+  local destination="$1" name="$2"
+  echo "Archiving $PROJECT for $destination"
+  xcodebuild archive \
+    -project "$PROJECT.xcodeproj" \
+    -scheme "$PROJECT" \
+    -configuration Release \
+    -destination "$destination" \
+    -archivePath "$BUILD_DIR/$name.xcarchive" \
+    -derivedDataPath "$BUILD_DIR/dd" \
+    SKIP_INSTALL=NO \
+    BUILD_LIBRARY_FOR_DISTRIBUTION=YES \
+    -quiet
+  test -d "$BUILD_DIR/$name.xcarchive/Products/Library/Frameworks/$PROJECT.framework" \
+    || { echo "Archive for $destination failed"; exit 1; }
 }
 
-combine_to_fat_release () {
+archive "generic/platform=iOS" ios
+archive "generic/platform=iOS Simulator" ios-simulator
 
-	echo "Combine modules from another build with the fat framework modules for $1"
-	cp -R "$SWIFT_BUILD_RELATIVE_PATH/Release-iphonesimulator/$1.framework/Modules/$1.swiftmodule/" "$SWIFT_BUILD_RELATIVE_PATH/Release-fat/$1.framework/Modules/$1.swiftmodule/"
+echo "Creating $PROJECT.xcframework"
+xcodebuild -create-xcframework \
+  -framework "$BUILD_DIR/ios.xcarchive/Products/Library/Frameworks/$PROJECT.framework" \
+  -framework "$BUILD_DIR/ios-simulator.xcarchive/Products/Library/Frameworks/$PROJECT.framework" \
+  -output "$OUTPUT_DIR/$PROJECT.xcframework"
 
-	lipo -remove arm64 "$SWIFT_BUILD_RELATIVE_PATH/Release-iphonesimulator/$1.framework/$1" -output "$SWIFT_BUILD_RELATIVE_PATH/Release-iphonesimulator/$1.framework/$1"
-
-	echo "Combine iphoneos + iphonesimulator configuration as fat libraries"
-	lipo -create -output "$SWIFT_BUILD_RELATIVE_PATH/Release-fat/$1.framework/$1" "$SWIFT_BUILD_RELATIVE_PATH/Release-iphoneos/$1.framework/$1" "$SWIFT_BUILD_RELATIVE_PATH/Release-iphonesimulator/$1.framework/$1"
-
-	echo "Verify results"
-	lipo -info "$SWIFT_BUILD_RELATIVE_PATH/Release-fat/$1.framework/$1"
-
-	echo "Copy fat frameworks to the output folder"
-	cp -Rf "$SWIFT_BUILD_RELATIVE_PATH/Release-fat/$1.framework" "$SWIFT_OUTPUT_PATH"
-}
-
-for i in `find $SWIFT_BUILD_RELATIVE_PATH -name "*.framework" -type d -mindepth 1 -maxdepth 2 | xargs basename ".framework" | sort | uniq`; do
-  if [ $i = ".framework" ]
-  then
-    continue
+for slice in "$OUTPUT_DIR/$PROJECT.xcframework"/*/; do
+  [ -f "$slice/$PROJECT.framework/$PROJECT" ] || continue
+  echo "$(basename "$slice"): $(lipo -archs "$slice/$PROJECT.framework/$PROJECT")"
+  # ExponeaSDK loads its Core Data model from this bundle via Bundle.module; a missing or symlinked
+  # bundle crashes the app on Configure ("unable to find bundle named ExponeaSDK_ExponeaSDK").
+  bundle="$slice/$PROJECT.framework/ExponeaSDK_ExponeaSDK.bundle"
+  if [ -L "$bundle" ] || [ ! -d "$bundle/DatabaseModel.momd" ]; then
+    echo "error: $bundle is missing, a symlink, or has no DatabaseModel.momd"; exit 1
   fi
-  combine_to_fat_release "$(basename $i .framework)"
-  combine_to_fat_debug "$(basename $i .framework)"
 done
 
-# Some invalid definitions are produced, i.e. IAuthorizationProviderType so we need to update ApiDefinition manually
-# uncomment only occasionally
-echo "Generating binding api definition and structs"
-sharpie bind --sdk=iphoneos16.4 --output="./frameworks" --namespace="BloomreachSdkNativeiOS" --scope="$SWIFT_OUTPUT_PATH/$SWIFT_PROJECT_NAME.framework/Headers/" "$SWIFT_OUTPUT_PATH/$SWIFT_PROJECT_NAME.framework/Headers/$SWIFT_PROJECT_NAME-Swift.h"
+if [ "${1:-}" = "--sharpie" ]; then
+  HEADER="$OUTPUT_DIR/$PROJECT.xcframework/ios-arm64/$PROJECT.framework/Headers/$PROJECT-Swift.h"
+  sharpie bind --sdk=iphoneos --output="$OUTPUT_DIR/sharpie" --namespace="BloomreachSdkNativeiOS" \
+    --scope="$(dirname "$HEADER")" "$HEADER"
+fi
 
-echo "Done!"
+echo "Done: $OUTPUT_DIR/$PROJECT.xcframework"

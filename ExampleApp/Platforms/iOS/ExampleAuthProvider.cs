@@ -13,7 +13,7 @@ namespace ExampleApp
         {
         }
 
-        public override string AuthorizationToken => CustomerTokenStorage.INSTANCE.RetrieveJwtToken();
+        public override string? AuthorizationToken => CustomerTokenStorage.INSTANCE.RetrieveJwtToken();
     }
 
 }

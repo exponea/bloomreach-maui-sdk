@@ -27,20 +27,41 @@
 		31B6B7772AB8784F00B8BD2C /* PushNotificationManagerDelegateObject.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31B6B7762AB8784F00B8BD2C /* PushNotificationManagerDelegateObject.swift */; };
 		31D74D412AF3DED200539720 /* BloomreachViewMethodType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31D74D402AF3DED200539720 /* BloomreachViewMethodType.swift */; };
 		31FFB5BF2ABB2AFF00BDAD07 /* MockExponea.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31FFB5BE2ABB2AFF00BDAD07 /* MockExponea.swift */; };
-		3D26963D0F8017D117CD24C8 /* Pods_BloomreachSDKMauiIOS.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3544A38AF78696F520523016 /* Pods_BloomreachSDKMauiIOS.framework */; };
 		550893672AB313CD00ABBEF5 /* BloomreachAsyncMethodType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 550893652AB313CD00ABBEF5 /* BloomreachAsyncMethodType.swift */; };
 		550893682AB313CD00ABBEF5 /* BloomreachMethodType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 550893662AB313CD00ABBEF5 /* BloomreachMethodType.swift */; };
 		5508936A2AB313DA00ABBEF5 /* BloomreachDataError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 550893692AB313DA00ABBEF5 /* BloomreachDataError.swift */; };
 		550917172A8A57FA00ACED6C /* BloomreachSdkIOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 550917162A8A57FA00ACED6C /* BloomreachSdkIOS.swift */; };
 		550917192A8A589600ACED6C /* MethodResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 550917182A8A589600ACED6C /* MethodResult.swift */; };
 		554C3FA02AC849E50023EAA8 /* BloomreachInvokable+FetchApi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 554C3F9F2AC849E50023EAA8 /* BloomreachInvokable+FetchApi.swift */; };
+		55A865E32C008ED90028BCD1 /* BloomreachInvokable+InAppCB.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865E22C008ED90028BCD1 /* BloomreachInvokable+InAppCB.swift */; };
+		55A865E52C00AF080028BCD1 /* InAppContentBlockAction+Maui.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865E42C00AF080028BCD1 /* InAppContentBlockAction+Maui.swift */; };
+		55A865E72C00AF2A0028BCD1 /* InAppContentBlockResponse+Maui.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865E62C00AF2A0028BCD1 /* InAppContentBlockResponse+Maui.swift */; };
+		55A865E92C00AF4A0028BCD1 /* InAppContentBlockActionType+Maui.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865E82C00AF4A0028BCD1 /* InAppContentBlockActionType+Maui.swift */; };
+		55A865EB2C00AF770028BCD1 /* InAppContentBlockResponse.DateFilter+Maui.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865EA2C00AF770028BCD1 /* InAppContentBlockResponse.DateFilter+Maui.swift */; };
+		55A865ED2C00B2180028BCD1 /* Date.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865EC2C00B2180028BCD1 /* Date.swift */; };
+		55A865EF2C00C0DC0028BCD1 /* InAppContentBlocksFrequency+Maui.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865EE2C00C0DC0028BCD1 /* InAppContentBlocksFrequency+Maui.swift */; };
+		55A865F12C00C7C30028BCD1 /* InAppContentBlock.Content+Maui.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865F02C00C7C30028BCD1 /* InAppContentBlock.Content+Maui.swift */; };
+		55A865F32C00C9DF0028BCD1 /* InAppContentBlocksStatus+Maui.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865F22C00C9DF0028BCD1 /* InAppContentBlocksStatus+Maui.swift */; };
+		55A865F52C00CAE00028BCD1 /* InAppContentBlockContentType+Maui.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865F42C00CAE00028BCD1 /* InAppContentBlockContentType+Maui.swift */; };
+		55A865F72C00D2B30028BCD1 /* PersonalizedInAppContentBlockResponse+Maui.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865F62C00D2B30028BCD1 /* PersonalizedInAppContentBlockResponse+Maui.swift */; };
+		55A865F92C00D8050028BCD1 /* InAppMessage+Maui.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865F82C00D8050028BCD1 /* InAppMessage+Maui.swift */; };
+		55A865FB2C00DCED0028BCD1 /* InAppContentBlockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A865FA2C00DCED0028BCD1 /* InAppContentBlockTests.swift */; };
 		55BB90422AC72A43007AB785 /* AppInboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BB90412AC72A43007AB785 /* AppInboxTests.swift */; };
 		55BB90442AC72AA7007AB785 /* TestUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BB90432AC72AA7007AB785 /* TestUtils.swift */; };
 		55BB90462AC74894007AB785 /* BloomreachInvokable+AppInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BB90452AC74894007AB785 /* BloomreachInvokable+AppInbox.swift */; };
 		55C464A02AB1ED0200BB9CBF /* JsonDataParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55C4649F2AB1ED0200BB9CBF /* JsonDataParser.swift */; };
 		55CF71A42AB30B7C00549475 /* Jsons in Resources */ = {isa = PBXBuildFile; fileRef = 55CF71A32AB30B7C00549475 /* Jsons */; };
+		590E0BC055AEE210D8A0AD9B /* FakeContentBlockController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54E6C94B133B8EF32EFCC52 /* FakeContentBlockController.swift */; };
+		5A3F42388AA23614CD5A246A /* ExponeaSDK-Notifications in Frameworks */ = {isa = PBXBuildFile; productRef = 861E438B800545DF97024A0E /* ExponeaSDK-Notifications */; };
 		7F417ECFF422ACA87385C7C5 /* BloomreachSDKMauiIOS.h in Resources */ = {isa = PBXBuildFile; fileRef = 7F417238AABE205EE8AF36A0 /* BloomreachSDKMauiIOS.h */; };
-		F02F26903C3DA40492E0AB64 /* Pods_BloomreachSDKMauiIOS_BloomreachSDKMauiIOSTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 80338C7CF5B1623512B9878E /* Pods_BloomreachSDKMauiIOS_BloomreachSDKMauiIOSTests.framework */; };
+		8005B38A7F4A6CA0FFF9F0E8 /* ContentBlockController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31DC8AC717A375E3EFFA823C /* ContentBlockController.swift */; };
+		8F49A4541CE498623E12A2A5 /* ContentBlockCarousel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 826C379C6EBBCAD4DF21E6C7 /* ContentBlockCarousel.swift */; };
+		9285441522937ED1AF39FC56 /* Nimble in Frameworks */ = {isa = PBXBuildFile; productRef = 10DE142C89BE45D76575D02F /* Nimble */; };
+		B99C357E3FA4E0963A0EA209 /* ParityFixesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CEC13B1656339668A5C9587 /* ParityFixesTests.swift */; };
+		CC09DADAE4FF2721A569244F /* Quick in Frameworks */ = {isa = PBXBuildFile; productRef = 63AB594B87C77647169E2B52 /* Quick */; };
+		DE6F371EBDA4D5C7EE611789 /* SegmentationRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E0996C0DCFD8A640786D607 /* SegmentationRegistry.swift */; };
+		E484AE402F52F60901576B62 /* ExponeaSDK in Frameworks */ = {isa = PBXBuildFile; productRef = A6B33910C0712C593A5803F8 /* ExponeaSDK */; };
+		F3CB9839CD172F97991E4A68 /* LoggerBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FCEE81E646C122A417EA083 /* LoggerBridge.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -74,25 +95,38 @@
 		31B6B7742AB877CA00B8BD2C /* Dictionary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dictionary.swift; sourceTree = "<group>"; };
 		31B6B7762AB8784F00B8BD2C /* PushNotificationManagerDelegateObject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationManagerDelegateObject.swift; sourceTree = "<group>"; };
 		31D74D402AF3DED200539720 /* BloomreachViewMethodType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BloomreachViewMethodType.swift; sourceTree = "<group>"; };
+		31DC8AC717A375E3EFFA823C /* ContentBlockController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContentBlockController.swift; sourceTree = "<group>"; };
 		31FFB5BE2ABB2AFF00BDAD07 /* MockExponea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockExponea.swift; sourceTree = "<group>"; };
-		3544A38AF78696F520523016 /* Pods_BloomreachSDKMauiIOS.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_BloomreachSDKMauiIOS.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		3E0996C0DCFD8A640786D607 /* SegmentationRegistry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SegmentationRegistry.swift; sourceTree = "<group>"; };
+		4FCEE81E646C122A417EA083 /* LoggerBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LoggerBridge.swift; sourceTree = "<group>"; };
 		550893652AB313CD00ABBEF5 /* BloomreachAsyncMethodType.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BloomreachAsyncMethodType.swift; sourceTree = "<group>"; };
 		550893662AB313CD00ABBEF5 /* BloomreachMethodType.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BloomreachMethodType.swift; sourceTree = "<group>"; };
 		550893692AB313DA00ABBEF5 /* BloomreachDataError.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BloomreachDataError.swift; sourceTree = "<group>"; };
 		550917162A8A57FA00ACED6C /* BloomreachSdkIOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BloomreachSdkIOS.swift; sourceTree = "<group>"; };
 		550917182A8A589600ACED6C /* MethodResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MethodResult.swift; sourceTree = "<group>"; };
 		554C3F9F2AC849E50023EAA8 /* BloomreachInvokable+FetchApi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BloomreachInvokable+FetchApi.swift"; sourceTree = "<group>"; };
+		55A865E22C008ED90028BCD1 /* BloomreachInvokable+InAppCB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BloomreachInvokable+InAppCB.swift"; sourceTree = "<group>"; };
+		55A865E42C00AF080028BCD1 /* InAppContentBlockAction+Maui.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InAppContentBlockAction+Maui.swift"; sourceTree = "<group>"; };
+		55A865E62C00AF2A0028BCD1 /* InAppContentBlockResponse+Maui.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InAppContentBlockResponse+Maui.swift"; sourceTree = "<group>"; };
+		55A865E82C00AF4A0028BCD1 /* InAppContentBlockActionType+Maui.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InAppContentBlockActionType+Maui.swift"; sourceTree = "<group>"; };
+		55A865EA2C00AF770028BCD1 /* InAppContentBlockResponse.DateFilter+Maui.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InAppContentBlockResponse.DateFilter+Maui.swift"; sourceTree = "<group>"; };
+		55A865EC2C00B2180028BCD1 /* Date.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Date.swift; sourceTree = "<group>"; };
+		55A865EE2C00C0DC0028BCD1 /* InAppContentBlocksFrequency+Maui.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InAppContentBlocksFrequency+Maui.swift"; sourceTree = "<group>"; };
+		55A865F02C00C7C30028BCD1 /* InAppContentBlock.Content+Maui.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InAppContentBlock.Content+Maui.swift"; sourceTree = "<group>"; };
+		55A865F22C00C9DF0028BCD1 /* InAppContentBlocksStatus+Maui.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InAppContentBlocksStatus+Maui.swift"; sourceTree = "<group>"; };
+		55A865F42C00CAE00028BCD1 /* InAppContentBlockContentType+Maui.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InAppContentBlockContentType+Maui.swift"; sourceTree = "<group>"; };
+		55A865F62C00D2B30028BCD1 /* PersonalizedInAppContentBlockResponse+Maui.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PersonalizedInAppContentBlockResponse+Maui.swift"; sourceTree = "<group>"; };
+		55A865F82C00D8050028BCD1 /* InAppMessage+Maui.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InAppMessage+Maui.swift"; sourceTree = "<group>"; };
+		55A865FA2C00DCED0028BCD1 /* InAppContentBlockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppContentBlockTests.swift; sourceTree = "<group>"; };
 		55BB90412AC72A43007AB785 /* AppInboxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInboxTests.swift; sourceTree = "<group>"; };
 		55BB90432AC72AA7007AB785 /* TestUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestUtils.swift; sourceTree = "<group>"; };
 		55BB90452AC74894007AB785 /* BloomreachInvokable+AppInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BloomreachInvokable+AppInbox.swift"; sourceTree = "<group>"; };
 		55C4649F2AB1ED0200BB9CBF /* JsonDataParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JsonDataParser.swift; sourceTree = "<group>"; };
 		55CF71A32AB30B7C00549475 /* Jsons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Jsons; path = ../../BloomreachTests/Jsons; sourceTree = "<group>"; };
 		7F417238AABE205EE8AF36A0 /* BloomreachSDKMauiIOS.h */ = {isa = PBXFileReference; lastKnownFileType = file.h; path = BloomreachSDKMauiIOS.h; sourceTree = "<group>"; };
-		80338C7CF5B1623512B9878E /* Pods_BloomreachSDKMauiIOS_BloomreachSDKMauiIOSTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_BloomreachSDKMauiIOS_BloomreachSDKMauiIOSTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		91460E71EFEF8AB2984F098B /* Pods-BloomreachSDKMauiIOS.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-BloomreachSDKMauiIOS.debug.xcconfig"; path = "Target Support Files/Pods-BloomreachSDKMauiIOS/Pods-BloomreachSDKMauiIOS.debug.xcconfig"; sourceTree = "<group>"; };
-		B2FE56F9C23347AF102CE823 /* Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests.debug.xcconfig"; path = "Target Support Files/Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests/Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests.debug.xcconfig"; sourceTree = "<group>"; };
-		BE10EB7B24652C9CC95B6D08 /* Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests.release.xcconfig"; path = "Target Support Files/Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests/Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests.release.xcconfig"; sourceTree = "<group>"; };
-		F2324E4173FF8F2C10331084 /* Pods-BloomreachSDKMauiIOS.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-BloomreachSDKMauiIOS.release.xcconfig"; path = "Target Support Files/Pods-BloomreachSDKMauiIOS/Pods-BloomreachSDKMauiIOS.release.xcconfig"; sourceTree = "<group>"; };
+		826C379C6EBBCAD4DF21E6C7 /* ContentBlockCarousel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContentBlockCarousel.swift; sourceTree = "<group>"; };
+		9CEC13B1656339668A5C9587 /* ParityFixesTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ParityFixesTests.swift; sourceTree = "<group>"; };
+		B54E6C94B133B8EF32EFCC52 /* FakeContentBlockController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FakeContentBlockController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -100,7 +134,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F02F26903C3DA40492E0AB64 /* Pods_BloomreachSDKMauiIOS_BloomreachSDKMauiIOSTests.framework in Frameworks */,
+				CC09DADAE4FF2721A569244F /* Quick in Frameworks */,
+				9285441522937ED1AF39FC56 /* Nimble in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -108,7 +143,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3D26963D0F8017D117CD24C8 /* Pods_BloomreachSDKMauiIOS.framework in Frameworks */,
+				E484AE402F52F60901576B62 /* ExponeaSDK in Frameworks */,
+				5A3F42388AA23614CD5A246A /* ExponeaSDK-Notifications in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -118,10 +154,6 @@
 		0767E040153ECEA6C1531600 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				91460E71EFEF8AB2984F098B /* Pods-BloomreachSDKMauiIOS.debug.xcconfig */,
-				F2324E4173FF8F2C10331084 /* Pods-BloomreachSDKMauiIOS.release.xcconfig */,
-				B2FE56F9C23347AF102CE823 /* Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests.debug.xcconfig */,
-				BE10EB7B24652C9CC95B6D08 /* Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -136,6 +168,10 @@
 				312E76D12AA3312D00ECC118 /* Typealiases.swift */,
 				31B6B7762AB8784F00B8BD2C /* PushNotificationManagerDelegateObject.swift */,
 				31AEEFE82ABAF9E8007E2F9E /* InAppMessageActionDelegateObject.swift */,
+				3E0996C0DCFD8A640786D607 /* SegmentationRegistry.swift */,
+				4FCEE81E646C122A417EA083 /* LoggerBridge.swift */,
+				826C379C6EBBCAD4DF21E6C7 /* ContentBlockCarousel.swift */,
+				31DC8AC717A375E3EFFA823C /* ContentBlockController.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -150,6 +186,17 @@
 				313DA6F52A9CD32700B49508 /* Int.swift */,
 				312E76D32AA334E100ECC118 /* Array+JSON.swift */,
 				31B6B7742AB877CA00B8BD2C /* Dictionary.swift */,
+				55A865E42C00AF080028BCD1 /* InAppContentBlockAction+Maui.swift */,
+				55A865E62C00AF2A0028BCD1 /* InAppContentBlockResponse+Maui.swift */,
+				55A865E82C00AF4A0028BCD1 /* InAppContentBlockActionType+Maui.swift */,
+				55A865EA2C00AF770028BCD1 /* InAppContentBlockResponse.DateFilter+Maui.swift */,
+				55A865EC2C00B2180028BCD1 /* Date.swift */,
+				55A865EE2C00C0DC0028BCD1 /* InAppContentBlocksFrequency+Maui.swift */,
+				55A865F02C00C7C30028BCD1 /* InAppContentBlock.Content+Maui.swift */,
+				55A865F22C00C9DF0028BCD1 /* InAppContentBlocksStatus+Maui.swift */,
+				55A865F42C00CAE00028BCD1 /* InAppContentBlockContentType+Maui.swift */,
+				55A865F62C00D2B30028BCD1 /* PersonalizedInAppContentBlockResponse+Maui.swift */,
+				55A865F82C00D8050028BCD1 /* InAppMessage+Maui.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -173,6 +220,7 @@
 				313DA6E92A9C9C6300B49508 /* BloomreachInvokable.swift */,
 				55BB90452AC74894007AB785 /* BloomreachInvokable+AppInbox.swift */,
 				554C3F9F2AC849E50023EAA8 /* BloomreachInvokable+FetchApi.swift */,
+				55A865E22C008ED90028BCD1 /* BloomreachInvokable+InAppCB.swift */,
 			);
 			path = Protocol;
 			sourceTree = "<group>";
@@ -185,17 +233,11 @@
 				31FFB5BE2ABB2AFF00BDAD07 /* MockExponea.swift */,
 				55BB90412AC72A43007AB785 /* AppInboxTests.swift */,
 				55BB90432AC72AA7007AB785 /* TestUtils.swift */,
+				55A865FA2C00DCED0028BCD1 /* InAppContentBlockTests.swift */,
+				B54E6C94B133B8EF32EFCC52 /* FakeContentBlockController.swift */,
+				9CEC13B1656339668A5C9587 /* ParityFixesTests.swift */,
 			);
 			path = BloomreachSDKMauiIOSTests;
-			sourceTree = "<group>";
-		};
-		31CDB0FF2AA9B25400CA4DB6 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				3544A38AF78696F520523016 /* Pods_BloomreachSDKMauiIOS.framework */,
-				80338C7CF5B1623512B9878E /* Pods_BloomreachSDKMauiIOS_BloomreachSDKMauiIOSTests.framework */,
-			);
-			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		55C4649E2AB1ECF500BB9CBF /* Utils */ = {
@@ -227,7 +269,6 @@
 				315601AD2A9F315900CD8F22 /* BloomreachSDKMauiIOSTests */,
 				7F417D112C3A4C0D5DC2DBCD /* Products */,
 				7F41740311FAA8BC52F1841C /* BloomreachSDKMauiIOS */,
-				31CDB0FF2AA9B25400CA4DB6 /* Frameworks */,
 				0767E040153ECEA6C1531600 /* Pods */,
 			);
 			sourceTree = "<group>";
@@ -257,11 +298,9 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 315601B22A9F315A00CD8F22 /* Build configuration list for PBXNativeTarget "BloomreachSDKMauiIOSTests" */;
 			buildPhases = (
-				E63B144978BCEC91F0CC2396 /* [CP] Check Pods Manifest.lock */,
 				315601A82A9F315900CD8F22 /* Sources */,
 				315601A92A9F315900CD8F22 /* Frameworks */,
 				315601AA2A9F315900CD8F22 /* Resources */,
-				7F9280794161FBB5C304B42E /* [CP] Embed Pods Frameworks */,
 				551964372AC4DE8800DDBF89 /* Run Swiftlint tests */,
 			);
 			buildRules = (
@@ -270,6 +309,10 @@
 				315601B12A9F315900CD8F22 /* PBXTargetDependency */,
 			);
 			name = BloomreachSDKMauiIOSTests;
+			packageProductDependencies = (
+				63AB594B87C77647169E2B52 /* Quick */,
+				10DE142C89BE45D76575D02F /* Nimble */,
+			);
 			productName = BloomreachSDKMauiIOSTests;
 			productReference = 315601AC2A9F315900CD8F22 /* BloomreachSDKMauiIOSTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -278,18 +321,22 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7F417EF55465076FE0805D40 /* Build configuration list for PBXNativeTarget "BloomreachSDKMauiIOS" */;
 			buildPhases = (
-				E29D8F21DE7D107D32B08A8D /* [CP] Check Pods Manifest.lock */,
 				7F417046FEB4501EF4EEA6FC /* Headers */,
 				7F4171E7C84DA8E5587536F9 /* Sources */,
 				7F417E0F8FA7ECD1836843ED /* Frameworks */,
 				7F417F71CF0FA62CA645FB8B /* Resources */,
 				551964362AC4DE5300DDBF89 /* Run SwiftLint */,
+				4BB8B72757AFD5EF60A69AB5 /* Embed SPM resource bundles */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = BloomreachSDKMauiIOS;
+			packageProductDependencies = (
+				A6B33910C0712C593A5803F8 /* ExponeaSDK */,
+				861E438B800545DF97024A0E /* ExponeaSDK-Notifications */,
+			);
 			productName = BloomreachSDKMauiIOS;
 			productType = "com.apple.product-type.framework";
 		};
@@ -320,6 +367,11 @@
 				en,
 			);
 			mainGroup = 7F417479199F939F660629AF;
+			packageReferences = (
+				51E48DD1A9FAACCFCD031DA8 /* XCRemoteSwiftPackageReference "exponea-ios-sdk" */,
+				28F275746BE4FF321FEDEB00 /* XCRemoteSwiftPackageReference "Quick" */,
+				D5A99D668D6FBA4114EC5EAE /* XCRemoteSwiftPackageReference "Nimble" */,
+			);
 			productRefGroup = 7F417D112C3A4C0D5DC2DBCD /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -350,6 +402,28 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		4BB8B72757AFD5EF60A69AB5 /* Embed SPM resource bundles */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(BUILT_PRODUCTS_DIR)/ExponeaSDK_ExponeaSDK.bundle",
+				"$(BUILT_PRODUCTS_DIR)/ExponeaSDK_ExponeaSDK-Notifications.bundle",
+			);
+			name = "Embed SPM resource bundles";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(WRAPPER_NAME)/ExponeaSDK_ExponeaSDK.bundle",
+				"$(TARGET_BUILD_DIR)/$(WRAPPER_NAME)/ExponeaSDK_ExponeaSDK-Notifications.bundle",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# ExponeaSDK is linked statically; its SPM resource bundles (Core Data model, privacy manifest)\n# must live inside this framework so Bundle.module resolves them at runtime.\n  # -L: during `xcodebuild archive` the bundles in BUILT_PRODUCTS_DIR are symlinks; copy their contents.\nset -e\nfor b in \"${BUILT_PRODUCTS_DIR}\"/ExponeaSDK_*.bundle; do\n  [ -d \"$b\" ] || continue\n  rsync -aL --delete \"$b\" \"${TARGET_BUILD_DIR}/${WRAPPER_NAME}/\"\ndone\n";
+		};
 		551964362AC4DE5300DDBF89 /* Run SwiftLint */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -388,76 +462,6 @@
 			shellPath = /bin/sh;
 			shellScript = "if which /opt/homebrew/bin/swiftlint >/dev/null; then\n  /opt/homebrew/bin/swiftlint\nelse\n  echo \"warning: SwiftLint not installed, download from https://github.com/realm/SwiftLint\"\nfi\n";
 		};
-		7F9280794161FBB5C304B42E /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests/Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/ExponeaSDK/ExponeaSDK.framework",
-				"${BUILT_PRODUCTS_DIR}/ExponeaSDK-Notifications/ExponeaSDK_Notifications.framework",
-				"${BUILT_PRODUCTS_DIR}/SwiftSoup/SwiftSoup.framework",
-				"${BUILT_PRODUCTS_DIR}/Nimble/Nimble.framework",
-				"${BUILT_PRODUCTS_DIR}/Quick/Quick.framework",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExponeaSDK.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExponeaSDK_Notifications.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SwiftSoup.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Nimble.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Quick.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests/Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		E29D8F21DE7D107D32B08A8D /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-BloomreachSDKMauiIOS-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		E63B144978BCEC91F0CC2396 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -468,7 +472,10 @@
 				55BB90422AC72A43007AB785 /* AppInboxTests.swift in Sources */,
 				31FFB5BF2ABB2AFF00BDAD07 /* MockExponea.swift in Sources */,
 				315601AF2A9F315900CD8F22 /* BloomreachSDKMauiIOSTests.swift in Sources */,
+				55A865FB2C00DCED0028BCD1 /* InAppContentBlockTests.swift in Sources */,
 				55BB90442AC72AA7007AB785 /* TestUtils.swift in Sources */,
+				590E0BC055AEE210D8A0AD9B /* FakeContentBlockController.swift in Sources */,
+				B99C357E3FA4E0963A0EA209 /* ParityFixesTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -479,29 +486,45 @@
 				55C464A02AB1ED0200BB9CBF /* JsonDataParser.swift in Sources */,
 				312E76D62AA35C0F00ECC118 /* Recommendation.swift in Sources */,
 				313DA6EC2A9CA5FD00B49508 /* String.swift in Sources */,
+				55A865ED2C00B2180028BCD1 /* Date.swift in Sources */,
 				313DA6F42A9CC86A00B49508 /* Customer.swift in Sources */,
 				550893682AB313CD00ABBEF5 /* BloomreachMethodType.swift in Sources */,
 				315A7E002B4ED3C400984079 /* AnyCodable.swift in Sources */,
 				31B6B7752AB877CA00B8BD2C /* Dictionary.swift in Sources */,
+				55A865F92C00D8050028BCD1 /* InAppMessage+Maui.swift in Sources */,
 				550917172A8A57FA00ACED6C /* BloomreachSdkIOS.swift in Sources */,
+				55A865EF2C00C0DC0028BCD1 /* InAppContentBlocksFrequency+Maui.swift in Sources */,
 				315A7E042B4ED43200984079 /* AnyEncodable.swift in Sources */,
 				312E76D42AA334E100ECC118 /* Array+JSON.swift in Sources */,
 				313DA6F02A9CA70A00B49508 /* Double.swift in Sources */,
+				55A865EB2C00AF770028BCD1 /* InAppContentBlockResponse.DateFilter+Maui.swift in Sources */,
 				313DA6F22A9CC47D00B49508 /* Configuration.swift in Sources */,
 				313DA6E42A9C9C2900B49508 /* Optional+String.swift in Sources */,
+				55A865F32C00C9DF0028BCD1 /* InAppContentBlocksStatus+Maui.swift in Sources */,
 				313DA6F62A9CD32700B49508 /* Int.swift in Sources */,
+				55A865F12C00C7C30028BCD1 /* InAppContentBlock.Content+Maui.swift in Sources */,
 				312E76D22AA3312D00ECC118 /* Typealiases.swift in Sources */,
+				55A865F52C00CAE00028BCD1 /* InAppContentBlockContentType+Maui.swift in Sources */,
 				313DA6EA2A9C9C6300B49508 /* BloomreachInvokable.swift in Sources */,
+				55A865F72C00D2B30028BCD1 /* PersonalizedInAppContentBlockResponse+Maui.swift in Sources */,
 				550917192A8A589600ACED6C /* MethodResult.swift in Sources */,
 				31B6B7772AB8784F00B8BD2C /* PushNotificationManagerDelegateObject.swift in Sources */,
+				55A865E92C00AF4A0028BCD1 /* InAppContentBlockActionType+Maui.swift in Sources */,
 				31AEEFE92ABAF9E8007E2F9E /* InAppMessageActionDelegateObject.swift in Sources */,
 				313DA6EE2A9CA69300B49508 /* Bool.swift in Sources */,
+				55A865E52C00AF080028BCD1 /* InAppContentBlockAction+Maui.swift in Sources */,
 				55BB90462AC74894007AB785 /* BloomreachInvokable+AppInbox.swift in Sources */,
+				55A865E32C008ED90028BCD1 /* BloomreachInvokable+InAppCB.swift in Sources */,
 				550893672AB313CD00ABBEF5 /* BloomreachAsyncMethodType.swift in Sources */,
 				31D74D412AF3DED200539720 /* BloomreachViewMethodType.swift in Sources */,
 				5508936A2AB313DA00ABBEF5 /* BloomreachDataError.swift in Sources */,
 				554C3FA02AC849E50023EAA8 /* BloomreachInvokable+FetchApi.swift in Sources */,
 				315A7E022B4ED3F800984079 /* AnyDecodable.swift in Sources */,
+				55A865E72C00AF2A0028BCD1 /* InAppContentBlockResponse+Maui.swift in Sources */,
+				DE6F371EBDA4D5C7EE611789 /* SegmentationRegistry.swift in Sources */,
+				F3CB9839CD172F97991E4A68 /* LoggerBridge.swift in Sources */,
+				8F49A4541CE498623E12A2A5 /* ContentBlockCarousel.swift in Sources */,
+				8005B38A7F4A6CA0FFF9F0E8 /* ContentBlockController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -518,7 +541,6 @@
 /* Begin XCBuildConfiguration section */
 		315601B32A9F315A00CD8F22 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B2FE56F9C23347AF102CE823 /* Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests.debug.xcconfig */;
 			buildSettings = {
 				BUILD_LIBRARY_FOR_DISTRIBUTION = NO;
 				CODE_SIGN_STYLE = Automatic;
@@ -526,6 +548,7 @@
 				DEVELOPMENT_TEAM = UVDCL7YSZS;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
+				OTHER_SWIFT_FLAGS = "$(inherited) -Xcc -fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/ExponeaSDKObjC.modulemap";
 				PRODUCT_BUNDLE_IDENTIFIER = com.bloomreach.maui.ios.BloomreachSDKMauiIOSTest.BloomreachSDKMauiIOSTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -536,7 +559,6 @@
 		};
 		315601B42A9F315A00CD8F22 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = BE10EB7B24652C9CC95B6D08 /* Pods-BloomreachSDKMauiIOS-BloomreachSDKMauiIOSTests.release.xcconfig */;
 			buildSettings = {
 				BUILD_LIBRARY_FOR_DISTRIBUTION = NO;
 				CODE_SIGN_STYLE = Automatic;
@@ -544,6 +566,7 @@
 				DEVELOPMENT_TEAM = UVDCL7YSZS;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
+				OTHER_SWIFT_FLAGS = "$(inherited) -Xcc -fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/ExponeaSDKObjC.modulemap";
 				PRODUCT_BUNDLE_IDENTIFIER = com.bloomreach.maui.ios.BloomreachSDKMauiIOSTest.BloomreachSDKMauiIOSTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -598,7 +621,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -662,7 +685,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -676,7 +699,6 @@
 		};
 		7F417A037C51EB49F0FE084C /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 91460E71EFEF8AB2984F098B /* Pods-BloomreachSDKMauiIOS.debug.xcconfig */;
 			buildSettings = {
 				BUILD_LIBRARY_FOR_DISTRIBUTION = NO;
 				CLANG_ENABLE_MODULES = YES;
@@ -689,7 +711,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -710,7 +732,6 @@
 		};
 		7F417A3FB8CA61557AE85C51 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = F2324E4173FF8F2C10331084 /* Pods-BloomreachSDKMauiIOS.release.xcconfig */;
 			buildSettings = {
 				BUILD_LIBRARY_FOR_DISTRIBUTION = NO;
 				CLANG_ENABLE_MODULES = YES;
@@ -723,7 +744,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -772,6 +793,56 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		28F275746BE4FF321FEDEB00 /* XCRemoteSwiftPackageReference "Quick" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Quick/Quick";
+			requirement = {
+				kind = exactVersion;
+				version = 5.0.1;
+			};
+		};
+		51E48DD1A9FAACCFCD031DA8 /* XCRemoteSwiftPackageReference "exponea-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/exponea/exponea-ios-sdk";
+			requirement = {
+				kind = exactVersion;
+				version = 5.1.0;
+			};
+		};
+		D5A99D668D6FBA4114EC5EAE /* XCRemoteSwiftPackageReference "Nimble" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Quick/Nimble";
+			requirement = {
+				kind = exactVersion;
+				version = 10.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		10DE142C89BE45D76575D02F /* Nimble */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D5A99D668D6FBA4114EC5EAE /* XCRemoteSwiftPackageReference "Nimble" */;
+			productName = Nimble;
+		};
+		63AB594B87C77647169E2B52 /* Quick */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 28F275746BE4FF321FEDEB00 /* XCRemoteSwiftPackageReference "Quick" */;
+			productName = Quick;
+		};
+		861E438B800545DF97024A0E /* ExponeaSDK-Notifications */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 51E48DD1A9FAACCFCD031DA8 /* XCRemoteSwiftPackageReference "exponea-ios-sdk" */;
+			productName = "ExponeaSDK-Notifications";
+		};
+		A6B33910C0712C593A5803F8 /* ExponeaSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 51E48DD1A9FAACCFCD031DA8 /* XCRemoteSwiftPackageReference "exponea-ios-sdk" */;
+			productName = ExponeaSDK;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 7F41786F04E986D36BE53209 /* Project object */;
 }

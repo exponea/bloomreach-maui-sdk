@@ -37,12 +37,14 @@ class FetchApiTests : TestsBase() {
     @Test
     fun FetchConsents_Single() {
         every { Exponea.getConsents(any(), any()) } answers {
-            firstArg<(Result<ArrayList<Consent>>) -> Unit>().invoke(Result(
-                success = true,
-                results = arrayListOf(
-                    buildConsent("12345")
+            firstArg<(Result<ArrayList<Consent>>) -> Unit>().invoke(
+                Result(
+                    success = true,
+                    results = arrayListOf(
+                        buildConsent("12345")
+                    )
                 )
-            ))
+            )
         }
         var result: MethodResult? = null
         instance.invokeMethodAsync("FetchConsents", null) {
@@ -55,13 +57,15 @@ class FetchApiTests : TestsBase() {
     @Test
     fun FetchConsents_Multiple() {
         every { Exponea.getConsents(any(), any()) } answers {
-            firstArg<(Result<ArrayList<Consent>>) -> Unit>().invoke(Result(
-                success = true,
-                results = arrayListOf(
-                    buildConsent("12345"),
-                    buildConsent("67890")
+            firstArg<(Result<ArrayList<Consent>>) -> Unit>().invoke(
+                Result(
+                    success = true,
+                    results = arrayListOf(
+                        buildConsent("12345"),
+                        buildConsent("67890")
+                    )
                 )
-            ))
+            )
         }
         var result: MethodResult? = null
         instance.invokeMethodAsync("FetchConsents", null) {
@@ -82,7 +86,10 @@ class FetchApiTests : TestsBase() {
             )
         }
         var result: MethodResult? = null
-        instance.invokeMethodAsync("FetchRecommendation", readTestFile("FetchRecommendation_Input")) {
+        instance.invokeMethodAsync(
+            "FetchRecommendation",
+            readTestFile("FetchRecommendation_Input")
+        ) {
             result = it
         }
         assertTrue(result!!.success)
@@ -102,7 +109,10 @@ class FetchApiTests : TestsBase() {
             )
         }
         var result: MethodResult? = null
-        instance.invokeMethodAsync("FetchRecommendation", readTestFile("FetchRecommendation_Input")) {
+        instance.invokeMethodAsync(
+            "FetchRecommendation",
+            readTestFile("FetchRecommendation_Input")
+        ) {
             result = it
         }
         assertTrue(result!!.success)
@@ -123,15 +133,18 @@ class FetchApiTests : TestsBase() {
             )
         }
         var result: MethodResult? = null
-        instance.invokeMethodAsync("FetchRecommendation", readTestFile("FetchRecommendation_Input")) {
+        instance.invokeMethodAsync(
+            "FetchRecommendation",
+            readTestFile("FetchRecommendation_Input")
+        ) {
             result = it
         }
         assertTrue(result!!.success)
         assertEquals(result!!.data, readTestFile("FetchRecommendation_Multiple"))
     }
 
-    private fun buildRecommendation(itemId: String): CustomerRecommendation {
-        return CustomerRecommendation(
+    private fun buildRecommendation(itemId: String): CustomerRecommendation =
+        CustomerRecommendation(
             engineName = "eng",
             itemId = itemId,
             recommendationId = "67890",
@@ -141,25 +154,22 @@ class FetchApiTests : TestsBase() {
                 "prop2" to JsonPrimitive(2)
             )
         )
-    }
 
-    private fun buildConsent(id: String): Consent {
-        return Consent(
-            id = id,
-            legitimateInterest = true,
-            sources = ConsentSources(
-                createdFromCRM = true,
-                imported = false,
-                fromConsentPage = true,
-                privateAPI = false,
-                publicAPI = true,
-                trackedFromScenario = false
-            ),
-            translations = hashMapOf(
-                "en" to hashMapOf(
-                    "text" to "val"
-                )
+    private fun buildConsent(id: String): Consent = Consent(
+        id = id,
+        legitimateInterest = true,
+        sources = ConsentSources(
+            createdFromCRM = true,
+            imported = false,
+            fromConsentPage = true,
+            privateAPI = false,
+            publicAPI = true,
+            trackedFromScenario = false
+        ),
+        translations = hashMapOf(
+            "en" to hashMapOf(
+                "text" to "val"
             )
         )
-    }
+    )
 }

@@ -5,6 +5,9 @@
 //  Created by Adam Mihalik on 14/08/2023.
 //
 
+import Foundation
+import UIKit
+import UserNotifications
 import ExponeaSDK
 import ExponeaSDK_Notifications
 
@@ -16,7 +19,7 @@ protocol IsBloomreachMauiSDK {
 public class BloomreachMauiVersion: NSObject, ExponeaVersionProvider {
     required public override init() { }
     public func getVersion() -> String {
-        "1.0.0"
+        "2.0.0"
     }
 }
 
@@ -39,7 +42,7 @@ public class BloomreachSdkIOS: NSObject, BloomreachInvokable {
 
     @objc
     public static var instance = BloomreachSdkIOS()
-    
+
     var notificationService: ExponeaNotificationService?
 
     public var exponeaSDK: ExponeaType = Exponea.shared
@@ -61,7 +64,7 @@ public class BloomreachSdkIOS: NSObject, BloomreachInvokable {
     ) {
         return parseAsync(method: method, params: params, done: done)
     }
-    
+
     @objc
     public func invokeMethodForUI(method: String?, params: String?) -> MethodResultForUI {
         switch method {
@@ -76,7 +79,7 @@ public class BloomreachSdkIOS: NSObject, BloomreachInvokable {
     public func invokeAsyncMethodForUI(method: String?, params: String?, done: @escaping (MethodResult) -> Void) -> MethodResultForUI {
         parseAsyncMethodForUI(method: method, params: params, done: done)
     }
-    
+
     @objc
     public func handleRemoteMessage(
         appGroup: String,
@@ -122,5 +125,15 @@ class MauiInAppDelegate: InAppMessageActionDelegate {
 
     public func inAppMessageAction(with message: InAppMessage, button: InAppMessageButton?, interaction: Bool) {
         handler(message, button, interaction)
+    }
+
+    // ExponeaSDK 5.x split the single action callback; route click/close to the original MAUI contract.
+    func inAppMessageShown(message: InAppMessage) {}
+    func inAppMessageError(message: InAppMessage?, errorMessage: String) {}
+    func inAppMessageClickAction(message: InAppMessage, button: InAppMessageButton) {
+        inAppMessageAction(with: message, button: button, interaction: true)
+    }
+    func inAppMessageCloseAction(message: InAppMessage, button: InAppMessageButton?, interaction: Bool) {
+        inAppMessageAction(with: message, button: button, interaction: interaction)
     }
 }

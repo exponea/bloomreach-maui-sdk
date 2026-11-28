@@ -25,6 +25,6 @@ public class NotificationPayload
         return new NotificationPayload(ConverterUtilsIos.NormalizeDictionary(messageData));
     }
 #endif
-    
-    public IDictionary<string,object> RawData { get; set; }
+
+    public IDictionary<string, object> RawData { get; set; }
 }

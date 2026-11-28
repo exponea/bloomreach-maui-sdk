@@ -21,32 +21,44 @@ class TrackApiTests : TestsBase() {
 
     @Test
     fun TrackPaymentEvent_Empty_WithTime() {
-        val result = instance.invokeMethod("TrackPaymentEvent", readTestFile("TrackPaymentEvent_Empty_WithTime"))
+        val result = instance.invokeMethod(
+            "TrackPaymentEvent",
+            readTestFile("TrackPaymentEvent_Empty_WithTime")
+        )
         verify {
-            Exponea.trackPaymentEvent(10000.0, PurchasedItem(
-                value = 10.4,
-                currency = "Eur",
-                paymentSystem = "",
-                productId = "",
-                productTitle = "",
-                receipt = null
-            ))
+            Exponea.trackPaymentEvent(
+                10000.0,
+                PurchasedItem(
+                    value = 10.4,
+                    currency = "Eur",
+                    paymentSystem = "",
+                    productId = "",
+                    productTitle = "",
+                    receipt = null
+                )
+            )
         }
         assertTrue(result.success)
     }
 
     @Test
     fun TrackPaymentEvent_Full_WithTime() {
-        val result = instance.invokeMethod("TrackPaymentEvent", readTestFile("TrackPaymentEvent_Full_WithTime"))
+        val result = instance.invokeMethod(
+            "TrackPaymentEvent",
+            readTestFile("TrackPaymentEvent_Full_WithTime")
+        )
         verify {
-            Exponea.trackPaymentEvent(10000.0, PurchasedItem(
-                value = 10.4,
-                currency = "Eur",
-                paymentSystem = "credit",
-                productId = "12345",
-                productTitle = "Fine stuff",
-                receipt = "abc-1234567890"
-            ))
+            Exponea.trackPaymentEvent(
+                10000.0,
+                PurchasedItem(
+                    value = 10.4,
+                    currency = "Eur",
+                    paymentSystem = "credit",
+                    productId = "12345",
+                    productTitle = "Fine stuff",
+                    receipt = "abc-1234567890"
+                )
+            )
         }
         assertTrue(result.success)
     }
@@ -56,10 +68,12 @@ class TrackApiTests : TestsBase() {
         val result = instance.invokeMethod("TrackEvent", readTestFile("TrackEvent_WithTime"))
         verify {
             Exponea.trackEvent(
-                properties = PropertiesList(hashMapOf(
-                    "prop1" to "val1",
-                    "prop2" to 2.0
-                )),
+                properties = PropertiesList(
+                    hashMapOf(
+                        "prop1" to "val1",
+                        "prop2" to 2.0
+                    )
+                ),
                 timestamp = 10000.0,
                 eventType = "custom_event"
             )

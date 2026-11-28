@@ -1,11 +1,12 @@
 ﻿using System;
 namespace Bloomreach
 {
-	public enum InAppContentBlockActionType
-	{
+    public enum InAppContentBlockActionType
+    {
         Deeplink,
         Browser,
-        Close
+        Close,
+        Unknown
     }
 }
 

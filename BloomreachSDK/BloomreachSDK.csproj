@@ -1,12 +1,21 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project>
+
+	<!-- The iOS build of this project is an Objective-C binding project (bgen compiles the API definitions of the
+	     Swift wrapper); the Android build binds the Kotlin wrapper and the native SDK. Both compile into this one
+	     assembly and ship in the one BloomreachSDK package. IsBindingProject must be set before the SDK props read
+	     it, hence the explicit Sdk imports. Inner builds get TargetFramework as a global property. -->
+	<PropertyGroup Condition="$(TargetFramework.EndsWith('-ios'))">
+		<IsBindingProject>true</IsBindingProject>
+	</PropertyGroup>
+	<Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
 
 	<PropertyGroup>
 		<PackageId>BloomreachSDK</PackageId>
-		<PackageVersion>1.0.0</PackageVersion>
+		<PackageVersion>$(BloomreachSdkVersion)</PackageVersion>
 		<Authors>Bloomreach</Authors>
 		<Title>BloomreachSDK</Title>
 		<Description>Bloomreach SDK allows your application to interact with the Bloomreach Customer Data &amp; Experience Platform. Bloomreach empowers B2C marketers to raise conversion rates, improve acquisition ROI, and maximize customer lifetime value.</Description>
-		<Copyright>Copyright (C) 2023 Bloomreach</Copyright>
+		<Copyright>Copyright (C) 2023-2026 Bloomreach</Copyright>
 		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageProjectUrl>https://github.com/exponea/bloomreach-maui-sdk</PackageProjectUrl>
@@ -16,143 +25,199 @@
 		<RepositoryType>git</RepositoryType>
 		<PackageTags>maui .net tracking analytics sdk bloomreach</PackageTags>
 		<PackageReleaseNotes>
-			## Release Notes for 1.0.0 
-			#### October 2, 2023 
-			* Features 
-				* App Inbox support added 
-				* Fetch Consents and Recommendations support added
+			## Release Notes for 2.0.0
+			* Breaking changes
+				* Requires .NET 10 (net10.0-android, net10.0-ios). Minimum Android 6.0 (API 23), minimum iOS 15.0.
+				* Native SDKs updated to Bloomreach Android SDK 5.5.0 and iOS SDK 5.1.0.
+				* Default session timeout is now 60 seconds on both platforms.
+				* iOS apps must adopt the UIScene lifecycle; handle universal links in the scene delegate.
+			* Features
+				* New configuration: ManualSessionAutoClose, ApplicationId, RegenerateDeviceIdOnAnonymize.
+				* In-app content blocks support.
+				* iOS framework is now an XCFramework built with Swift Package Manager (Apple Silicon simulators supported).
+			See https://documentation.bloomreach.com/engagement/docs/maui-sdk-release-notes
 		</PackageReleaseNotes>
 	</PropertyGroup>
-	
+
 	<PropertyGroup>
-		<TargetFrameworks>net6.0;net6.0-android;net7.0-ios</TargetFrameworks>
+		<TargetFrameworks>net10.0;net10.0-android;net10.0-ios</TargetFrameworks>
 		<UseMaui>true</UseMaui>
 		<SingleProject>true</SingleProject>
 		<ImplicitUsings>enable</ImplicitUsings>
-		<IsBindingProject>true</IsBindingProject>
-
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">14.2</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
 		<Nullable>enable</Nullable>
-		<AotAssemblies>true</AotAssemblies>
-		
-		<UseInterpreter>true</UseInterpreter>
-		<OutputType>Library</OutputType>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
 		<AssemblyName>BloomreachSdk</AssemblyName>
-		<PackOnBuild>true</PackOnBuild>
-		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+		<Version>$(BloomreachSdkVersion)</Version>
+		<Product>BloomreachSDK</Product>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net7.0-ios|AnyCPU'">
-	  <CreatePackage>false</CreatePackage>
-	  <MtouchHttpClientHandler>HttpClientHandler</MtouchHttpClientHandler>
-	  <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-	  <NoBindingEmbedding>false</NoBindingEmbedding>
+	<PropertyGroup>
+		<TargetPlatform>$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)'))</TargetPlatform>
 	</PropertyGroup>
-	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-	  <WarningLevel>4</WarningLevel>
-	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net7.0-ios|AnyCPU'">
-	  <CreatePackage>false</CreatePackage>
-	</PropertyGroup>
-	<ItemGroup>
-	  <None Remove="Platforms\Android\" />
-	  <None Remove="Platforms\iOS\" />
-	  <None Remove="Lib\" />
-	  <None Remove="Lib\Models\" />
-	  <None Remove="Lib\Callbacks\" />
-	</ItemGroup>
-	<ItemGroup Condition="$(TargetFramework.StartsWith('net6.0-android')) != true">
+	<ItemGroup Condition="'$(TargetPlatform)' != 'android'">
 		<Compile Remove="**\Android\**\*.cs" />
 		<None Include="**\Android\**\*.cs" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
 	</ItemGroup>
-	<ItemGroup Condition="$(TargetFramework.StartsWith('net7.0-ios')) != true">
+	<ItemGroup Condition="'$(TargetPlatform)' != 'ios'">
 		<Compile Remove="**\iOS\**\*.cs" />
 		<None Include="**\iOS\**\*.cs" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
 	</ItemGroup>
-	<ItemGroup Condition="'$(TargetFramework)'=='net6.0-android'">
-		<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\build\outputs\aar\lib-debug.aar" />
-		
-		<!--<PackageReference Include="Xamarin.Android.Google.Code.Gson" Version="2.8.8" />-->
-		<PackageReference Include="GoogleGson" Version="2.10.1.4" />
-		<PackageReference Include="Xamarin.AndroidX.ConstraintLayout" Version="2.1.3.1" />
-		<PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.8.1.3" />
-		<!--<PackageReference Include="Xamarin.AndroidX.Work.Work.Runtime.Ktx" Version="2.8.1.3" />-->
-		<PackageReference Include="Xamarin.AndroidX.Activity" Version="1.7.2" />
-		<PackageReference Include="Xamarin.AndroidX.Activity.Ktx" Version="1.7.2" />
-		<PackageReference Include="Xamarin.AndroidX.Room.Runtime" Version="2.5.2.1" />
-		<PackageReference Include="Square.OkHttp3.LoggingInterceptor" Version="4.4.1" />
-		<PackageReference Include="Square.OkHttp3" Version="4.9.1" />
-		
-		<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\aarLibs\sdk-3.7.1.aar" />
-		<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\jarLibs\gson-extras-0.2.2.jar" Bind="false" />
-		<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\jarLibs\jsoup-1.15.4.jar" Bind="false" />
-		<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\jarLibs\okhttp-brotli-4.9.1.jar" />
-		<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\jarLibs\dec-0.1.2.jar" />
-		<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\jarLibs\jsr250-api-1.0.jar" />
-		<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\aarLibs\work-runtime-2.8.1.aar" Bind="false" />
-		<!--<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\aarLibs\work-runtime-ktx-2.7.1.aar" />-->
-		
-		<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\aarLibs\paperdb-2.7.1.aar" />
-		<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\jarLibs\kryo-serializers-0.40.jar" Bind="false" />
-		<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\jarLibs\kryo-4.0.1.jar" Bind="false" />
-		<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\jarLibs\minlog-1.3.0.jar" Bind="false" />
-    	<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\jarLibs\objenesis-2.5.1.jar" Bind="false" />
-    	<AndroidLibrary Include="..\BloomreachSDKMauiAndroid\lib\jarLibs\reflectasm-1.11.3.jar" Bind="false" />
-		
-	  	<TransformFile Include="Transforms\Metadata.xml" />
-	  	<TransformFile Include="Transforms\EnumFields.xml" />
-	  	<TransformFile Include="Transforms\EnumMethods.xml" />
-	</ItemGroup>
-	<ItemGroup Condition="'$(TargetFramework)'=='net7.0-ios'">
-		<Reference Include="System" />
-		<Reference Include="Xamarin.iOS" />
 
-		<ObjcBindingApiDefinition Include="..\BloomreachSDKMauiIOS\MauiApiDef\ApiDefinitions.cs" />
+	<!-- ===== Android: binding of the Kotlin wrapper (BloomreachSDKMauiAndroid) and the native Bloomreach Android SDK ===== -->
+	<PropertyGroup Condition="'$(TargetPlatform)' == 'android'">
+		<NativeAndroidDir>$(MSBuildThisFileDirectory)..\BloomreachSDKMauiAndroid\</NativeAndroidDir>
+		<NativeWrapperAar>$(NativeAndroidDir)lib\build\outputs\aar\lib-release.aar</NativeWrapperAar>
+		<!-- Warnings from the generated binding code (nullability and null checks it emits) and from native members
+		     the generator skips (not used from C#; the Kotlin wrapper calls them directly).
+		     CS8669: nullable annotations in the generated files, which carry no #nullable directive.
+		     BG8A00: the remove-node rules in Transforms/Metadata.xml are reported as matching nothing, but the binding fails
+		     to compile without them. Not actionable here. -->
+		<NoWarn>$(NoWarn);BG8A04;BG8C01;BG8401;BG8605;BG8606;BG8700;BG8102;CS0108;CS0114;CS0618;CS0472;CS8765;CS8767;BG8403;BG8800;BG8801;BG8A00;CS8669</NoWarn>
+	</PropertyGroup>
 
-		<NativeReference Include="..\BloomreachSDKMauiIOS\frameworks\BloomreachSDKMauiIOS.framework">
+	<!-- Build the Kotlin wrapper with Gradle whenever its sources are newer than the .aar (incremental).
+	     Runs before the Android SDK categorizes @(AndroidLibrary) (_CategorizeAndroidLibraries), which is where the
+	     .aar is first opened; that happens before PrepareForBuild. -->
+	<ItemGroup Condition="'$(TargetPlatform)' == 'android'">
+		<NativeAndroidWrapperSource Include="$(NativeAndroidDir)lib\src\main\**\*" />
+		<NativeAndroidWrapperSource Include="$(NativeAndroidDir)lib\build.gradle;$(NativeAndroidDir)build.gradle;$(NativeAndroidDir)settings.gradle;$(NativeAndroidDir)gradle.properties" />
+	</ItemGroup>
+	<Target Name="BuildNativeAndroidWrapper" Condition="'$(TargetPlatform)' == 'android'"
+	        BeforeTargets="_CategorizeAndroidLibraries;_ResolveAndroidMavenLibraries;PrepareForBuild"
+	        Inputs="@(NativeAndroidWrapperSource)" Outputs="$(NativeWrapperAar)">
+		<Exec Command="./gradlew --no-daemon -q :lib:assembleRelease" WorkingDirectory="$(NativeAndroidDir)" />
+		<Touch Files="$(NativeWrapperAar)" />
+	</Target>
+
+	<ItemGroup Condition="'$(TargetPlatform)' == 'android'">
+		<AndroidLibrary Include="$(NativeWrapperAar)" />
+		<AndroidMavenLibrary Include="com.exponea.sdk:sdk" Version="5.5.0" />
+
+		<TransformFile Include="Transforms\Metadata.xml" />
+		<TransformFile Include="Transforms\EnumFields.xml" />
+		<TransformFile Include="Transforms\EnumMethods.xml" />
+	</ItemGroup>
+
+	<!-- Java dependencies of com.exponea.sdk:sdk, satisfied by .NET packages where one exists. -->
+	<ItemGroup Condition="'$(TargetPlatform)' == 'android'">
+		<PackageReference Include="Xamarin.Kotlin.StdLib" Version="2.4.21" />
+		<PackageReference Include="Xamarin.Kotlin.StdLib.Jdk7" Version="2.4.21" />
+		<PackageReference Include="Xamarin.Kotlin.StdLib.Jdk8" Version="2.4.21" />
+		<PackageReference Include="Xamarin.KotlinX.Coroutines.Android" Version="1.11.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.Core.Core.Ktx" Version="1.19.1" />
+		<PackageReference Include="Xamarin.AndroidX.AppCompat" Version="1.8.0" />
+		<!-- Keep the -Ktx companions in step with the versions above (they pin exact ranges). -->
+		<PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.1" />
+		<PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.7.0" />
+		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing.Ktx" Version="2.0.3" />
+		<PackageReference Include="Xamarin.Google.Android.Material" Version="1.14.0.6" />
+		<PackageReference Include="Xamarin.AndroidX.ConstraintLayout" Version="2.2.2" />
+		<PackageReference Include="Xamarin.AndroidX.RecyclerView" Version="1.4.0.6" />
+		<PackageReference Include="Xamarin.AndroidX.CardView" Version="1.0.0.39" />
+		<PackageReference Include="Xamarin.AndroidX.ViewPager2" Version="1.1.0.11" />
+		<!-- WorkManager 2.12+ requires minSdk 24; 2.11.x is the last line supporting the SDK's minimum (API 23). -->
+		<PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.11.2.1" />
+		<PackageReference Include="Xamarin.AndroidX.Work.Work.Runtime.Ktx" Version="2.11.2.1" />
+		<PackageReference Include="Xamarin.AndroidX.Room.Runtime" Version="2.8.5" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModel.Ktx" Version="2.11.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData" Version="2.11.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Service" Version="2.11.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.Startup.StartupRuntime" Version="1.2.0.8" />
+		<PackageReference Include="Xamarin.Google.Guava.ListenableFuture" Version="1.0.0.32" />
+		<PackageReference Include="Xamarin.Jetbrains.Annotations" Version="26.1.0.2" />
+		<PackageReference Include="GoogleGson" Version="2.15.0" />
+		<PackageReference Include="Square.OkHttp3" Version="4.12.0.10" />
+		<PackageReference Include="Square.OkHttp3.LoggingInterceptor" Version="4.12.0.10" />
+		<!-- Added for native SDK 5.x (in-app browser, embedded Coil image loading). -->
+		<PackageReference Include="Xamarin.AndroidX.Browser" Version="1.10.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.DataBinding.ViewBinding" Version="9.5.0" />
+		<PackageReference Include="Xamarin.AndroidX.ExifInterface" Version="1.4.2.3" />
+		<!-- Already resolved transitively; referenced directly so Java dependency verification sees them.
+		     Versions match what the graph above resolves to, so nothing is upgraded. -->
+		<PackageReference Include="Xamarin.AndroidX.Annotation" Version="1.11.0" />
+		<PackageReference Include="Xamarin.AndroidX.Annotation.Experimental" Version="1.6.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.AppCompat.AppCompatResources" Version="1.8.0" />
+		<PackageReference Include="Xamarin.AndroidX.Arch.Core.Common" Version="2.2.0.21" />
+		<PackageReference Include="Xamarin.AndroidX.Arch.Core.Runtime" Version="2.2.0.21" />
+		<PackageReference Include="Xamarin.AndroidX.Collection" Version="1.7.0" />
+		<PackageReference Include="Xamarin.AndroidX.Core" Version="1.19.1" />
+		<PackageReference Include="Xamarin.AndroidX.Interpolator" Version="1.0.0.37" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Common" Version="2.11.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime" Version="2.11.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.VectorDrawable" Version="1.2.0.11" />
+		<PackageReference Include="Xamarin.AndroidX.VectorDrawable.Animated" Version="1.2.0.11" />
+		<PackageReference Include="Xamarin.AndroidX.VersionedParcelable" Version="1.2.1.6" />
+		<PackageReference Include="Square.OkIO" Version="3.9.1.4" />
+		<PackageReference Include="Xamarin.KotlinX.Coroutines.Core.Jvm" Version="1.11.0.1" />
+	</ItemGroup>
+
+	<!-- Java dependencies without a .NET package: shipped as unbound Maven artifacts. -->
+	<ItemGroup Condition="'$(TargetPlatform)' == 'android'">
+		<AndroidMavenLibrary Include="io.github.pilgr:paperdb" Version="2.7.1" Bind="false" />
+		<AndroidMavenLibrary Include="com.esotericsoftware:kryo" Version="4.0.1" Bind="false" />
+		<AndroidMavenLibrary Include="com.esotericsoftware:minlog" Version="1.3.0" Bind="false" />
+		<AndroidMavenLibrary Include="com.esotericsoftware:reflectasm" Version="1.11.3" Bind="false" />
+		<AndroidMavenLibrary Include="de.javakaffee:kryo-serializers" Version="0.40" Bind="false" />
+		<AndroidMavenLibrary Include="org.objenesis:objenesis" Version="2.5.1" Bind="false" />
+		<AndroidMavenLibrary Include="org.ow2.asm:asm" Version="5.0.4" Bind="false" />
+		<AndroidMavenLibrary Include="org.jsoup:jsoup" Version="1.15.4" Bind="false" />
+		<AndroidMavenLibrary Include="org.danilopianini:gson-extras" Version="0.2.2" Bind="false" />
+		<AndroidMavenLibrary Include="com.squareup.okhttp3:okhttp-brotli" Version="4.9.1" Bind="false" />
+		<AndroidMavenLibrary Include="org.brotli:dec" Version="0.1.2" Bind="false" />
+		<AndroidMavenLibrary Include="javax.annotation:jsr250-api" Version="1.0" Bind="false" />
+		<AndroidMavenLibrary Include="org.jetbrains.kotlin:kotlin-android-extensions-runtime" Version="1.7.20" Bind="false" />
+		<AndroidMavenLibrary Include="com.caverock:androidsvg-aar" Version="1.4" Bind="false" />
+		<AndroidMavenLibrary Include="org.jetbrains.kotlin:kotlin-parcelize-runtime" Version="1.5.30" Bind="false" />
+	</ItemGroup>
+
+	<!-- Merged into artifacts referenced above (lifecycle-common 2.10+, kotlin-stdlib 2.x). -->
+	<ItemGroup Condition="'$(TargetPlatform)' == 'android'">
+		<AndroidIgnoredJavaDependency Include="androidx.lifecycle:lifecycle-common-java8:2.3.1" />
+		<AndroidIgnoredJavaDependency Include="org.jetbrains.kotlin:kotlin-stdlib-common:1.5.30" />
+	</ItemGroup>
+
+	<!-- ===== iOS: binding of BloomreachSDKMauiIOS.xcframework (Swift wrapper with ExponeaSDK linked statically) ===== -->
+	<PropertyGroup Condition="'$(TargetPlatform)' == 'ios'">
+		<NoBindingEmbedding>true</NoBindingEmbedding>
+		<NativeIOSDir>$(MSBuildThisFileDirectory)..\BloomreachSDKMauiIOS\</NativeIOSDir>
+		<NativeXCFramework>$(NativeIOSDir)frameworks\BloomreachSDKMauiIOS.xcframework</NativeXCFramework>
+	</PropertyGroup>
+
+	<!-- Build the Swift wrapper xcframework whenever its sources are newer (incremental). Requires macOS + Xcode. -->
+	<ItemGroup Condition="'$(TargetPlatform)' == 'ios'">
+		<NativeIOSWrapperSource Include="$(NativeIOSDir)BloomreachSDKMauiIOS\**\*" />
+		<NativeIOSWrapperSource Include="$(NativeIOSDir)BloomreachSDKMauiIOS.xcodeproj\project.pbxproj;$(NativeIOSDir)buildFramework.sh" />
+		<NativeIOSWrapperOutput Include="$(NativeXCFramework)\Info.plist" />
+	</ItemGroup>
+	<Target Name="BuildNativeIOSWrapper" Condition="'$(TargetPlatform)' == 'ios'" BeforeTargets="PrepareForBuild"
+	        Inputs="@(NativeIOSWrapperSource)" Outputs="@(NativeIOSWrapperOutput)">
+		<Exec Command="./buildFramework.sh" WorkingDirectory="$(NativeIOSDir)" />
+		<Touch Files="@(NativeIOSWrapperOutput)" />
+	</Target>
+
+	<ItemGroup Condition="'$(TargetPlatform)' == 'ios'">
+		<ObjcBindingApiDefinition Include="$(NativeIOSDir)MauiApiDef\ApiDefinitions.cs" />
+		<NativeReference Include="$(NativeXCFramework)">
 			<Kind>Framework</Kind>
-			<Frameworks>Foundation</Frameworks>
-			<ForceLoad>True</ForceLoad>
-			<SmartLink>False</SmartLink>
-		</NativeReference>
-		<NativeReference Include="..\BloomreachSDKMauiIOS\frameworks\ExponeaSDK.framework">
-			<Kind>Framework</Kind>
-			<Frameworks>Foundation</Frameworks>
-			<ForceLoad>True</ForceLoad>
-			<SmartLink>False</SmartLink>
-		</NativeReference>
-		<NativeReference Include="..\BloomreachSDKMauiIOS\frameworks\ExponeaSDK_Notifications.framework">
-			<Kind>Framework</Kind>
-			<Frameworks>Foundation</Frameworks>
-			<ForceLoad>True</ForceLoad>
-			<SmartLink>False</SmartLink>
-		</NativeReference>
-		<NativeReference Include="..\BloomreachSDKMauiIOS\frameworks\Pods_BloomreachSDKMauiIOS.framework">
-			<Kind>Framework</Kind>
-			<Frameworks>Foundation</Frameworks>
-			<ForceLoad>True</ForceLoad>
-			<SmartLink>False</SmartLink>
-		</NativeReference>
-		<NativeReference Include="..\BloomreachSDKMauiIOS\frameworks\SwiftSoup.framework">
-			<Kind>Framework</Kind>
-			<Frameworks>Foundation</Frameworks>
+			<Frameworks>Foundation UIKit UserNotifications WebKit CoreData SafariServices</Frameworks>
 			<ForceLoad>True</ForceLoad>
 			<SmartLink>False</SmartLink>
 		</NativeReference>
 	</ItemGroup>
+
 	<ItemGroup>
 		<InternalsVisibleTo Include="BloomreachTests" />
 	</ItemGroup>
 	<ItemGroup>
-		<None Include="..\Documentation\Images\bloomreach_128_128.png" Pack="true" PackagePath="bloomreach_128_128.png" Visible="false" />
+		<None Include="bloomreach_128_128.png" Pack="true" PackagePath="bloomreach_128_128.png" Visible="false" />
 		<None Include="..\README.md" Pack="true" PackagePath="README.md" Visible="false" />
 	</ItemGroup>
 	<ItemGroup>
-	  <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+	  <!-- Lowest MAUI 10 version the SDK needs; apps pick their own newer patch. -->
+	  <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.0" />
+	  <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 	</ItemGroup>
-	<ItemGroup>
-	  <Folder Include="Lib\Callbacks\" />
-	</ItemGroup>
-</Project>
 
+	<Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

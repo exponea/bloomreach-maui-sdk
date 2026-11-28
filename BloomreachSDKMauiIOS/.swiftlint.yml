@@ -19,11 +19,13 @@ custom_rules:
         regex: '(\{[^\s^\}])'
         message: "Opening brace should be followed by space or newline"
         severity: warning
+        excluded_match_kinds: [comment, doccomment, string]
     close_brace_spacing:
         name: "Closing brace should be followed by space or newline"
         regex: '([^\s^\{]\})'
         message: "Closing brace should be followed by space or newline"
         severity: warning
+        excluded_match_kinds: [comment, doccomment, string]
 
 excluded:
     - Pods

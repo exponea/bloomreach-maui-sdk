@@ -8,7 +8,7 @@ public static class ConverterUtilsIos
 {
     public static IDictionary<string, object> NormalizeDictionary(NSDictionary source) =>
         source.ToDictionary<KeyValuePair<NSObject, NSObject>, string, object>(
-            pair => pair.Key as NSString,
+            pair => pair.Key.ToString(),
             pair => pair.Value
         );
 }

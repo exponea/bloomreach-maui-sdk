@@ -16,3 +16,4 @@ local.properties
 /lib/build/
 /lib/aarLibs/
 /lib/jarLibs/
+.kotlin/

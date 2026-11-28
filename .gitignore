@@ -407,3 +407,9 @@ BloomreachSDKMauiIOS/BloomreachSDKMauiIOS.xcworkspace/xcuserdata/
 BloomreachSDKMauiIOS/BloomreachSDKMauiIOS.xcodeproj/xcuserdata/
 BloomreachSDKMauiIOS/Pods/Pods.xcodeproj/xcuserdata
 *.xcbkptlist
+
+# Example app: the Huawei config stays local; the Firebase config and the demo signing key are committed like in the
+# other Bloomreach example apps. Certificates and profiles never are.
+ExampleApp/Platforms/Android/Assets/agconnect-services.json
+*.p12
+*.mobileprovision

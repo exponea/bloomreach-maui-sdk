@@ -1,0 +1,15 @@
+<Project>
+  <!-- Single source of truth for the SDK version of the BloomreachSDK NuGet package.
+       Keep in sync: the Android MetaData version in BloomreachSDK/Properties/AssemblyInfo.cs and BloomreachMauiVersion in
+       BloomreachSDKMauiIOS/BloomreachSDKMauiIOS/BloomreachSdkIOS.swift (reported to the native SDKs). -->
+  <PropertyGroup>
+    <BloomreachSdkVersion>2.0.0</BloomreachSdkVersion>
+  </PropertyGroup>
+
+  <!-- Linting: Roslyn analyzers plus the code style in .editorconfig, reported during the build.
+       Check formatting with: dotnet format (verify-no-changes option). -->
+  <PropertyGroup>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>

@@ -1,7 +1,7 @@
+using Bloomreach;
 using Foundation;
 using ObjCRuntime;
 using UserNotifications;
-using Bloomreach;
 
 namespace ExamplePushServiceExtension;
 
@@ -13,10 +13,10 @@ public class ExampleNotificationService : UNNotificationServiceExtension
     {
         // Note: this .ctor should not contain any initialization logic.
     }
-    
+
     public override void DidReceiveNotificationRequest(UNNotificationRequest request, Action<UNNotificationContent> contentHandler)
     {
-        if (!Bloomreach.BloomreachSDK.HandleRemoteMessage("group.com.exponea.ExponeaSDK-Example2", request, contentHandler))
+        if (!Bloomreach.BloomreachSDK.HandleRemoteMessage("group.com.exponea.sdk.example", request, contentHandler))
         {
             Console.WriteLine("Remote Message received without Bloomreach content");
         }

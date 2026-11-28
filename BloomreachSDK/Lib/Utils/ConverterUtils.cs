@@ -23,7 +23,8 @@ public static class ConverterUtils
             new StringEnumConverter()
         },
         ContractResolver = new CamelCasePropertyNamesContractResolver(),
-        ReferenceLoopHandling = ReferenceLoopHandling.Ignore
+        ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+        StringEscapeHandling = StringEscapeHandling.EscapeHtml
     };
 
     public static string? SerializeInput(object? data)
@@ -55,7 +56,7 @@ public static class ConverterUtils
         return Convert.ToDouble(DateTimeOffset.Now.ToUnixTimeMilliseconds()) / 1000;
     }
 
-    public static IDictionary<string, object> NormalizeDictionary(IDictionary<string,string> source)
+    public static IDictionary<string, object> NormalizeDictionary(IDictionary<string, string> source)
     {
         return source.ToDictionary<KeyValuePair<string, string>, string, object>(
             pair => pair.Key,
@@ -66,15 +67,12 @@ public static class ConverterUtils
 #if IOS
     public static IDictionary<string, object> NormalizeDictionary(NSDictionary source)
     {
-#pragma warning disable CA1416
-        var result = source.ToDictionary<KeyValuePair<NSObject, NSObject>, string, object>(
-            item => item.Key as NSString,
+        return source.ToDictionary<KeyValuePair<NSObject, NSObject>, string, object>(
+            item => item.Key.ToString(),
             item => item.Value
         );
-        return result;
-#pragma warning restore CA1416
     }
 #endif
 
-    public static bool ToBool(string? result) => result?.ToLower()?.Equals("true") ?? false;
+    public static bool ToBool(string? result) => string.Equals(result, "true", StringComparison.OrdinalIgnoreCase);
 }

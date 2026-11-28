@@ -116,6 +116,8 @@ public extension BloomreachInvokable {
                 completion?(.success(mauiResult.json))
             case .failure(let error):
                 completion?(.failure(error.localizedDescription))
+            @unknown default:
+                completion?(.failure("Fetching of Recommendation ended with an unknown result"))
             }
         }
     }

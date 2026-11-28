@@ -41,7 +41,7 @@ public class ContentBlocksTests
             Frequency = InAppContentBlockFrequency.Always,
             Priority = 100,
             ConsentCategoryTracking = "Other",
-            Content = new Dictionary<string, object> { ["html"]="<html><body>Minimal</body></html>" },
+            Content = new Dictionary<string, object> { ["html"] = "<html><body>Minimal</body></html>" },
             Placeholders = new List<string> { "placeholder1", "placeholder2" },
             Status = InAppContentBlockStatus.Ok,
             TtlSeconds = 2000,
@@ -60,7 +60,8 @@ public class ContentBlocksTests
         _methodCollector.RegisterSuccessMethodResult("GetInAppContentBlocksPlaceholder", TestUtils.ReadFile("In_App_CB_onHeightUpdate"));
         var nativeActionMethod = "";
         var nativeActionHeightUpdate = "";
-        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) => {
+        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) =>
+        {
             nativeActionMethod = nativeActionResult.MethodName;
             nativeActionHeightUpdate = nativeActionResult.HeightUpdate;
         });
@@ -83,7 +84,8 @@ public class ContentBlocksTests
         var nativeActionMethod = "";
         var nativePlaceholderId = "";
         InAppContentBlock? nativeContentBlock = null;
-        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) => {
+        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) =>
+        {
             nativeActionMethod = nativeActionResult.MethodName;
             nativePlaceholderId = nativeActionResult.PlaceholderId;
             nativeContentBlock = nativeActionResult.ContentBlock;
@@ -114,7 +116,8 @@ public class ContentBlocksTests
         _methodCollector.RegisterSuccessMethodResult("GetInAppContentBlocksPlaceholder", TestUtils.ReadFile("In_App_CB_onNoMessageFound"));
         var nativeActionMethod = "";
         var nativePlaceholderId = "";
-        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) => {
+        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) =>
+        {
             nativeActionMethod = nativeActionResult.MethodName;
             nativePlaceholderId = nativeActionResult.PlaceholderId;
         });
@@ -138,7 +141,8 @@ public class ContentBlocksTests
         var nativePlaceholderId = "";
         InAppContentBlock? nativeContentBlock = null;
         var nativeErrorMessage = "";
-        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) => {
+        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) =>
+        {
             nativeActionMethod = nativeActionResult.MethodName;
             nativePlaceholderId = nativeActionResult.PlaceholderId;
             nativeContentBlock = nativeActionResult.ContentBlock;
@@ -175,7 +179,8 @@ public class ContentBlocksTests
         var nativeActionMethod = "";
         var nativePlaceholderId = "";
         InAppContentBlock? nativeContentBlock = null;
-        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) => {
+        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) =>
+        {
             nativeActionMethod = nativeActionResult.MethodName;
             nativePlaceholderId = nativeActionResult.PlaceholderId;
             nativeContentBlock = nativeActionResult.ContentBlock;
@@ -208,7 +213,8 @@ public class ContentBlocksTests
         var nativePlaceholderId = "";
         InAppContentBlock? nativeContentBlock = null;
         InAppContentBlockAction? nativeAction = null;
-        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) => {
+        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) =>
+        {
             nativeActionMethod = nativeActionResult.MethodName;
             nativePlaceholderId = nativeActionResult.PlaceholderId;
             nativeContentBlock = nativeActionResult.ContentBlock;
@@ -248,7 +254,8 @@ public class ContentBlocksTests
         _methodCollector.RegisterSuccessMethodResult("GetInAppContentBlocksPlaceholder", TestUtils.ReadFile("In_App_CB_onContentReady"));
         var nativeActionMethod = "";
         var nativeContentReadyUpdate = false;
-        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) => {
+        var v = BloomreachSDK.GetInAppContentBlocksPlaceholder("placeholder1", true, (nativeActionResult) =>
+        {
             nativeActionMethod = nativeActionResult.MethodName;
             nativeContentReadyUpdate = nativeActionResult.ContentReadyUpdate ?? false;
         });

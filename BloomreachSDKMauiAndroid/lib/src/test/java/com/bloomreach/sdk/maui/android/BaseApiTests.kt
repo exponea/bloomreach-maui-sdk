@@ -2,19 +2,20 @@ package com.bloomreach.sdk.maui.android
 
 import com.bloomreach.sdk.maui.android.util.SerializeUtils
 import com.exponea.sdk.Exponea
-import com.exponea.sdk.models.CustomerIds
+import com.exponea.sdk.models.CustomerIdentity
 import com.exponea.sdk.models.EventType
 import com.exponea.sdk.models.ExponeaConfiguration
 import com.exponea.sdk.models.ExponeaProject
 import com.exponea.sdk.models.FlushMode
 import com.exponea.sdk.models.FlushPeriod
-import com.exponea.sdk.models.PropertiesList
 import com.exponea.sdk.util.Logger
+import io.mockk.MockKMatcherScope
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
 import io.mockk.slot
 import io.mockk.verify
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -22,7 +23,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class BaseApiTests : TestsBase() {
@@ -36,7 +36,7 @@ class BaseApiTests : TestsBase() {
     @Test
     fun Anonymize_NoParams() {
         val result = instance.invokeMethod("Anonymize", readTestFile("Anonymize_NoParams_Input"))
-        verify { Exponea.anonymize(null, null) }
+        verify { Exponea.anonymize(exponeaProject = null, projectRouteMap = null) }
         assertTrue(result.success)
     }
 
@@ -48,13 +48,13 @@ class BaseApiTests : TestsBase() {
             EventType.BANNER to listOf(
                 ExponeaProject(
                     projectToken = "projToken",
-                    authorization = "authToken",
+                    authorization = "Token authToken",
                     baseUrl = "https://url.com"
                 )
             )
         )
         verify {
-            Exponea.anonymize(null, mappings)
+            Exponea.anonymize(exponeaProject = null, projectRouteMap = mappings)
         }
         assertTrue(result.success)
     }
@@ -64,11 +64,12 @@ class BaseApiTests : TestsBase() {
         val result = instance.invokeMethod("Anonymize", readTestFile("Anonymize_WithProject_Input"))
         verify {
             Exponea.anonymize(
-                ExponeaProject(
+                exponeaProject = ExponeaProject(
                     projectToken = "projToken",
-                    authorization = "authToken",
+                    authorization = "Token authToken",
                     baseUrl = "https://url.com"
-                ), null
+                ),
+                null
             )
         }
         assertTrue(result.success)
@@ -82,15 +83,16 @@ class BaseApiTests : TestsBase() {
         )
         verify {
             Exponea.anonymize(
-                ExponeaProject(
+                exponeaProject = ExponeaProject(
                     projectToken = "projToken",
-                    authorization = "authToken",
+                    authorization = "Token authToken",
                     baseUrl = "https://url.com"
-                ), mapOf(
+                ),
+                mapOf(
                     EventType.BANNER to listOf(
                         ExponeaProject(
                             projectToken = "projToken",
-                            authorization = "authToken",
+                            authorization = "Token authToken",
                             baseUrl = "https://url.com"
                         )
                     )
@@ -107,10 +109,13 @@ class BaseApiTests : TestsBase() {
         assertTrue(result.success)
         verify {
             Exponea.init(
-                any(), ExponeaConfiguration(
-                    projectToken = "projToken",
-                    authorization = "Token authToken",
-                    baseURL = "https://url.com"
+                any(),
+                sameConfig(
+                    ExponeaConfiguration(
+                        projectToken = "projToken",
+                        authorization = "Token authToken",
+                        baseURL = "https://url.com"
+                    )
                 )
             )
         }
@@ -118,44 +123,55 @@ class BaseApiTests : TestsBase() {
 
     @Test
     fun Configure_FullConfiguration() {
-        val result = instance.invokeMethod("Configure", readTestFile("Configure_FullConfiguration_Input"))
+        val result = instance.invokeMethod(
+            "Configure",
+            readTestFile("Configure_FullConfiguration_Input")
+        )
         assertTrue(result.success)
         verify {
             Exponea.init(
-                any(), ExponeaConfiguration(
-                    projectToken = "projToken",
-                    authorization = "Token authToken",
-                    baseURL = "https://url.com",
-                    advancedAuthEnabled = false,
-                    allowDefaultCustomerProperties = false,
-                    automaticPushNotification = false,
-                    automaticSessionTracking = true,
-                    campaignTTL = 100.0,
-                    defaultProperties = hashMapOf(
-                        "key" to "prop",
-                        "key2" to 1.0,
-                        "key3" to false
-                    ),
-                    httpLoggingLevel = ExponeaConfiguration.HttpLoggingLevel.BODY,
-                    projectRouteMap = mapOf(
-                        EventType.PAYMENT to listOf(
-                            ExponeaProject(
-                                projectToken = "projToken",
-                                authorization = "authToken",
-                                baseUrl = "https://url.com"
+                any(),
+                sameConfig(
+                    ExponeaConfiguration(
+                        projectToken = "projToken",
+                        authorization = "Token authToken",
+                        baseURL = "https://url.com",
+                        advancedAuthEnabled = false,
+                        allowDefaultCustomerProperties = false,
+                        automaticPushNotification = false,
+                        automaticSessionTracking = true,
+                        campaignTTL = 100.0,
+                        defaultProperties = hashMapOf(
+                            "key" to "prop",
+                            "key2" to 1.0,
+                            "key3" to false
+                        ),
+                        httpLoggingLevel = ExponeaConfiguration.HttpLoggingLevel.BODY,
+                        projectRouteMap = mapOf(
+                            EventType.PAYMENT to listOf(
+                                ExponeaProject(
+                                    projectToken = "projToken",
+                                    authorization = "Token authToken",
+                                    baseUrl = "https://url.com"
+                                )
                             )
-                        )
-                    ),
-                    maxTries = 3,
-                    sessionTimeout = 30.4,
-                    tokenTrackFrequency = ExponeaConfiguration.TokenFrequency.EVERY_LAUNCH,
-                    pushIcon = 0,
-                    pushAccentColor = 10302,
-                    pushChannelName = "notifs",
-                    pushChannelDescription = "push desc",
-                    pushChannelId = "pushChanId",
-                    pushNotificationImportance = 2,
-                    inAppContentBlockPlaceholdersAutoLoad = listOf("example_top")
+                        ),
+                        maxTries = 3,
+                        sessionTimeout = 30.4,
+                        tokenTrackFrequency = ExponeaConfiguration.TokenFrequency.EVERY_LAUNCH,
+                        pushIcon = null,
+                        requirePushAuthorization = true,
+                        pushAccentColor = 10302,
+                        pushChannelName = "notifs",
+                        pushChannelDescription = "push desc",
+                        pushChannelId = "pushChanId",
+                        pushNotificationImportance = 2,
+                        inAppContentBlockPlaceholdersAutoLoad = listOf("example_top")
+                    ).apply {
+                        manualSessionAutoClose = false
+                        applicationId = "maui-app"
+                        regenerateDeviceIdOnAnonymize = true
+                    }
                 )
             )
         }
@@ -168,12 +184,15 @@ class BaseApiTests : TestsBase() {
         assertTrue(result.success)
         verify {
             Exponea.init(
-                any(), ExponeaConfiguration(
-                    projectToken = "projToken",
-                    authorization = "Token authToken",
-                    baseURL = "https://url.com",
-                    httpLoggingLevel = ExponeaConfiguration.HttpLoggingLevel.NONE,
-                    tokenTrackFrequency = ExponeaConfiguration.TokenFrequency.DAILY
+                any(),
+                sameConfig(
+                    ExponeaConfiguration(
+                        projectToken = "projToken",
+                        authorization = "Token authToken",
+                        baseURL = "https://url.com",
+                        httpLoggingLevel = ExponeaConfiguration.HttpLoggingLevel.NONE,
+                        tokenTrackFrequency = ExponeaConfiguration.TokenFrequency.DAILY
+                    )
                 )
             )
         }
@@ -186,12 +205,15 @@ class BaseApiTests : TestsBase() {
         assertTrue(result.success)
         verify {
             Exponea.init(
-                any(), ExponeaConfiguration(
-                    projectToken = "projToken",
-                    authorization = "Token authToken",
-                    baseURL = "https://url.com",
-                    httpLoggingLevel = ExponeaConfiguration.HttpLoggingLevel.BASIC,
-                    tokenTrackFrequency = ExponeaConfiguration.TokenFrequency.EVERY_LAUNCH
+                any(),
+                sameConfig(
+                    ExponeaConfiguration(
+                        projectToken = "projToken",
+                        authorization = "Token authToken",
+                        baseURL = "https://url.com",
+                        httpLoggingLevel = ExponeaConfiguration.HttpLoggingLevel.BASIC,
+                        tokenTrackFrequency = ExponeaConfiguration.TokenFrequency.EVERY_LAUNCH
+                    )
                 )
             )
         }
@@ -204,12 +226,15 @@ class BaseApiTests : TestsBase() {
         assertTrue(result.success)
         verify {
             Exponea.init(
-                any(), ExponeaConfiguration(
-                    projectToken = "projToken",
-                    authorization = "Token authToken",
-                    baseURL = "https://url.com",
-                    httpLoggingLevel = ExponeaConfiguration.HttpLoggingLevel.HEADERS,
-                    tokenTrackFrequency = ExponeaConfiguration.TokenFrequency.ON_TOKEN_CHANGE
+                any(),
+                sameConfig(
+                    ExponeaConfiguration(
+                        projectToken = "projToken",
+                        authorization = "Token authToken",
+                        baseURL = "https://url.com",
+                        httpLoggingLevel = ExponeaConfiguration.HttpLoggingLevel.HEADERS,
+                        tokenTrackFrequency = ExponeaConfiguration.TokenFrequency.ON_TOKEN_CHANGE
+                    )
                 )
             )
         }
@@ -222,12 +247,15 @@ class BaseApiTests : TestsBase() {
         assertTrue(result.success)
         verify {
             Exponea.init(
-                any(), ExponeaConfiguration(
-                    projectToken = "projToken",
-                    authorization = "Token authToken",
-                    baseURL = "https://url.com",
-                    httpLoggingLevel = ExponeaConfiguration.HttpLoggingLevel.BODY,
-                    tokenTrackFrequency = ExponeaConfiguration.TokenFrequency.ON_TOKEN_CHANGE
+                any(),
+                sameConfig(
+                    ExponeaConfiguration(
+                        projectToken = "projToken",
+                        authorization = "Token authToken",
+                        baseURL = "https://url.com",
+                        httpLoggingLevel = ExponeaConfiguration.HttpLoggingLevel.BODY,
+                        tokenTrackFrequency = ExponeaConfiguration.TokenFrequency.ON_TOKEN_CHANGE
+                    )
                 )
             )
         }
@@ -252,7 +280,11 @@ class BaseApiTests : TestsBase() {
     @Test
     fun FlushData_Async_False() {
         every { Exponea.flushData(any()) } answers {
-            firstArg<(Result<Unit>) -> Unit>().invoke(Result.failure(NullPointerException("Developer likes this")))
+            firstArg<
+                (
+                    Result<Unit>
+                ) -> Unit
+                >().invoke(Result.failure(NullPointerException("Developer likes this")))
         }
         var result: MethodResult? = null
         instance.invokeMethodAsync("FlushData", null, done = {
@@ -282,12 +314,13 @@ class BaseApiTests : TestsBase() {
         assertTrue(result.success)
         verify {
             Exponea.identifyCustomer(
-                CustomerIds(
-                    hashMapOf(
+                match<CustomerIdentity> {
+                    it.customerIds == hashMapOf(
                         "registered" to "id12345"
-                    )
-                ),
-                PropertiesList(hashMapOf())
+                    ) &&
+                        it.sdkAuthToken == null
+                },
+                hashMapOf()
             )
         }
     }
@@ -299,12 +332,13 @@ class BaseApiTests : TestsBase() {
         assertTrue(result.success)
         verify {
             Exponea.identifyCustomer(
-                CustomerIds(
-                    hashMapOf(
+                match<CustomerIdentity> {
+                    it.customerIds == hashMapOf(
                         "login" to "id12345"
-                    )
-                ),
-                PropertiesList(hashMapOf())
+                    ) &&
+                        it.sdkAuthToken == null
+                },
+                hashMapOf()
             )
         }
     }
@@ -318,13 +352,14 @@ class BaseApiTests : TestsBase() {
         assertTrue(result.success)
         verify {
             Exponea.identifyCustomer(
-                CustomerIds(
-                    hashMapOf(
+                match<CustomerIdentity> {
+                    it.customerIds == hashMapOf(
                         "id1" to "12345",
                         "id2" to "123456"
-                    )
-                ),
-                PropertiesList(hashMapOf())
+                    ) &&
+                        it.sdkAuthToken == null
+                },
+                hashMapOf()
             )
         }
     }
@@ -338,17 +373,14 @@ class BaseApiTests : TestsBase() {
         assertTrue(result.success)
         verify {
             Exponea.identifyCustomer(
-                CustomerIds(
-                    hashMapOf(
-                        "registered" to "id12345"
-                    )
-                ),
-                PropertiesList(
-                    hashMapOf(
-                        "prop1" to "val1",
-                        "prop2" to 2.0,
-                        "prop3" to 3.0
-                    )
+                match<CustomerIdentity> {
+                    it.customerIds == hashMapOf("registered" to "id12345") &&
+                        it.sdkAuthToken == null
+                },
+                hashMapOf(
+                    "prop1" to "val1",
+                    "prop2" to 2.0,
+                    "prop3" to 3.0
                 )
             )
         }
@@ -511,7 +543,7 @@ class BaseApiTests : TestsBase() {
 
     @Test
     fun GetSessionTimeout_SomeValue() {
-        every { Exponea.sessionTimeout } returns 10000.0
+        every { Exponea.sessionTimeout } returns 10.0
         val result = instance.invokeMethod("GetSessionTimeout", null)
         assertTrue(result.success)
         assertEquals(
@@ -686,7 +718,7 @@ class BaseApiTests : TestsBase() {
             instance.invokeMethod("SetSessionTimeout", readTestFile("SetSessionTimeout_Negative"))
         assertTrue(result.success)
         assertTrue(slot.isCaptured)
-        assertEquals(slot.captured, -10000.0, 0.1)
+        assertEquals(slot.captured, -10.0, 0.001)
     }
 
     @Test
@@ -712,7 +744,7 @@ class BaseApiTests : TestsBase() {
             instance.invokeMethod("SetSessionTimeout", readTestFile("SetSessionTimeout_Positive"))
         assertTrue(result.success)
         assertTrue(slot.isCaptured)
-        assertEquals(slot.captured, 10000.0, 0.1)
+        assertEquals(slot.captured, 10.0, 0.001)
     }
 
     @Test
@@ -733,7 +765,8 @@ class BaseApiTests : TestsBase() {
 
     @Test
     fun GetTokenTrackFrequency_OnTokenChange() {
-        every { Exponea.tokenTrackFrequency } returns ExponeaConfiguration.TokenFrequency.ON_TOKEN_CHANGE
+        every { Exponea.tokenTrackFrequency } returns
+            ExponeaConfiguration.TokenFrequency.ON_TOKEN_CHANGE
         val result = instance.invokeMethod("GetTokenTrackFrequency", null)
         assertTrue(result.success)
         assertEquals(result.data, readTestFile("GetTokenTrackFrequency_OnTokenChange"))
@@ -741,7 +774,8 @@ class BaseApiTests : TestsBase() {
 
     @Test
     fun GetTokenTrackFrequency_EveryLaunch() {
-        every { Exponea.tokenTrackFrequency } returns ExponeaConfiguration.TokenFrequency.EVERY_LAUNCH
+        every { Exponea.tokenTrackFrequency } returns
+            ExponeaConfiguration.TokenFrequency.EVERY_LAUNCH
         val result = instance.invokeMethod("GetTokenTrackFrequency", null)
         assertTrue(result.success)
         assertEquals(result.data, readTestFile("GetTokenTrackFrequency_EveryLaunch"))
@@ -842,4 +876,51 @@ class BaseApiTests : TestsBase() {
         assertTrue(slot.isCaptured)
         assertEquals(slot.captured, true)
     }
+
+    @Test
+    fun StopIntegration_Configured() {
+        every { Exponea.isInitialized } returns true
+        every { Exponea.stopIntegration(any()) } answers {
+            firstArg<(() -> Unit)?>()?.invoke()
+        }
+        var result: MethodResult? = null
+        instance.invokeMethodAsync("StopIntegration", null) { result = it }
+        verify { Exponea.stopIntegration(any()) }
+        assertTrue(result!!.success)
+        assertEquals("true", result!!.data)
+    }
+
+    @Test
+    fun StopIntegration_NotConfigured() {
+        every { Exponea.isInitialized } returns false
+        var result: MethodResult? = null
+        instance.invokeMethodAsync("StopIntegration", null) { result = it }
+        verify(exactly = 0) { Exponea.stopIntegration(any()) }
+        assertFalse(result!!.success)
+        assertEquals("false", result!!.data)
+    }
+
+    @Test
+    fun ClearLocalCustomerData_Stopped() {
+        every { Exponea.isInitialized } returns false
+        every { Exponea.clearLocalCustomerData() } just Runs
+        val result = instance.invokeMethod("ClearLocalCustomerData", null)
+        verify { Exponea.clearLocalCustomerData() }
+        assertTrue(result.success)
+    }
+
+    @Test
+    fun ClearLocalCustomerData_WhileRunning() {
+        every { Exponea.isInitialized } returns true
+        val result = instance.invokeMethod("ClearLocalCustomerData", null)
+        verify(exactly = 0) { Exponea.clearLocalCustomerData() }
+        assertFalse(result.success)
+    }
+
+    /**
+     * ExponeaConfiguration is a data class, but ProjectConfig (integrationConfig) has no value equality in SDK 5.x,
+     * so compare the full textual representation, which includes every field.
+     */
+    private fun MockKMatcherScope.sameConfig(expected: ExponeaConfiguration): ExponeaConfiguration =
+        match { it.toString() == expected.toString() }
 }

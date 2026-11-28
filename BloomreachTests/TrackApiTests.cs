@@ -1,5 +1,5 @@
-﻿using BloomreachTests.Utils;
-using Bloomreach;
+﻿using Bloomreach;
+using BloomreachTests.Utils;
 
 namespace BloomreachTests;
 
@@ -7,7 +7,7 @@ public class TrackApiTests
 {
 
     private readonly MethodInvokeCollector _methodCollector = new MethodInvokeCollector();
-    
+
     [SetUp]
     public void Setup()
     {
@@ -152,5 +152,5 @@ public class TrackApiTests
         _methodCollector.VerifyMethodCalled("TrackSessionEnd");
         _methodCollector.VerifyMethodInput("TrackSessionEnd", null);
     }
-    
+
 }

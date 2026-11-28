@@ -9,6 +9,8 @@ import XCTest
 import Foundation
 import Nimble
 import Quick
+import UIKit
+import UserNotifications
 import ExponeaSDK
 import ExponeaSDK_Notifications
 

@@ -43,7 +43,7 @@ namespace Bloomreach
     public class MethodChannelConsumer
     {
 
-        private readonly IMethodChannelConsumerPlatformSpecific? _channelInternal = null;
+        private readonly IMethodChannelConsumerPlatformSpecific? _channelInternal;
 
         public MethodChannelConsumer() : this(
 #if ANDROID
@@ -60,7 +60,7 @@ namespace Bloomreach
         {
             if (platformChannel == null)
             {
-                BloomreachSDK.ThrowOrLog(new Exception("No platform channel consumer has been created"));
+                BloomreachSDK.ThrowOrLog(new BloomreachException("No platform channel consumer has been created"));
             }
             _channelInternal = platformChannel;
         }
@@ -72,7 +72,7 @@ namespace Bloomreach
                 var result = _channelInternal?.InvokeMethod(method, data);
                 if (result?.Success == false)
                 {
-                    BloomreachSDK.ThrowOrLog(new Exception($"Method {method} return failure status, see logs"));
+                    BloomreachSDK.ThrowOrLog(new BloomreachException($"Method {method} return failure status, see logs"));
                 }
                 return result?.Data;
             }
@@ -89,6 +89,11 @@ namespace Bloomreach
             {
                 try
                 {
+                    if (exception == null && !result.Success && !string.IsNullOrEmpty(result.Error))
+                    {
+                        // native side failed before producing a result (e.g. invalid input)
+                        exception = new BloomreachException(result.Error);
+                    }
                     action.Invoke(result.Data, exception);
                 }
                 catch (Exception e)
@@ -110,7 +115,7 @@ namespace Bloomreach
                         action.Invoke(result, exception);
                         if (result?.Success == false)
                         {
-                            BloomreachSDK.ThrowOrLog(new Exception($"Method {method} return failure status, see logs"));
+                            BloomreachSDK.ThrowOrLog(new BloomreachException($"Method {method} return failure status, see logs"));
                         }
                     }
                     catch (Exception e)
@@ -120,7 +125,7 @@ namespace Bloomreach
                 });
                 if (result?.Success == false)
                 {
-                    BloomreachSDK.ThrowOrLog(new Exception($"Method {method} return failure status, see logs"));
+                    BloomreachSDK.ThrowOrLog(new BloomreachException($"Method {method} return failure status, see logs"));
                 }
                 return result?.Data;
             }
@@ -139,7 +144,7 @@ namespace Bloomreach
                 var result = _channelInternal?.InvokeUiMethod(method, data);
                 if (result?.Success == false)
                 {
-                    BloomreachSDK.ThrowOrLog(new Exception($"Method {method} return failure status, see logs"));
+                    BloomreachSDK.ThrowOrLog(new BloomreachException($"Method {method} return failure status, see logs"));
                 }
                 return result?.Data;
             }
@@ -165,7 +170,7 @@ namespace Bloomreach
                 if (result?.Success == false)
                 {
                     BloomreachSDK.ThrowOrLog(
-                        new Exception($"Method HandleRemoteMessage return failure status, see logs: {result?.Error}")
+                        new BloomreachException($"Method HandleRemoteMessage return failure status, see logs: {result?.Error}")
                     );
                 }
                 return result?.Data;
@@ -180,22 +185,22 @@ namespace Bloomreach
 #endif
         }
 
-        public void HandleNotificationReceived(params object[] args)
+        public void HandleNotificationReceived(params object?[] args)
         {
 #if ANDROID
-            BloomreachSDK.ThrowOrLog(new Exception($"Method HandleNotificationReceived is not supported on Android"));
+            BloomreachSDK.ThrowOrLog(new BloomreachException($"Method HandleNotificationReceived is not supported on Android"));
 #elif IOS
             try
             {
                 var result = ((MethodChannelConsumerIos)_channelInternal!).HandleNotificationReceived(
-                    (UNNotification)args[0],
+                    (UNNotification)args[0]!,
                     (NSExtensionContext?)args[1],
-                    (UIViewController)args[2]
+                    (UIViewController)args[2]!
                 );
                 if (result?.Success == false)
                 {
                     BloomreachSDK.ThrowOrLog(
-                        new Exception($"Method HandleNotificationReceived return failure status, see logs: {result?.Error}")
+                        new BloomreachException($"Method HandleNotificationReceived return failure status, see logs: {result?.Error}")
                     );
                 }
             }
@@ -204,7 +209,7 @@ namespace Bloomreach
                 BloomreachSDK.ThrowOrLog(e);
             }
 #else
-            BloomreachSDK.ThrowOrLog(new Exception($"Method HandleNotificationReceived is working only on iOS platform"));
+            BloomreachSDK.ThrowOrLog(new BloomreachException($"Method HandleNotificationReceived is working only on iOS platform"));
 #endif
         }
     }

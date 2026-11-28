@@ -14,4 +14,10 @@
     <attr path="/api/package[@name='com.exponea.sdk.models.eventfilter']" name="managedName">ExponeaSdk.Models.EventFilter</attr>
     <attr path="/api/package[@name='com.exponea.sdk.models.eventfilter']/class[@name='EventFilterOperatorSerializer']/method[@name='serialize' and count(parameter)=3 and parameter[1][@type='com.exponea.sdk.models.eventfilter.EventFilterOperator'] and parameter[2][@type='java.lang.reflect.Type'] and parameter[3][@type='com.google.gson.JsonSerializationContext']]/parameter[1]" name="managedType">Java.Lang.Object</attr>
     <attr path="/api/package[@name='com.exponea.sdk.models.eventfilter']/class[@name='EventFilterOperatorDeserializer']/method[@name='deserialize' and count(parameter)=3 and parameter[1][@type='com.google.gson.JsonElement'] and parameter[2][@type='java.lang.reflect.Type'] and parameter[3][@type='com.google.gson.JsonDeserializationContext']]" name="managedReturn">Java.Lang.Object</attr>
+
+    <!-- Native SDK 5.x internals not used from C# (the Kotlin wrapper uses them directly).
+         Binding them fails: generated view bindings, embedded Coil copy, and Segment (extends HashMap). -->
+    <remove-node path="/api/package[@name='com.exponea.sdk.databinding']" />
+    <remove-node path="/api/package[starts-with(@name,'freeze.coil')]" />
+    <remove-node path="/api/package[@name='com.exponea.sdk.models']/class[@name='Segment']" />
 </metadata>

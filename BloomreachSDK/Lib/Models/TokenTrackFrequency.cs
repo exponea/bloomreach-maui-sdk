@@ -4,11 +4,11 @@ namespace Bloomreach
 {
     public enum TokenTrackFrequency
     {
-        [EnumMember(Value = "daily")] 
+        [EnumMember(Value = "daily")]
         Daily,
-        [EnumMember(Value = "every_launch")] 
+        [EnumMember(Value = "every_launch")]
         EveryLaunch,
-        [EnumMember(Value = "token_change")] 
+        [EnumMember(Value = "token_change")]
         OnTokenChange
     }
 }

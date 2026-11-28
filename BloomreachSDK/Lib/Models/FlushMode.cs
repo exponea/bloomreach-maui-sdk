@@ -3,9 +3,9 @@ using System.Runtime.Serialization;
 
 namespace Bloomreach
 {
-	public enum FlushMode
-	{
-		[EnumMember(Value = "unknown")]
+    public enum FlushMode
+    {
+        [EnumMember(Value = "unknown")]
         Unknown,
         [EnumMember(Value = "app_close")]
         AppClose,

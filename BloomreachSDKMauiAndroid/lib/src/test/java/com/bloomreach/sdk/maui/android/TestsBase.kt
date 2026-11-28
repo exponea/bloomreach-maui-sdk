@@ -10,10 +10,10 @@ import io.mockk.just
 import io.mockk.mockkObject
 import io.mockk.slot
 import io.mockk.unmockkAll
-import org.junit.After
-import org.junit.Before
 import java.io.File
 import java.nio.charset.StandardCharsets
+import org.junit.After
+import org.junit.Before
 
 abstract class TestsBase {
 
@@ -26,8 +26,9 @@ abstract class TestsBase {
     @Before
     fun beforeTest() {
         mockkObject(Exponea)
-        every { Exponea.anonymize(any(), any()) } just Runs
+        every { Exponea.anonymize(exponeaProject = any(), projectRouteMap = any()) } just Runs
         every { Exponea.init(any(), any()) } just Runs
+        every { Exponea.isInitialized } returns true
         every { Exponea.customerCookie } returns null
         every { Exponea.defaultProperties } returns hashMapOf()
         every { Exponea.defaultProperties = capture(slot()) } just Runs
@@ -35,8 +36,9 @@ abstract class TestsBase {
         every { Exponea.flushPeriod = capture(slot()) } just Runs
         every { Exponea.sessionTimeout } returns 0.0
         every { Exponea.sessionTimeout = capture(slot()) } just Runs
-        every { Exponea.tokenTrackFrequency } returns ExponeaConfiguration.TokenFrequency.ON_TOKEN_CHANGE
-        every { Exponea.identifyCustomer(any(), any()) } just Runs
+        every { Exponea.tokenTrackFrequency } returns
+            ExponeaConfiguration.TokenFrequency.ON_TOKEN_CHANGE
+        every { Exponea.identifyCustomer(customerIdentity = any(), properties = any()) } just Runs
         every { Exponea.isAutomaticSessionTracking } returns true
         every { Exponea.isAutomaticSessionTracking = capture(slot()) } just Runs
         every { Exponea.isAutoPushNotification } returns true
@@ -72,8 +74,6 @@ abstract class TestsBase {
         unmockkAll()
     }
 
-    fun readTestFile(fileName: String): String {
-        return File(mauiTestJsonDir, "${fileName}.json")
-            .readText(StandardCharsets.UTF_8)
-    }
+    fun readTestFile(fileName: String): String = File(mauiTestJsonDir, "$fileName.json")
+        .readText(StandardCharsets.UTF_8)
 }

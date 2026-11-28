@@ -11,8 +11,6 @@ import com.exponea.sdk.models.InAppMessagePayloadButton
 import com.exponea.sdk.models.InAppMessageType
 import com.exponea.sdk.models.InAppMessageType.FREEFORM
 import com.exponea.sdk.models.InAppMessageType.MODAL
-import com.exponea.sdk.models.PropertiesList
-import com.exponea.sdk.models.PurchasedItem
 import com.exponea.sdk.models.eventfilter.EventFilter
 import io.mockk.Runs
 import io.mockk.every
@@ -21,16 +19,16 @@ import io.mockk.mockkObject
 import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
+import java.io.File
+import java.nio.charset.StandardCharsets
 import org.junit.After
+import org.junit.Assert
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.io.File
-import java.nio.charset.StandardCharsets
-import org.junit.Assert
 
 @RunWith(RobolectricTestRunner::class)
 class InAppApiTests {
@@ -44,7 +42,7 @@ class InAppApiTests {
     @Before
     fun beforeTest() {
         mockkObject(Exponea)
-        every { Exponea.anonymize(any(), any()) } just Runs
+        every { Exponea.anonymize(exponeaProject = any(), projectRouteMap = any()) } just Runs
         every { Exponea.init(any(), any()) } just Runs
         every { Exponea.customerCookie } returns null
         every { Exponea.defaultProperties } returns hashMapOf()
@@ -53,18 +51,28 @@ class InAppApiTests {
         every { Exponea.flushPeriod = capture(slot()) } just Runs
         every { Exponea.sessionTimeout } returns 0.0
         every { Exponea.sessionTimeout = capture(slot()) } just Runs
-        every { Exponea.tokenTrackFrequency } returns ExponeaConfiguration.TokenFrequency.ON_TOKEN_CHANGE
-        every { Exponea.identifyCustomer(any(), any()) } just Runs
+        every { Exponea.tokenTrackFrequency } returns
+            ExponeaConfiguration.TokenFrequency.ON_TOKEN_CHANGE
+        every { Exponea.identifyCustomer(customerIdentity = any(), properties = any()) } just Runs
         every { Exponea.isAutomaticSessionTracking } returns true
         every { Exponea.isAutomaticSessionTracking = capture(slot()) } just Runs
         every { Exponea.isAutoPushNotification } returns true
         every { Exponea.isAutoPushNotification = capture(slot()) } just Runs
         every { Exponea.flushData(any()) } just Runs
-        every { Exponea.identifyCustomer(any(), any()) } just Runs
+        every { Exponea.identifyCustomer(customerIdentity = any(), properties = any()) } just Runs
         every { Exponea.trackInAppMessageClick(any(), any(), any()) } just Runs
-        every { Exponea.trackInAppMessageClickWithoutTrackingConsent(any(), any(), any()) } just Runs
-        every { Exponea.trackInAppMessageClose(any(), any()) } just Runs
-        every { Exponea.trackInAppMessageCloseWithoutTrackingConsent(any(), any()) } just Runs
+        every { Exponea.trackInAppMessageClickWithoutTrackingConsent(any(), any(), any()) } just
+            Runs
+        every {
+            Exponea.trackInAppMessageClose(message = any(), buttonText = any(), interaction = any())
+        } just Runs
+        every {
+            Exponea.trackInAppMessageCloseWithoutTrackingConsent(
+                message = any(),
+                buttonText = any(),
+                interaction = any()
+            )
+        } just Runs
         instance = BloomreachSdkAndroid(ApplicationProvider.getApplicationContext())
     }
 
@@ -79,14 +87,15 @@ class InAppApiTests {
         assertNotNull(content)
     }
 
-    private fun readTestFile(fileName: String): String {
-        return File(mauiTestJsonDir, "${fileName}.json")
-            .readText(StandardCharsets.UTF_8)
-    }
+    private fun readTestFile(fileName: String): String = File(mauiTestJsonDir, "$fileName.json")
+        .readText(StandardCharsets.UTF_8)
 
     @Test
     fun TrackInAppMessageClick() {
-        val result = instance.invokeMethod("TrackInAppMessageClick", readTestFile("TrackInAppMessageClick"))
+        val result = instance.invokeMethod(
+            "TrackInAppMessageClick",
+            readTestFile("TrackInAppMessageClick")
+        )
         verify {
             Exponea.trackInAppMessageClick(
                 InAppMessage(
@@ -101,6 +110,7 @@ class InAppApiTests {
                     timeout = 0,
                     payloadHtml = "payloadHtml",
                     isHtml = false,
+                    isRichText = null,
                     rawHasTrackingConsent = false,
                     consentCategoryTracking = "category",
                     payload = null,
@@ -116,7 +126,10 @@ class InAppApiTests {
 
     @Test
     fun TrackInAppMessageClickWithoutTrackingConsent() {
-        val result = instance.invokeMethod("TrackInAppMessageClickWithoutTrackingConsent", readTestFile("TrackInAppMessageClick"))
+        val result = instance.invokeMethod(
+            "TrackInAppMessageClickWithoutTrackingConsent",
+            readTestFile("TrackInAppMessageClick")
+        )
         verify {
             Exponea.trackInAppMessageClickWithoutTrackingConsent(
                 InAppMessage(
@@ -131,6 +144,7 @@ class InAppApiTests {
                     timeout = 0,
                     payloadHtml = "payloadHtml",
                     isHtml = false,
+                    isRichText = null,
                     rawHasTrackingConsent = false,
                     consentCategoryTracking = "category",
                     payload = null,
@@ -146,7 +160,10 @@ class InAppApiTests {
 
     @Test
     fun TrackInAppMessageClose() {
-        val result = instance.invokeMethod("TrackInAppMessageClose", readTestFile("TrackInAppMessageClose"))
+        val result = instance.invokeMethod(
+            "TrackInAppMessageClose",
+            readTestFile("TrackInAppMessageClose")
+        )
         verify {
             Exponea.trackInAppMessageClose(
                 InAppMessage(
@@ -161,12 +178,14 @@ class InAppApiTests {
                     timeout = 0,
                     payloadHtml = "payloadHtml",
                     isHtml = false,
+                    isRichText = null,
                     rawHasTrackingConsent = false,
                     consentCategoryTracking = "category",
                     payload = null,
                     trigger = EventFilter("event type", arrayListOf()),
                     dateFilter = DateFilter(false)
                 ),
+                null,
                 true
             )
         }
@@ -175,7 +194,10 @@ class InAppApiTests {
 
     @Test
     fun TrackInAppMessageCloseWithoutTrackingConsent() {
-        val result = instance.invokeMethod("TrackInAppMessageCloseWithoutTrackingConsent", readTestFile("TrackInAppMessageClose"))
+        val result = instance.invokeMethod(
+            "TrackInAppMessageCloseWithoutTrackingConsent",
+            readTestFile("TrackInAppMessageClose")
+        )
         verify {
             Exponea.trackInAppMessageCloseWithoutTrackingConsent(
                 InAppMessage(
@@ -190,12 +212,14 @@ class InAppApiTests {
                     timeout = 0,
                     payloadHtml = "payloadHtml",
                     isHtml = false,
+                    isRichText = null,
                     rawHasTrackingConsent = false,
                     consentCategoryTracking = "category",
                     payload = null,
                     trigger = EventFilter("event type", arrayListOf()),
                     dateFilter = DateFilter(false)
                 ),
+                null,
                 true
             )
         }
@@ -205,7 +229,11 @@ class InAppApiTests {
     @Test
     fun SetInAppMessageActionCallback_False_False() {
         every { Exponea.flushData(any()) } answers {
-            firstArg<(Result<Unit>) -> Unit>().invoke(Result.failure(NullPointerException("Developer likes this")))
+            firstArg<
+                (
+                    Result<Unit>
+                ) -> Unit
+                >().invoke(Result.failure(NullPointerException("Developer likes this")))
         }
         var result: MethodResult? = null
         instance.invokeMethodAsync(
@@ -213,10 +241,11 @@ class InAppApiTests {
             readTestFile("SetInAppMessageActionCallback_False_False"),
             done = {
                 result = it
-            })
+            }
+        )
         Assert.assertEquals(false, Exponea.inAppMessageActionCallback.overrideDefaultBehavior)
         Assert.assertEquals(false, Exponea.inAppMessageActionCallback.trackActions)
-        Exponea.inAppMessageActionCallback.inAppMessageAction(
+        Exponea.inAppMessageActionCallback.inAppMessageCloseAction(
             getInAppMessage(),
             InAppMessageButton("button text", "https://example.com/test"),
             true,
@@ -229,7 +258,11 @@ class InAppApiTests {
     @Test
     fun SetInAppMessageActionCallback_False_True() {
         every { Exponea.flushData(any()) } answers {
-            firstArg<(Result<Unit>) -> Unit>().invoke(Result.failure(NullPointerException("Developer likes this")))
+            firstArg<
+                (
+                    Result<Unit>
+                ) -> Unit
+                >().invoke(Result.failure(NullPointerException("Developer likes this")))
         }
         var result: MethodResult? = null
         instance.invokeMethodAsync(
@@ -237,10 +270,11 @@ class InAppApiTests {
             readTestFile("SetInAppMessageActionCallback_False_True"),
             done = {
                 result = it
-            })
+            }
+        )
         Assert.assertEquals(false, Exponea.inAppMessageActionCallback.overrideDefaultBehavior)
         Assert.assertEquals(true, Exponea.inAppMessageActionCallback.trackActions)
-        Exponea.inAppMessageActionCallback.inAppMessageAction(
+        Exponea.inAppMessageActionCallback.inAppMessageCloseAction(
             getInAppMessage(),
             InAppMessageButton("button text", "https://example.com/test"),
             true,
@@ -253,7 +287,11 @@ class InAppApiTests {
     @Test
     fun SetInAppMessageActionCallback_True_False() {
         every { Exponea.flushData(any()) } answers {
-            firstArg<(Result<Unit>) -> Unit>().invoke(Result.failure(NullPointerException("Developer likes this")))
+            firstArg<
+                (
+                    Result<Unit>
+                ) -> Unit
+                >().invoke(Result.failure(NullPointerException("Developer likes this")))
         }
         var result: MethodResult? = null
         instance.invokeMethodAsync(
@@ -261,10 +299,11 @@ class InAppApiTests {
             readTestFile("SetInAppMessageActionCallback_True_False"),
             done = {
                 result = it
-            })
+            }
+        )
         Assert.assertEquals(true, Exponea.inAppMessageActionCallback.overrideDefaultBehavior)
         Assert.assertEquals(false, Exponea.inAppMessageActionCallback.trackActions)
-        Exponea.inAppMessageActionCallback.inAppMessageAction(
+        Exponea.inAppMessageActionCallback.inAppMessageCloseAction(
             getInAppMessage(),
             InAppMessageButton("button text", "https://example.com/test"),
             true,
@@ -277,7 +316,11 @@ class InAppApiTests {
     @Test
     fun SetInAppMessageActionCallback_True_True() {
         every { Exponea.flushData(any()) } answers {
-            firstArg<(Result<Unit>) -> Unit>().invoke(Result.failure(NullPointerException("Developer likes this")))
+            firstArg<
+                (
+                    Result<Unit>
+                ) -> Unit
+                >().invoke(Result.failure(NullPointerException("Developer likes this")))
         }
         var result: MethodResult? = null
         instance.invokeMethodAsync(
@@ -285,10 +328,11 @@ class InAppApiTests {
             readTestFile("SetInAppMessageActionCallback_True_True"),
             done = {
                 result = it
-            })
+            }
+        )
         Assert.assertEquals(true, Exponea.inAppMessageActionCallback.overrideDefaultBehavior)
         Assert.assertEquals(true, Exponea.inAppMessageActionCallback.trackActions)
-        Exponea.inAppMessageActionCallback.inAppMessageAction(
+        Exponea.inAppMessageActionCallback.inAppMessageCloseAction(
             getInAppMessage(),
             InAppMessageButton("button text", "https://example.com/test"),
             true,
@@ -335,21 +379,20 @@ class InAppApiTests {
                 bodyTextColor = "#000000",
                 bodyTextSize = "14px",
                 backgroundColor = "#ffffff",
-                closeButtonColor = "#ffffff",
                 buttons = arrayListOf(
                     InAppMessagePayloadButton(
-                        rawButtonType = "deep-link",
-                        buttonText = "Action",
-                        buttonLink = "https://someaddress.com",
-                        buttonTextColor = "#ffffff",
-                        buttonBackgroundColor = "#f44cac"
+                        rawType = "deep-link",
+                        text = "Action",
+                        link = "https://someaddress.com",
+                        textColor = "#ffffff",
+                        backgroundColor = "#f44cac"
                     ),
                     InAppMessagePayloadButton(
-                        rawButtonType = "cancel",
-                        buttonText = "Cancel",
-                        buttonLink = null,
-                        buttonTextColor = "#ffffff",
-                        buttonBackgroundColor = "#f44cac"
+                        rawType = "cancel",
+                        text = "Cancel",
+                        link = null,
+                        textColor = "#ffffff",
+                        backgroundColor = "#f44cac"
                     )
                 )
             )
@@ -369,6 +412,7 @@ class InAppApiTests {
             payload = payload,
             payloadHtml = payloadHtml,
             isHtml = type == FREEFORM,
+            isRichText = null,
             consentCategoryTracking = null,
             rawHasTrackingConsent = null
         )

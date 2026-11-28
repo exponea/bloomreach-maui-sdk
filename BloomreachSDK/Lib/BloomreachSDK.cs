@@ -34,6 +34,18 @@ namespace Bloomreach
             }));
         }
 
+        /// <summary>
+        /// Anonymizes the current customer and switches tracking to an event stream.
+        /// Project route maps don't apply to streams. Without <paramref name="baseUrl"/>, the current base URL is used.
+        /// </summary>
+        public static void AnonymizeToStream(string streamId, string? baseUrl = null)
+        {
+            Instance.Channel.InvokeMethod("Anonymize", ConverterUtils.SerializeInput(new Dictionary<string, object?>()
+            {
+                { "stream", new Dictionary<string, object?>() { { "streamId", streamId }, { "baseUrl", baseUrl } } }
+            }));
+        }
+
         public static void SetCheckPushSetup(bool enable)
         {
             Instance.Channel.InvokeMethod("SetCheckPushSetup", ConverterUtils.SerializeInput(enable));
@@ -45,9 +57,24 @@ namespace Bloomreach
             return ConverterUtils.ToBool(result);
         }
 
-        public static void Configure(Configuration config)
+        /// <summary>
+        /// Configures the SDK. Optionally identifies the customer right away; for event streams,
+        /// <see cref="Customer.SdkAuthToken"/> provides the initial SDK auth token.
+        /// </summary>
+        public static void Configure(Configuration config, Customer? identity = null)
         {
-            Instance.Channel.InvokeMethod("Configure", ConverterUtils.SerializeInput(config));
+            var serialized = ConverterUtils.SerializeInput(config);
+            if (identity != null && serialized != null)
+            {
+                var data = Newtonsoft.Json.Linq.JObject.Parse(serialized);
+                data["customerIdentity"] = Newtonsoft.Json.Linq.JObject.Parse(ConverterUtils.SerializeInput(new Dictionary<string, object?>()
+                {
+                    { "customerIds", identity.CustomerIds },
+                    { "sdkAuthToken", identity.SdkAuthToken }
+                })!);
+                serialized = data.ToString(Newtonsoft.Json.Formatting.None);
+            }
+            Instance.Channel.InvokeMethod("Configure", serialized);
         }
 
         public static string? GetCustomerCookie()
@@ -86,7 +113,7 @@ namespace Bloomreach
             {
                 Instance.Channel.InvokeMethodAsync("FlushData", null, (result, exception) =>
                 {
-                    ApplyResultToTask(flush, ConverterUtils.ToBool(result), exception);
+                    ApplyBoolResultToTask(flush, result, exception);
                 });
             }
             catch (Exception e)
@@ -97,6 +124,210 @@ namespace Bloomreach
             return flush.Task;
         }
 
+        /// <summary>
+        /// Stops the SDK integration: tracking, push handling, in-app messages and all other features are turned off
+        /// and locally stored data is deleted. The SDK can be configured again afterwards.
+        /// </summary>
+        /// <returns>True when the integration was stopped; false if the SDK was not configured.</returns>
+        public static Task<bool> StopIntegration()
+        {
+            var stop = new TaskCompletionSource<bool>();
+            try
+            {
+                Instance.Channel.InvokeMethodAsync("StopIntegration", null, (result, exception) =>
+                {
+                    ApplyBoolResultToTask(stop, result, exception);
+                });
+            }
+            catch (Exception e)
+            {
+                ThrowOrLog(e);
+                stop.SetResult(false);
+            }
+            return stop.Task;
+        }
+
+        /// <summary>
+        /// Deletes all customer data the SDK stored locally, without configuring the SDK.
+        /// Only available while the SDK is not running: before <see cref="Configure"/> or after <see cref="StopIntegration"/>.
+        /// </summary>
+        /// <param name="appGroup">iOS app group used by your app and notification extensions. Required on iOS, ignored on Android.</param>
+        public static void ClearLocalCustomerData(string? appGroup = null)
+        {
+            Instance.Channel.InvokeMethod("ClearLocalCustomerData", appGroup);
+        }
+
+        /// <summary>
+        /// Fetches the customer's segments for an exposing category.
+        /// </summary>
+        /// <param name="exposingCategory">Segmentation category, for example <c>discovery</c>, <c>merchandising</c> or <c>content</c>.</param>
+        /// <param name="force">If true, always fetches from the platform instead of using the SDK's cache.</param>
+        /// <returns>The segments; an empty list if the SDK is not configured or the fetch fails.</returns>
+        public static Task<List<Segment>> GetSegments(string exposingCategory, bool force = false)
+        {
+            var request = new Dictionary<string, object>
+            {
+                { "exposingCategory", exposingCategory },
+                { "force", force },
+            };
+            return InvokeFetchMethod("GetSegments", ConverterUtils.SerializeInput(request), new List<Segment>());
+        }
+
+        /// <summary>
+        /// Registers a callback that is notified whenever the segments of its category change.
+        /// Each callback instance is registered separately; registering the same instance again replaces it.
+        /// </summary>
+        public static void RegisterSegmentationDataCallback(SegmentationDataCallback callback)
+        {
+            var request = new Dictionary<string, object>
+            {
+                { "callbackId", callback.CallbackId },
+                { "exposingCategory", callback.ExposingCategory },
+                { "includeFirstLoad", callback.IncludeFirstLoad },
+            };
+            try
+            {
+                Instance.Channel.InvokeMethodAsync("RegisterSegmentationDataCallback", ConverterUtils.SerializeInput(request), (result, exception) =>
+                {
+                    if (exception != null)
+                    {
+                        Log(exception);
+                        return;
+                    }
+                    var segments = ConverterUtils.DeserializeOutput<List<Segment>>(result);
+                    if (segments != null)
+                    {
+                        callback.OnNewData(segments);
+                    }
+                });
+            }
+            catch (Exception e)
+            {
+                ThrowOrLog(e);
+            }
+        }
+
+        /// <summary>
+        /// Stops notifying a callback registered with <see cref="RegisterSegmentationDataCallback"/>.
+        /// </summary>
+        public static void UnregisterSegmentationDataCallback(SegmentationDataCallback callback)
+        {
+            Instance.Channel.InvokeMethod("UnregisterSegmentationDataCallback", callback.CallbackId);
+        }
+
+        private static readonly object LoggerCallbacksLock = new();
+        private static readonly List<Action<LogEntry>> LoggerCallbacks = new();
+
+        /// <summary>
+        /// Receives every log entry the native SDK writes at or above the level set with <see cref="SetLogLevel"/>.
+        /// Several callbacks can be registered. Callbacks may run on a background thread and must not block.
+        /// </summary>
+        public static void RegisterLoggerCallback(Action<LogEntry> callback)
+        {
+            bool first;
+            lock (LoggerCallbacksLock)
+            {
+                if (LoggerCallbacks.Contains(callback)) return;
+                LoggerCallbacks.Add(callback);
+                first = LoggerCallbacks.Count == 1;
+            }
+            if (!first) return;
+            try
+            {
+                Instance.Channel.InvokeMethodAsync("RegisterLoggerCallback", null, (result, exception) =>
+                {
+                    if (exception != null) return;
+                    var entry = ConverterUtils.DeserializeOutput<LogEntry>(result);
+                    if (entry == null) return;
+                    Action<LogEntry>[] callbacks;
+                    lock (LoggerCallbacksLock)
+                    {
+                        callbacks = LoggerCallbacks.ToArray();
+                    }
+                    foreach (var registered in callbacks)
+                    {
+                        try
+                        {
+                            registered(entry);
+                        }
+                        catch (Exception e)
+                        {
+                            Console.WriteLine($"Bloomreach logger callback failed: {e}");
+                        }
+                    }
+                });
+            }
+            catch (Exception e)
+            {
+                lock (LoggerCallbacksLock)
+                {
+                    LoggerCallbacks.Remove(callback);
+                }
+                ThrowOrLog(e);
+            }
+        }
+
+        /// <summary>Removes a callback registered with <see cref="RegisterLoggerCallback"/>.</summary>
+        public static void UnregisterLoggerCallback(Action<LogEntry> callback)
+        {
+            bool last;
+            lock (LoggerCallbacksLock)
+            {
+                if (!LoggerCallbacks.Remove(callback)) return;
+                last = LoggerCallbacks.Count == 0;
+            }
+            if (last)
+            {
+                Instance.Channel.InvokeMethod("UnregisterLoggerCallback", null);
+            }
+        }
+
+        /// <summary>
+        /// Sets the SDK auth token (JWT) for an event stream integration, for example when the previous one expired.
+        /// Has no effect for project integrations.
+        /// </summary>
+        public static void SetSdkAuthToken(string token)
+        {
+            Instance.Channel.InvokeMethod("SetSdkAuthToken", token);
+        }
+
+        /// <summary>
+        /// Called when the SDK needs a new SDK auth token: it is missing, expired, about to expire or was rejected.
+        /// Respond by calling <see cref="SetSdkAuthToken"/>. Only one callback is active; setting a new one replaces it.
+        /// </summary>
+        public static void SetSdkAuthErrorCallback(Action<SdkAuthError> callback)
+        {
+            try
+            {
+                Instance.Channel.InvokeMethodAsync("SetSdkAuthErrorCallback", null, (result, exception) =>
+                {
+                    if (exception != null)
+                    {
+                        Log(exception);
+                        return;
+                    }
+                    var error = ConverterUtils.DeserializeOutput<SdkAuthError>(result);
+                    if (error != null)
+                    {
+                        callback(error);
+                    }
+                });
+            }
+            catch (Exception e)
+            {
+                ThrowOrLog(e);
+            }
+        }
+
+        /// <summary>Removes the callback set with <see cref="SetSdkAuthErrorCallback"/>.</summary>
+        public static void RemoveSdkAuthErrorCallback()
+        {
+            Instance.Channel.InvokeMethod("RemoveSdkAuthErrorCallback", null);
+        }
+
+        /// <summary>Runtime control of in-app content blocks (prefetch, availability, invalidation).</summary>
+        public static InAppContentBlocksController InAppContentBlocks { get; } = new();
+
         public static FlushMode GetFlushMode()
         {
             string? result = Instance.Channel.InvokeMethod("GetFlushMode", null);
@@ -104,7 +335,8 @@ namespace Bloomreach
             {
                 return FlushMode.Unknown;
             }
-            switch (result.ToLower()) {
+            switch (result.ToLowerInvariant())
+            {
                 case "app_close":
                 case "automatic":
                     return FlushMode.AppClose;
@@ -156,7 +388,7 @@ namespace Bloomreach
             {
                 try
                 {
-                    periodMillis = Convert.ToInt64(result);
+                    periodMillis = Convert.ToInt64(result, System.Globalization.CultureInfo.InvariantCulture);
                 }
                 catch
                 {
@@ -206,7 +438,7 @@ namespace Bloomreach
             {
                 return LogLevel.Unknown;
             }
-            switch (result.ToLower())
+            switch (result.ToLowerInvariant())
             {
                 case "none":
                 case "off":
@@ -243,7 +475,7 @@ namespace Bloomreach
             {
                 try
                 {
-                    timeoutMillis = Convert.ToInt64(result);
+                    timeoutMillis = Convert.ToInt64(result, System.Globalization.CultureInfo.InvariantCulture);
                 }
                 catch
                 {
@@ -266,7 +498,7 @@ namespace Bloomreach
                 // TODO: log or throw
                 return TokenTrackFrequency.OnTokenChange;
             }
-            switch (result.ToLower())
+            switch (result.ToLowerInvariant())
             {
                 case "on_token_change":
                 case "ontokenchange":
@@ -396,7 +628,7 @@ namespace Bloomreach
         public static void HandlePushToken(NSData deviceToken)
         {
             var bytes = deviceToken.ToArray<byte>();
-            var hexArray = bytes.Select(b => b.ToString("X2")).ToArray();
+            var hexArray = bytes.Select(b => b.ToString("X2", System.Globalization.CultureInfo.InvariantCulture)).ToArray();
             var deviceTokenString = string.Join(string.Empty, hexArray);
             Instance.Channel.InvokeMethod("HandlePushToken", deviceTokenString);
         }
@@ -460,7 +692,7 @@ namespace Bloomreach
             {
                 Instance.Channel.InvokeMethodAsync("RequestPushAuthorization", null, (result, exception) =>
                 {
-                    ApplyResultToTask(permissionRequest, ConverterUtils.ToBool(result), exception);
+                    ApplyBoolResultToTask(permissionRequest, result, exception);
                 });
             }
             catch (Exception e)
@@ -487,13 +719,13 @@ namespace Bloomreach
                 }
                 try
                 {
-                    var rawPayload = ConverterUtils.DeserializeOutput<Dictionary<string, string>>(result);
+                    var rawPayload = ConverterUtils.DeserializeOutput<Dictionary<string, object>>(result);
                     if (rawPayload == null)
                     {
                         ThrowOrLog(BloomreachException.Common("ReceivedPushCallback got invalid notification data"));
                         return;
                     }
-                    var payload = NotificationPayload.Parse(rawPayload);
+                    var payload = new NotificationPayload(rawPayload);
                     listener.Invoke(payload);
                 }
                 catch (Exception e)
@@ -535,6 +767,30 @@ namespace Bloomreach
             });
         }
 
+        /// <summary>Stops delivering opened push notifications to the callback set by <see cref="SetOpenedPushCallback"/>.</summary>
+        public static void RemoveOpenedPushCallback()
+        {
+            Instance.Channel.InvokeMethod("RemoveOpenedPushCallback", null);
+        }
+
+        /// <summary>Stops delivering received push notifications to the callback set by <see cref="SetReceivedPushCallback"/>.</summary>
+        public static void RemoveReceivedPushCallback()
+        {
+            Instance.Channel.InvokeMethod("RemoveReceivedPushCallback", null);
+        }
+
+        /// <summary>Enables or disables automatic push notification handling at runtime. Android only; iOS ignores it.</summary>
+        public static void SetAutoPushNotification(bool enabled)
+        {
+            Instance.Channel.InvokeMethod("SetAutoPushNotification", ConverterUtils.SerializeInput(enabled));
+        }
+
+        /// <summary>Sets how long campaign click data stays valid. Android only; iOS ignores it.</summary>
+        public static void SetCampaignTTL(TimeSpan ttl)
+        {
+            Instance.Channel.InvokeMethod("SetCampaignTTL", ConverterUtils.SerializeInput(ttl.TotalSeconds));
+        }
+
         public static AppInboxButton? GetAppInboxButton()
         {
             return GetAppInboxNativeButton() == null ? null : new AppInboxButton();
@@ -545,17 +801,69 @@ namespace Bloomreach
             return Instance.Channel.InvokeUiMethod("GetAppInboxButton", null);
         }
 
-        internal static object? GetInAppContentBlocksPlaceholder(string placeholer, bool invokeDefault, Action<InAppContentBlockNativeData> action)
+        internal static object? GetInAppContentBlocksCarousel(
+            string placeholderId,
+            int maxMessagesCount,
+            int scrollDelay,
+            bool overrideDefaultBehavior,
+            bool trackActions,
+            Action<ContentBlockCarouselNativeData> onEvent,
+            bool customFilter = false,
+            bool customSort = false)
         {
             var configurationData = new Dictionary<string, object>()
             {
-                { "placeholderId", placeholer },
+                { "placeholderId", placeholderId },
+                { "maxMessagesCount", maxMessagesCount },
+                { "scrollDelay", scrollDelay },
+                { "overrideDefaultBehavior", overrideDefaultBehavior },
+                { "trackActions", trackActions },
+                { "customFilter", customFilter },
+                { "customSort", customSort },
+            };
+            return Instance.Channel.InvokeAsyncMethodForUIWithMethod(
+                "GetInAppContentBlocksCarousel",
+                ConverterUtils.SerializeInput(configurationData),
+                (nativeResult, exception) =>
+                {
+                    if (exception != null)
+                    {
+                        ThrowOrLog(exception);
+                        return;
+                    }
+                    var data = ConverterUtils.DeserializeOutput<ContentBlockCarouselNativeData>(nativeResult?.Data);
+                    if (data == null)
+                    {
+                        Log("Native InAppCB carousel sent an empty event");
+                        return;
+                    }
+                    onEvent(data);
+                }
+            );
+        }
+
+        /// <summary>Answers a carousel filter/sort request with the chosen content block IDs, in order.</summary>
+        internal static void RespondToContentBlockCarouselSelector(string requestId, IEnumerable<string> contentBlockIds)
+        {
+            Instance.Channel.InvokeMethod("ContentBlockCarouselSelectorResponse", ConverterUtils.SerializeInput(new Dictionary<string, object?>()
+            {
+                { "requestId", requestId },
+                { "ids", contentBlockIds.ToList() }
+            }));
+        }
+
+        internal static object? GetInAppContentBlocksPlaceholder(string placeholderId, bool invokeDefault, Action<InAppContentBlockNativeData> action)
+        {
+            var configurationData = new Dictionary<string, object>()
+            {
+                { "placeholderId", placeholderId },
                 { "invokeDefault", invokeDefault }
             };
             return Instance.Channel.InvokeAsyncMethodForUIWithMethod(
                 "GetInAppContentBlocksPlaceholder",
                 ConverterUtils.SerializeInput(configurationData),
-                (nativeActionResult, exception) => {
+                (nativeActionResult, exception) =>
+                {
                     if (exception != null)
                     {
                         ThrowOrLog(exception);
@@ -595,7 +903,7 @@ namespace Bloomreach
             {
                 Instance.Channel.InvokeMethodAsync("MarkAppInboxAsRead", messageId, (result, exception) =>
                 {
-                    ApplyResultToTask(request, ConverterUtils.ToBool(result), exception);
+                    ApplyBoolResultToTask(request, result, exception);
                 });
             }
             catch (Exception e)
@@ -636,7 +944,7 @@ namespace Bloomreach
             Instance.Channel.InvokeMethod("TrackAppInboxOpenedWithoutTrackingConsent", ConverterUtils.SerializeInput(message));
         }
 
-        public static void TrackInAppMessageClick(InAppMessage message, string buttonText, string buttonLink)
+        public static void TrackInAppMessageClick(InAppMessage message, string? buttonText, string? buttonLink)
         {
             Dictionary<string, object?> data = new Dictionary<string, object?>
             {
@@ -650,7 +958,7 @@ namespace Bloomreach
             );
         }
 
-        public static void TrackInAppMessageClickWithoutTrackingConsent(InAppMessage message, string buttonText, string buttonLink)
+        public static void TrackInAppMessageClickWithoutTrackingConsent(InAppMessage message, string? buttonText, string? buttonLink)
         {
             Dictionary<string, object?> data = new Dictionary<string, object?>
             {
@@ -664,12 +972,13 @@ namespace Bloomreach
             );
         }
 
-        public static void TrackInAppMessageClose(InAppMessage message, bool? isUserInteraction = null)
+        public static void TrackInAppMessageClose(InAppMessage message, bool? isUserInteraction = null, string? buttonText = null)
         {
             Dictionary<string, object?> data = new Dictionary<string, object?>
             {
                 {"message", ConverterUtils.SerializeInput(message) },
-                {"isUserInteraction", isUserInteraction }
+                {"isUserInteraction", isUserInteraction },
+                {"buttonText", buttonText }
             };
             Instance.Channel.InvokeMethod(
                 "TrackInAppMessageClose",
@@ -677,12 +986,13 @@ namespace Bloomreach
             );
         }
 
-        public static void TrackInAppMessageCloseWithoutTrackingConsent(InAppMessage message, bool? isUserInteraction = null)
+        public static void TrackInAppMessageCloseWithoutTrackingConsent(InAppMessage message, bool? isUserInteraction = null, string? buttonText = null)
         {
             Dictionary<string, object?> data = new Dictionary<string, object?>
             {
                 {"message", ConverterUtils.SerializeInput(message) },
-                {"isUserInteraction", isUserInteraction }
+                {"isUserInteraction", isUserInteraction },
+                {"buttonText", buttonText }
             };
             Instance.Channel.InvokeMethod(
                 "TrackInAppMessageCloseWithoutTrackingConsent",
@@ -690,16 +1000,16 @@ namespace Bloomreach
             );
         }
 
-        public static void SetInAppMessageActionCallback(
-            bool overrideDefaultBehavior,
-            bool trackActions,
-            Action<InAppMessage, string?, string?, bool> listener
-        )
+        /// <summary>
+        /// Receives in-app message events (shown, click, close, error) and controls whether the SDK handles
+        /// and tracks button actions. Replaces any previously set callback.
+        /// </summary>
+        public static void SetInAppMessageCallback(InAppMessageCallback callback)
         {
             var inputFlags = new Dictionary<string, bool>()
             {
-                { "overrideDefaultBehavior", overrideDefaultBehavior },
-                { "trackActions", trackActions }
+                { "overrideDefaultBehavior", callback.OverrideDefaultBehavior },
+                { "trackActions", callback.TrackActions }
             };
             Instance.Channel.InvokeMethodAsync(
                 "SetInAppMessageActionCallback",
@@ -713,25 +1023,12 @@ namespace Bloomreach
                     }
                     if (result == null)
                     {
-                        Log("ReceivedPushCallback got empty in app message data");
+                        Log("InAppMessageCallback got empty in app message data");
                         return;
                     }
                     try
                     {
-                        var actionPayload = ConverterUtils.DeserializeOutput<InAppMessageAction>(result);
-                        if (actionPayload?.Message == null)
-                        {
-                            ThrowOrLog(BloomreachException.Common("Received In App message got invalid data"));
-                            return;
-                        }
-                        var messageData = ConverterUtils.DeserializeOutput<IDictionary<string, object>>(actionPayload.Message);
-                        if (messageData == null)
-                        {
-                            ThrowOrLog(BloomreachException.Common("Received In App message got invalid message"));
-                            return;
-                        }
-                        var message = new InAppMessage(messageData);
-                        listener.Invoke(message, actionPayload.ButtonText, actionPayload.ButtonLink, actionPayload.IsUserInteraction ?? false);
+                        DispatchInAppMessageAction(callback, result);
                     }
                     catch (Exception e)
                     {
@@ -739,6 +1036,83 @@ namespace Bloomreach
                     }
                 }
             );
+        }
+
+        /// <summary>Removes the in-app message callback; the SDK handles and tracks actions by default again.</summary>
+        public static void RemoveInAppMessageCallback()
+        {
+            Instance.Channel.InvokeMethod("RemoveInAppMessageCallback", null);
+        }
+
+        private static void DispatchInAppMessageAction(InAppMessageCallback callback, string result)
+        {
+            var actionPayload = ConverterUtils.DeserializeOutput<InAppMessageAction>(result);
+            if (actionPayload == null)
+            {
+                ThrowOrLog(BloomreachException.Common("Received In App message got invalid data"));
+                return;
+            }
+            InAppMessage? message = null;
+            if (actionPayload.Message != null)
+            {
+                var messageData = ConverterUtils.DeserializeOutput<IDictionary<string, object>>(actionPayload.Message);
+                if (messageData != null)
+                {
+                    message = new InAppMessage(messageData);
+                }
+            }
+            var button = actionPayload.ButtonText == null && actionPayload.ButtonLink == null
+                ? null
+                : new InAppMessageButton(actionPayload.ButtonText, actionPayload.ButtonLink);
+            switch (actionPayload.Type)
+            {
+                case "error":
+                    callback.InAppMessageError(message, actionPayload.ErrorMessage ?? "");
+                    return;
+                case "show" when message != null:
+                    callback.InAppMessageShown(message);
+                    return;
+                case "action" when message != null:
+                    callback.InAppMessageClickAction(message, button ?? new InAppMessageButton(null, null));
+                    return;
+                case "close" when message != null:
+                case null when message != null:
+                    callback.InAppMessageCloseAction(message, button, actionPayload.IsUserInteraction ?? false);
+                    return;
+                default:
+                    ThrowOrLog(BloomreachException.Common($"Received In App message action '{actionPayload.Type}' got invalid message"));
+                    return;
+            }
+        }
+
+        private class LegacyInAppMessageActionCallback : InAppMessageCallback
+        {
+            private readonly Action<InAppMessage, string?, string?, bool> _listener;
+
+            public LegacyInAppMessageActionCallback(
+                bool overrideDefaultBehavior,
+                bool trackActions,
+                Action<InAppMessage, string?, string?, bool> listener
+            ) : base(overrideDefaultBehavior, trackActions)
+            {
+                _listener = listener;
+            }
+
+            public override void InAppMessageClickAction(InAppMessage message, InAppMessageButton button) =>
+                _listener.Invoke(message, button.Text, button.Url, true);
+
+            public override void InAppMessageCloseAction(InAppMessage message, InAppMessageButton? button, bool interaction) =>
+                _listener.Invoke(message, button?.Text, button?.Url, interaction);
+        }
+
+        [Obsolete("Use SetInAppMessageCallback(InAppMessageCallback), which also reports shown messages and errors.")]
+        public static void SetInAppMessageActionCallback(
+            bool overrideDefaultBehavior,
+            bool trackActions,
+            Action<InAppMessage, string?, string?, bool> listener
+        )
+        {
+            SetInAppMessageCallback(new LegacyInAppMessageActionCallback(overrideDefaultBehavior, trackActions, listener));
         }
 
         public static Task<List<Consent>> FetchConsents()
@@ -754,7 +1128,7 @@ namespace Bloomreach
                 new List<CustomerRecommendation>()
             );
         }
-        
+
         public static void TrackInAppContentBlockClick(string placeholderId, InAppContentBlockAction action, InAppContentBlock contentBlock)
         {
             var trackData = new Dictionary<string, object>()
@@ -765,7 +1139,7 @@ namespace Bloomreach
             };
             Instance.Channel.InvokeMethod("TrackInAppContentBlockClick", ConverterUtils.SerializeInput(trackData));
         }
-        
+
         public static void TrackInAppContentBlockClickWithoutTrackingConsent(string placeholderId, InAppContentBlockAction action, InAppContentBlock contentBlock)
         {
             var trackData = new Dictionary<string, object>()
@@ -776,7 +1150,7 @@ namespace Bloomreach
             };
             Instance.Channel.InvokeMethod("TrackInAppContentBlockClickWithoutTrackingConsent", ConverterUtils.SerializeInput(trackData));
         }
-        
+
         public static void TrackInAppContentBlockClose(string placeholderId, InAppContentBlock contentBlock)
         {
             var trackData = new Dictionary<string, object>()
@@ -786,7 +1160,7 @@ namespace Bloomreach
             };
             Instance.Channel.InvokeMethod("TrackInAppContentBlockClose", ConverterUtils.SerializeInput(trackData));
         }
-        
+
         public static void TrackInAppContentBlockCloseWithoutTrackingConsent(string placeholderId, InAppContentBlock contentBlock)
         {
             var trackData = new Dictionary<string, object>()
@@ -796,7 +1170,7 @@ namespace Bloomreach
             };
             Instance.Channel.InvokeMethod("TrackInAppContentBlockCloseWithoutTrackingConsent", ConverterUtils.SerializeInput(trackData));
         }
-        
+
         public static void TrackInAppContentBlockShown(string placeholderId, InAppContentBlock contentBlock)
         {
             var trackData = new Dictionary<string, object>()
@@ -806,7 +1180,7 @@ namespace Bloomreach
             };
             Instance.Channel.InvokeMethod("TrackInAppContentBlockShown", ConverterUtils.SerializeInput(trackData));
         }
-        
+
         public static void TrackInAppContentBlockShownWithoutTrackingConsent(string placeholderId, InAppContentBlock contentBlock)
         {
             var trackData = new Dictionary<string, object>()
@@ -816,7 +1190,7 @@ namespace Bloomreach
             };
             Instance.Channel.InvokeMethod("TrackInAppContentBlockShownWithoutTrackingConsent", ConverterUtils.SerializeInput(trackData));
         }
-        
+
         public static void TrackInAppContentBlockError(string placeholderId, InAppContentBlock? contentBlock, string errorMessage)
         {
             var trackData = new Dictionary<string, object>()
@@ -830,7 +1204,7 @@ namespace Bloomreach
             }
             Instance.Channel.InvokeMethod("TrackInAppContentBlockError", ConverterUtils.SerializeInput(trackData));
         }
-        
+
         public static void TrackInAppContentBlockErrorWithoutTrackingConsent(string placeholderId, InAppContentBlock? contentBlock, string errorMessage)
         {
             var trackData = new Dictionary<string, object>()
@@ -866,6 +1240,12 @@ namespace Bloomreach
             Console.WriteLine(exception);
         }
 
+        // For boolean operations a failure reported by the native side means "false", not an error
+        private static void ApplyBoolResultToTask(TaskCompletionSource<bool> task, string? result, Exception? exception)
+        {
+            ApplyResultToTask(task, ConverterUtils.ToBool(result), exception is BloomreachException ? null : exception);
+        }
+
         private static void ApplyResultToTask<T>(TaskCompletionSource<T> task, T resultOrDefault, Exception? exception)
         {
             if (exception == null || IsSafeMode())
@@ -877,8 +1257,8 @@ namespace Bloomreach
                 task.TrySetException(exception);
             }
         }
-        
-        private static Task<T> InvokeFetchMethod<T>(string methodName, string? data, T defaultResult)
+
+        internal static Task<T> InvokeFetchMethod<T>(string methodName, string? data, T defaultResult)
         {
             var fetch = new TaskCompletionSource<T>();
             try
@@ -899,7 +1279,7 @@ namespace Bloomreach
             }
             return fetch.Task;
         }
-        
+
         private static ButtonStyle BuildDefaultAppInboxButtonStyle()
         {
             return new ButtonStyle()

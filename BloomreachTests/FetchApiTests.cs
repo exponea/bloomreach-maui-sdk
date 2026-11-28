@@ -7,7 +7,7 @@ public class FetchApiTests
 {
 
     private readonly MethodInvokeCollector _methodCollector = new MethodInvokeCollector();
-    
+
     [SetUp]
     public void Setup()
     {
@@ -99,21 +99,21 @@ public class FetchApiTests
         Assert.That(task.Result![0].Id, Is.EqualTo("12345"));
         Assert.That(task.Result![1].Id, Is.EqualTo("67890"));
     }
-    
+
     [Test]
     public void FetchRecommendation_Input()
     {
         _methodCollector.RegisterSuccessMethodResult("FetchRecommendation", TestUtils.ReadFile("FetchRecommendation_Empty"));
         var options = new CustomerRecommendationOptions(
-            id:"12345",
-            fillWithRandom:true,
-            size:2,
-            items:new Dictionary<string, string>()
+            id: "12345",
+            fillWithRandom: true,
+            size: 2,
+            items: new Dictionary<string, string>()
             {
                 {"prop", "val"}
             },
-            noTrack:false,
-            catalogAttributesWhitelist:new List<string>()
+            noTrack: false,
+            catalogAttributesWhitelist: new List<string>()
             {
                 "cat1", "cat2"
             }
@@ -122,7 +122,7 @@ public class FetchApiTests
         _methodCollector.VerifyMethodCalled("FetchRecommendation");
         _methodCollector.VerifyMethodInput("FetchRecommendation", TestUtils.ReadFile("FetchRecommendation_Input"));
     }
-    
+
     [Test]
     public void FetchRecommendation_Error()
     {
@@ -139,7 +139,7 @@ public class FetchApiTests
         Assert.That(task.Result, Is.Not.Null);
         Assert.That(task.Result?.Count, Is.EqualTo(0));
     }
-    
+
     [Test]
     public void FetchRecommendation_Empty()
     {
@@ -156,7 +156,7 @@ public class FetchApiTests
         Assert.That(task.Result, Is.Not.Null);
         Assert.That(task.Result?.Count, Is.EqualTo(0));
     }
-    
+
     [Test]
     public void FetchRecommendation_Single()
     {
@@ -181,7 +181,7 @@ public class FetchApiTests
         Assert.That(recommendation.Data["prop1"], Is.EqualTo("val"));
         Assert.That(recommendation.Data["prop2"], Is.EqualTo(2));
     }
-    
+
     [Test]
     public void FetchRecommendation_Multiple()
     {
@@ -200,5 +200,5 @@ public class FetchApiTests
         Assert.That(task.Result![0].ItemId, Is.EqualTo("12345"));
         Assert.That(task.Result![1].ItemId, Is.EqualTo("xyzab"));
     }
-    
+
 }

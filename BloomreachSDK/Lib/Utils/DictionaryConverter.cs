@@ -22,7 +22,7 @@ public class DictionaryConverter : JsonConverter
         }
         writer.WriteEndObject();
     }
-    
+
     public override object? ReadJson(JsonReader reader, Type objectType, object? existingValue, JsonSerializer serializer)
     {
         var result = new Dictionary<string, object>();
@@ -35,7 +35,7 @@ public class DictionaryConverter : JsonConverter
             }
             if (reader.TokenType == JsonToken.PropertyName)
             {
-                key = (string?) reader.Value;
+                key = (string?)reader.Value;
             }
             else
             {
@@ -49,7 +49,7 @@ public class DictionaryConverter : JsonConverter
         }
         return result;
     }
-    
+
     public override bool CanConvert(Type objectType)
     {
         return objectType == typeof(Dictionary<string, object?>)

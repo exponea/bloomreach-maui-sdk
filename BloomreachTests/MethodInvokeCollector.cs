@@ -15,7 +15,7 @@ public class MethodInvokeCollector : IMethodChannelConsumerPlatformSpecific
             this.InputData = inputData;
         }
     }
-    
+
     /**
      * Simple wrapper for MethodMauiResult, used only for Testing purpose.
      * Main reason is to contain an exception for next `_methodResults` searching.
@@ -29,7 +29,7 @@ public class MethodInvokeCollector : IMethodChannelConsumerPlatformSpecific
 
         public Exception Exception { get; set; }
     }
-    
+
     /**
      * Simple wrapper for MethodMauiResultForView, used only for Testing purpose.
      * Main reason is to contain an exception for next `_uiMethodResults` searching.
@@ -55,7 +55,7 @@ public class MethodInvokeCollector : IMethodChannelConsumerPlatformSpecific
         _invokedMethods.Add(new MethodInvoke(method, data));
         return FindMethodResultForMethod(method);
     }
-    
+
     public MethodMauiResultForView InvokeUiMethod(string method, string? data)
     {
         _invokedMethods.Add(new MethodInvoke(method, data));
@@ -84,9 +84,45 @@ public class MethodInvokeCollector : IMethodChannelConsumerPlatformSpecific
         return FindMethodResultForUiMethod(method);
     }
 
+    // Last async action per method, so tests can emit further native updates (e.g. repeated callbacks).
+    private readonly Dictionary<string, Action<MethodMauiResult, Exception?>> _asyncActions = new();
+
+    // Every async registration in call order with the input it was made with, for methods registered more than once
+    // (several segmentation callbacks, repeated push callbacks).
+    private sealed record AsyncRegistration(string Method, string? Input, Action<MethodMauiResult, Exception?> Action);
+    private readonly List<AsyncRegistration> _asyncRegistrations = new();
+
+    public int GetInvokedMethodsCount(string method) => _invokedMethods.Count(invoke => invoke.MethodName == method);
+
+    public void EmitAsyncResult(string method, string? data)
+    {
+        Assert.That(_asyncActions.ContainsKey(method), "No async action registered for " + method);
+        _asyncActions[method].Invoke(new MethodMauiResult(true, data, ""), null);
+    }
+
+    /// <summary>
+    /// Emits a native result to every registration of <paramref name="method"/> whose input satisfies
+    /// <paramref name="inputMatches"/>, e.g. the one made for a particular callback id.
+    /// </summary>
+    public void EmitAsyncResult(string method, string? data, Func<string?, bool> inputMatches)
+    {
+        var targets = _asyncRegistrations.Where(r => r.Method == method && inputMatches(r.Input)).ToList();
+        Assert.That(targets, Is.Not.Empty, "No async action registered for " + method + " with a matching input");
+        foreach (var target in targets)
+        {
+            target.Action.Invoke(new MethodMauiResult(true, data, ""), null);
+        }
+    }
+
+    /// <summary>Inputs of every call of the method, in call order.</summary>
+    public IList<string?> FindMethodInputs(string methodName) =>
+        _invokedMethods.Where(invoke => invoke.MethodName == methodName).Select(invoke => invoke.InputData).ToList();
+
     public void InvokeMethodAsync(string method, string? data, Action<MethodMauiResult, Exception?> action)
     {
         _invokedMethods.Add(new MethodInvoke(method, data));
+        _asyncActions[method] = action;
+        _asyncRegistrations.Add(new AsyncRegistration(method, data, action));
         Task.Run(() =>
         {
             MethodMauiResult result;
@@ -107,6 +143,8 @@ public class MethodInvokeCollector : IMethodChannelConsumerPlatformSpecific
     public MethodMauiResultForView InvokeAsyncMethodForUIWithMethod(string method, string? data, Action<MethodMauiResult, Exception?> action)
     {
         _invokedMethods.Add(new MethodInvoke(method, data));
+        _asyncActions[method] = action;
+        _asyncRegistrations.Add(new AsyncRegistration(method, data, action));
         Task.Run(() =>
         {
             MethodMauiResult result;
@@ -130,7 +168,7 @@ public class MethodInvokeCollector : IMethodChannelConsumerPlatformSpecific
         var result = _uiMethodResults.GetValueOrDefault(method, null)
                      ?? DefaultMethodResultForView
                      ?? new MethodMauiResultForView(false, null, $"Registered result for {method} not found");
-        if (result is MethodMauiResultForViewWithError { Exception: not null } resultWithError )
+        if (result is MethodMauiResultForViewWithError { Exception: not null } resultWithError)
         {
             throw resultWithError.Exception;
         }
@@ -142,7 +180,7 @@ public class MethodInvokeCollector : IMethodChannelConsumerPlatformSpecific
         var result = _methodResults.GetValueOrDefault(method, null)
                      ?? DefaultMethodResult
                      ?? new MethodMauiResult(false, "", $"Registered result for {method} not found");
-        if (result is MethodMauiResultWithError { Exception: not null } resultWithError )
+        if (result is MethodMauiResultWithError { Exception: not null } resultWithError)
         {
             throw resultWithError.Exception;
         }
@@ -154,6 +192,8 @@ public class MethodInvokeCollector : IMethodChannelConsumerPlatformSpecific
         _invokedMethods.Clear();
         _methodResults.Clear();
         _uiMethodResults.Clear();
+        _asyncActions.Clear();
+        _asyncRegistrations.Clear();
     }
 
     public void VerifyMethodCalled(

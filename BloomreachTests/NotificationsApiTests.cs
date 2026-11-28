@@ -1,6 +1,6 @@
-﻿using BloomreachTests.Utils;
-using Bloomreach;
+﻿using Bloomreach;
 using Bloomreach.Utils;
+using BloomreachTests.Utils;
 
 namespace BloomreachTests;
 
@@ -8,7 +8,7 @@ public class NotificationsApiTests
 {
 
     private readonly MethodInvokeCollector _methodCollector = new MethodInvokeCollector();
-    
+
     [SetUp]
     public void Setup()
     {
@@ -44,7 +44,7 @@ public class NotificationsApiTests
             TestUtils.ReadFile("HandlePushNotificationOpened")
         );
     }
-    
+
     [Test]
     public void HandlePushNotificationOpenedWithoutTrackingConsent()
     {
@@ -64,7 +64,7 @@ public class NotificationsApiTests
             TestUtils.ReadFile("HandlePushNotificationOpenedWithoutTrackingConsent")
         );
     }
-    
+
     [Test]
     public void HandleCampaignClick()
     {
@@ -76,7 +76,7 @@ public class NotificationsApiTests
             TestUtils.ReadFile("HandleCampaignClick")
         );
     }
-    
+
     [Test]
     public void HandleHmsPushToken()
     {
@@ -87,7 +87,7 @@ public class NotificationsApiTests
             TestUtils.ReadFile("HandleHmsPushToken")
         );
     }
-    
+
     [Test]
     public void HandlePushToken()
     {
@@ -98,7 +98,7 @@ public class NotificationsApiTests
             TestUtils.ReadFile("HandlePushToken")
         );
     }
-    
+
     [Test]
     public void IsBloomreachNotification_TRUE()
     {
@@ -116,7 +116,7 @@ public class NotificationsApiTests
         );
         Assert.That(result, Is.True);
     }
-    
+
     [Test]
     public void IsBloomreachNotification_FALSE()
     {
@@ -134,7 +134,7 @@ public class NotificationsApiTests
         );
         Assert.That(result, Is.False);
     }
-    
+
     [Test]
     public void IsBloomreachNotification_InvalidIsFalse()
     {
@@ -152,7 +152,7 @@ public class NotificationsApiTests
         );
         Assert.That(result, Is.False);
     }
-    
+
     [Test]
     public void IsBloomreachNotification_ErrorIsFalse()
     {
@@ -170,7 +170,7 @@ public class NotificationsApiTests
         );
         Assert.That(result, Is.False);
     }
-    
+
     [Test]
     public void TrackClickedPush()
     {
@@ -190,7 +190,7 @@ public class NotificationsApiTests
             TestUtils.ReadFile("TrackClickedPush")
         );
     }
-    
+
     [Test]
     public void TrackClickedPushWithoutTrackingConsent()
     {
@@ -210,7 +210,7 @@ public class NotificationsApiTests
             TestUtils.ReadFile("TrackClickedPushWithoutTrackingConsent")
         );
     }
-    
+
     [Test]
     public void TrackPushToken()
     {
@@ -221,7 +221,7 @@ public class NotificationsApiTests
             TestUtils.ReadFile("HandlePushToken")
         );
     }
-    
+
     [Test]
     public void TrackHmsPushToken()
     {
@@ -251,7 +251,7 @@ public class NotificationsApiTests
             TestUtils.ReadFile("TrackDeliveredPush")
         );
     }
-    
+
     [Test]
     public void TrackDeliveredPushWithoutTrackingConsent()
     {
@@ -270,7 +270,7 @@ public class NotificationsApiTests
             TestUtils.ReadFile("TrackDeliveredPush")
         );
     }
-    
+
     [Test]
     public void RequestPushAuthorization()
     {

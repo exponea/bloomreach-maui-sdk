@@ -8,7 +8,7 @@ public class AppInboxApiTests
 {
 
     private readonly MethodInvokeCollector _methodCollector = new MethodInvokeCollector();
-    
+
     [SetUp]
     public void Setup()
     {

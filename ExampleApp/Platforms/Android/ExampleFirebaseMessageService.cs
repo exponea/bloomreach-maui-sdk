@@ -6,40 +6,21 @@ namespace ExampleApp;
 
 [Service(Name = "ExampleApp.ExampleFirebaseMessageService", Exported = false)]
 [IntentFilter(new[] { "com.google.firebase.MESSAGING_EVENT" })]
-[IntentFilter(new[] { "com.google.firebase.INSTANCE_ID_EVENT" })]
 public class ExampleFirebaseMessageService : FirebaseMessagingService
 {
     public override void OnMessageReceived(RemoteMessage message)
     {
-        Bloomreach.BloomreachSDK.SetOpenedPushCallback(action =>
-        {
-            switch (action.ActionType)
-            {
-                case "app":
-                    Console.WriteLine(action.Attributes);
-                    break;
-                case "deeplink":
-                    Console.WriteLine(action.Url);
-                    break;
-                case "web":
-                    Console.WriteLine(action.Url);
-                    break;
-            }
-        });
-        Bloomreach.BloomreachSDK.SetReceivedPushCallback(payload =>
-        {
-            foreach (var entry in payload.RawData)
-            {
-                Console.WriteLine($"Push Extra: {entry.Key} : {entry.Value} ");
-            }
-        });
+        // push callbacks are registered once on app start, see ExampleSdk.RegisterGlobalCallbacks
         if (!Bloomreach.BloomreachSDK.HandleRemoteMessage(NotificationPayload.Parse(message.Data)))
         {
             Console.WriteLine("Remote Message received without Bloomreach content");
         }
     }
 
+    // the binding marks it obsolete, but onNewToken is still the Firebase callback for token changes
+#pragma warning disable CS0672
     public override void OnNewToken(string token)
+#pragma warning restore CS0672
     {
         Bloomreach.BloomreachSDK.HandlePushToken(token);
     }

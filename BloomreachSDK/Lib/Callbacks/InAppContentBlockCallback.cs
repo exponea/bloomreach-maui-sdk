@@ -1,8 +1,8 @@
 ﻿
 namespace Bloomreach
 {
-	public class InAppContentBlockCallback
-	{
+    public class InAppContentBlockCallback
+    {
         public bool InvokeDefault { get; }
         public InAppContentBlockCallback() : this(true) { }
         public InAppContentBlockCallback(bool invokeDefault) => InvokeDefault = invokeDefault;

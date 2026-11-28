@@ -1,5 +1,6 @@
-﻿using BloomreachTests.Utils;
+﻿using System.Collections.Concurrent;
 using Bloomreach;
+using BloomreachTests.Utils;
 
 namespace BloomreachTests;
 
@@ -7,7 +8,7 @@ public class BaseApiTests
 {
 
     private readonly MethodInvokeCollector _methodCollector = new MethodInvokeCollector();
-    
+
     [SetUp]
     public void Setup()
     {
@@ -40,7 +41,7 @@ public class BaseApiTests
         _methodCollector.VerifyMethodCalled("Anonymize");
         _methodCollector.VerifyMethodInput("Anonymize", TestUtils.ReadFile("Anonymize_NoParams_Input"));
     }
-    
+
     [Test]
     public void Anonymize_WithProject()
     {
@@ -52,7 +53,7 @@ public class BaseApiTests
         _methodCollector.VerifyMethodCalled("Anonymize");
         _methodCollector.VerifyMethodInput("Anonymize", TestUtils.ReadFile("Anonymize_WithProject_Input"));
     }
-    
+
     [Test]
     public void Anonymize_WithMappings()
     {
@@ -70,7 +71,7 @@ public class BaseApiTests
         _methodCollector.VerifyMethodCalled("Anonymize");
         _methodCollector.VerifyMethodInput("Anonymize", TestUtils.ReadFile("Anonymize_WithMappings_Input"));
     }
-    
+
     [Test]
     public void Anonymize_WithProjectAndMappings()
     {
@@ -132,17 +133,20 @@ public class BaseApiTests
             PushChannelDescription = "push desc",
             PushChannelId = "pushChanId",
             PushNotificationImportance = 2,
-            RequirePushAuthorization = true
+            RequirePushAuthorization = true,
+            ManualSessionAutoClose = false,
+            ApplicationId = "maui-app",
+            RegenerateDeviceIdOnAnonymize = true
         };
         config.DefaultProperties!.Add("key", "prop");
         config.DefaultProperties.Add("key2", 1);
         config.DefaultProperties.Add("key3", false);
-        config.ProjectRouteMap!.Add(EventType.Payment, new []{
+        config.ProjectRouteMap!.Add(EventType.Payment, new[]{
             new Project(
                 "projToken",
                 "authToken",
                 "https://url.com"
-            )            
+            )
         });
         config.InAppContentBlockPlaceholdersAutoLoad = new List<string> { "example_top" };
         BloomreachSDK.Configure(config);
@@ -252,6 +256,224 @@ public class BaseApiTests
         var isConfigured = BloomreachSDK.IsConfigured();
         _methodCollector.VerifyMethodCalled("IsConfigured");
         Assert.That(isConfigured, Is.False);
+    }
+
+    [Test]
+    public void StopIntegration_True()
+    {
+        _methodCollector.RegisterSuccessMethodResult("StopIntegration", TestUtils.ReadFile("Boolean_True"));
+        var stopTask = BloomreachSDK.StopIntegration();
+        _methodCollector.VerifyMethodCalled("StopIntegration");
+        stopTask.Wait(1000);
+        Assert.That(stopTask.Status, Is.EqualTo(TaskStatus.RanToCompletion));
+        Assert.That(stopTask.Result, Is.True);
+    }
+
+    [Test]
+    public void StopIntegration_False()
+    {
+        _methodCollector.RegisterSuccessMethodResult("StopIntegration", TestUtils.ReadFile("Boolean_False"));
+        var stopTask = BloomreachSDK.StopIntegration();
+        stopTask.Wait(1000);
+        Assert.That(stopTask.Result, Is.False);
+    }
+
+    [Test]
+    public void ClearLocalCustomerData_WithAppGroup()
+    {
+        BloomreachSDK.ClearLocalCustomerData("group.test");
+        _methodCollector.VerifyMethodInput("ClearLocalCustomerData", "group.test");
+    }
+
+    [Test]
+    public void ClearLocalCustomerData_WithoutAppGroup()
+    {
+        BloomreachSDK.ClearLocalCustomerData();
+        _methodCollector.VerifyMethodInput("ClearLocalCustomerData", null);
+    }
+
+    [Test]
+    public void GetSegments_ReturnsSegments()
+    {
+        _methodCollector.RegisterSuccessMethodResult("GetSegments", "[{\"id\":\"1\",\"segmentation_id\":\"seg_1\"}]");
+        var task = BloomreachSDK.GetSegments("discovery", true);
+        _methodCollector.VerifyMethodInput("GetSegments", "{\"exposingCategory\":\"discovery\",\"force\":true}");
+        task.Wait(1000);
+        Assert.That(task.Result, Has.Count.EqualTo(1));
+        Assert.That(task.Result[0].Id, Is.EqualTo("1"));
+        Assert.That(task.Result[0].SegmentationId, Is.EqualTo("seg_1"));
+    }
+
+    [Test]
+    public void GetSegments_DefaultsToNotForced()
+    {
+        _methodCollector.RegisterSuccessMethodResult("GetSegments", "[]");
+        var task = BloomreachSDK.GetSegments("content");
+        _methodCollector.VerifyMethodInput("GetSegments", "{\"exposingCategory\":\"content\",\"force\":false}");
+        task.Wait(1000);
+        Assert.That(task.Result, Is.Empty);
+    }
+
+    [Test]
+    public void SegmentationDataCallback_ReceivesEveryUpdate()
+    {
+        var received = new ConcurrentQueue<IList<Segment>>();
+        var callback = new SegmentationDataCallback("content", includeFirstLoad: true, segments => received.Enqueue(segments));
+        _methodCollector.RegisterSuccessMethodResult("RegisterSegmentationDataCallback", "[]");
+        BloomreachSDK.RegisterSegmentationDataCallback(callback);
+        _methodCollector.VerifyMethodInput(
+            "RegisterSegmentationDataCallback",
+            "{\"callbackId\":\"" + callback.CallbackId + "\",\"exposingCategory\":\"content\",\"includeFirstLoad\":true}"
+        );
+        // The registered result (the first load) comes from the collector's background task; wait for it, otherwise it
+        // can arrive after the updates emitted below.
+        Assert.That(() => received.Count, Is.EqualTo(1).After(5000, 10));
+        _methodCollector.EmitAsyncResult("RegisterSegmentationDataCallback", "[{\"id\":\"1\",\"segmentation_id\":\"a\"}]");
+        _methodCollector.EmitAsyncResult("RegisterSegmentationDataCallback", "[{\"id\":\"2\",\"segmentation_id\":\"b\"}]");
+        Assert.That(received.Select(segments => segments.Count), Is.EqualTo(new[] { 0, 1, 1 }));
+        Assert.That(received.Last()[0].Id, Is.EqualTo("2"));
+    }
+
+    [Test]
+    public void UnregisterSegmentationDataCallback_SendsCallbackId()
+    {
+        var callback = new SegmentationDataCallback("content");
+        BloomreachSDK.UnregisterSegmentationDataCallback(callback);
+        _methodCollector.VerifyMethodInput("UnregisterSegmentationDataCallback", callback.CallbackId);
+    }
+
+    [Test]
+    public void LoggerCallback_NativeHookInstalledOnceAndFansOut()
+    {
+        var first = new List<LogEntry>();
+        var second = new List<LogEntry>();
+        Action<LogEntry> a = e => first.Add(e);
+        Action<LogEntry> b = e => second.Add(e);
+        _methodCollector.RegisterSuccessMethodResult("RegisterLoggerCallback", "{}");
+        BloomreachSDK.RegisterLoggerCallback(a);
+        BloomreachSDK.RegisterLoggerCallback(b);
+        Assert.That(_methodCollector.GetInvokedMethodsCount("RegisterLoggerCallback"), Is.EqualTo(1));
+        _methodCollector.EmitAsyncResult("RegisterLoggerCallback", "{\"level\":\"error\",\"message\":\"boom\",\"throwable\":\"trace\"}");
+        Assert.That(first.Any(e => e.Level == LogLevel.Error && e.Message == "boom" && e.Throwable == "trace"));
+        Assert.That(second.Any(e => e.Message == "boom"));
+        BloomreachSDK.UnregisterLoggerCallback(a);
+        Assert.That(_methodCollector.GetInvokedMethodsCount("UnregisterLoggerCallback"), Is.EqualTo(0));
+        BloomreachSDK.UnregisterLoggerCallback(b);
+        _methodCollector.VerifyMethodCalled("UnregisterLoggerCallback");
+    }
+
+    [Test]
+    public void Configure_Stream()
+    {
+        BloomreachSDK.Configure(Configuration.ForStream("stream-1", "https://stream.example.com"));
+        var input = _methodCollector.FindMethodInput("Configure");
+        Assert.That(input, Does.Contain("\"streamId\":\"stream-1\""));
+        Assert.That(input, Does.Contain("\"baseUrl\":\"https://stream.example.com\""));
+        Assert.That(input, Does.Contain("\"projectToken\":\"\""));
+    }
+
+    [Test]
+    public void IdentifyCustomer_WithSdkAuthToken()
+    {
+        BloomreachSDK.IdentifyCustomer(new Customer("john").WithSdkAuthToken("jwt-1"));
+        _methodCollector.VerifyMethodInput(
+            "IdentifyCustomer",
+            "{\"customerIds\":{\"registered\":\"john\"},\"properties\":{},\"sdkAuthToken\":\"jwt-1\"}"
+        );
+    }
+
+    [Test]
+    public void SetSdkAuthToken()
+    {
+        BloomreachSDK.SetSdkAuthToken("jwt-2");
+        _methodCollector.VerifyMethodInput("SetSdkAuthToken", "jwt-2");
+    }
+
+    [Test]
+    public void SdkAuthErrorCallback_ReceivesErrors()
+    {
+        var errors = new List<SdkAuthError>();
+        _methodCollector.RegisterSuccessMethodResult("SetSdkAuthErrorCallback", "{}");
+        BloomreachSDK.SetSdkAuthErrorCallback(error => errors.Add(error));
+        _methodCollector.EmitAsyncResult(
+            "SetSdkAuthErrorCallback",
+            "{\"errorCode\":\"TOKEN_EXPIRED\",\"customerIds\":{\"registered\":\"john\"}}"
+        );
+        var expired = errors.Single(e => e.CustomerIds.Count > 0);
+        Assert.That(expired.ErrorCode, Is.EqualTo(SdkAuthErrorCode.TokenExpired));
+        Assert.That(expired.CustomerIds["registered"], Is.EqualTo("john"));
+        BloomreachSDK.RemoveSdkAuthErrorCallback();
+        _methodCollector.VerifyMethodCalled("RemoveSdkAuthErrorCallback");
+    }
+
+    [Test]
+    public void GetInAppContentBlocksCarousel_SendsOptionsAndParsesEvents()
+    {
+        var events = new List<ContentBlockCarouselNativeData>();
+        _methodCollector.RegisterSuccessMethodResult("GetInAppContentBlocksCarousel", "{\"methodName\":\"onNoMessageFound\",\"placeholderId\":\"carousel1\"}");
+        BloomreachSDK.GetInAppContentBlocksCarousel("carousel1", 5, 10, true, false, data => events.Add(data));
+        _methodCollector.VerifyMethodInput(
+            "GetInAppContentBlocksCarousel",
+            "{\"placeholderId\":\"carousel1\",\"maxMessagesCount\":5,\"scrollDelay\":10,\"overrideDefaultBehavior\":true,\"trackActions\":false,\"customFilter\":false,\"customSort\":false}"
+        );
+        _methodCollector.EmitAsyncResult(
+            "GetInAppContentBlocksCarousel",
+            "{\"methodName\":\"onMessageShown\",\"placeholderId\":\"carousel1\",\"index\":1,\"count\":3,\"contentBlock\":{\"id\":\"a\",\"name\":\"A\",\"placeholders\":[\"carousel1\"],\"isContentPersonalized\":false}}"
+        );
+        _methodCollector.EmitAsyncResult("GetInAppContentBlocksCarousel", "{\"methodName\":\"onHeightUpdate\",\"placeholderId\":\"carousel1\",\"height\":240}");
+        var shown = events.Single(e => e.MethodName == "onMessageShown");
+        Assert.That(shown.Index, Is.EqualTo(1));
+        Assert.That(shown.Count, Is.EqualTo(3));
+        Assert.That(shown.ContentBlock?.Id, Is.EqualTo("a"));
+        Assert.That(events.Single(e => e.MethodName == "onHeightUpdate").Height, Is.EqualTo(240));
+    }
+
+    [Test]
+    public void InAppContentBlocks_Prefetch()
+    {
+        _methodCollector.RegisterSuccessMethodResult("InAppContentBlocksPrefetch", "{\"a\":\"ready\",\"b\":\"loading\",\"c\":\"empty\"}");
+        var task = BloomreachSDK.InAppContentBlocks.Prefetch(new[] { "a", "b", "c" }, TimeSpan.FromSeconds(1.5));
+        _methodCollector.VerifyMethodInput("InAppContentBlocksPrefetch", "{\"ids\":[\"a\",\"b\",\"c\"],\"deadlineMs\":1500}");
+        task.Wait(1000);
+        Assert.That(task.Result["a"], Is.EqualTo(InAppContentBlockAvailability.Ready));
+        Assert.That(task.Result["b"], Is.EqualTo(InAppContentBlockAvailability.Loading));
+        Assert.That(task.Result["c"], Is.EqualTo(InAppContentBlockAvailability.Empty));
+    }
+
+    [Test]
+    public void InAppContentBlocks_PrefetchWithoutDeadline()
+    {
+        _methodCollector.RegisterSuccessMethodResult("InAppContentBlocksPrefetch", "{}");
+        BloomreachSDK.InAppContentBlocks.Prefetch(new[] { "a" }).Wait(1000);
+        _methodCollector.VerifyMethodInput("InAppContentBlocksPrefetch", "{\"ids\":[\"a\"]}");
+    }
+
+    [Test]
+    public void InAppContentBlocks_Availability()
+    {
+        _methodCollector.RegisterSuccessMethodResult("InAppContentBlocksAvailability", "{\"status\":\"resolved\",\"availability\":\"empty\"}");
+        var task = BloomreachSDK.InAppContentBlocks.Availability("a", TimeSpan.FromMilliseconds(250));
+        _methodCollector.VerifyMethodInput("InAppContentBlocksAvailability", "{\"id\":\"a\",\"deadlineMs\":250}");
+        task.Wait(1000);
+        Assert.That(task.Result.Status, Is.EqualTo(InAppContentBlockAvailabilityStatus.Resolved));
+        Assert.That(task.Result.Availability, Is.EqualTo(InAppContentBlockAvailability.Empty));
+    }
+
+    [Test]
+    public void InAppContentBlocks_AvailabilityTimedOut()
+    {
+        _methodCollector.RegisterSuccessMethodResult("InAppContentBlocksAvailability", "{\"status\":\"timedOut\"}");
+        var task = BloomreachSDK.InAppContentBlocks.Availability("a", TimeSpan.Zero);
+        task.Wait(1000);
+        Assert.That(task.Result.Status, Is.EqualTo(InAppContentBlockAvailabilityStatus.TimedOut));
+        Assert.That(task.Result.Availability, Is.Null);
+    }
+
+    [Test]
+    public void InAppContentBlocks_Invalidate()
+    {
+        BloomreachSDK.InAppContentBlocks.Invalidate(new[] { "a" }, "content changed", InAppContentBlockInvalidateMode.Lazy);
+        _methodCollector.VerifyMethodInput("InAppContentBlocksInvalidate", "{\"ids\":[\"a\"],\"reason\":\"content changed\",\"mode\":\"lazy\"}");
     }
 
     [Test]

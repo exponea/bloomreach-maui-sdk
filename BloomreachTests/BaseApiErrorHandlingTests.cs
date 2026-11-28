@@ -7,7 +7,7 @@ public class BaseApiErrorHandlingTests
 {
 
     private readonly MethodInvokeCollector _methodCollector = new MethodInvokeCollector();
-    
+
     [SetUp]
     public void Setup()
     {
@@ -34,7 +34,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("Anonymize", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.Anonymize();
         });
@@ -78,7 +78,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("Configure", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.Configure(new Configuration(
                 "projToken",
@@ -131,7 +131,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("IsConfigured", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.IsConfigured();
         });
@@ -244,7 +244,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("IdentifyCustomer", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.IdentifyCustomer(new Customer("id12345"));
         });
@@ -285,7 +285,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("GetCustomerCookie", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.GetCustomerCookie();
         });
@@ -327,7 +327,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("GetFlushMode", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.GetFlushMode();
         });
@@ -369,7 +369,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("GetFlushPeriod", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.GetFlushPeriod();
         });
@@ -411,7 +411,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("GetLogLevel", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.GetLogLevel();
         });
@@ -453,7 +453,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("GetSessionTimeout", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.GetSessionTimeout();
         });
@@ -494,7 +494,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("SetDefaultProperties", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.SetDefaultProperties(new Dictionary<string, object>());
         });
@@ -534,7 +534,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("SetFlushPeriod", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.SetFlushPeriod(TimeSpan.FromMilliseconds(-10000));
         });
@@ -574,7 +574,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("SetLogLevel", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.SetLogLevel(LogLevel.Unknown);
         });
@@ -614,7 +614,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("SetSessionTimeout", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.SetSessionTimeout(TimeSpan.FromMilliseconds(10000));
         });
@@ -655,7 +655,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("GetCheckPushSetup", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.GetCheckPushSetup();
         });
@@ -697,7 +697,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("GetTokenTrackFrequency", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.GetTokenTrackFrequency();
         });
@@ -739,7 +739,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("IsAutomaticSessionTracking", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.IsAutomaticSessionTracking();
         });
@@ -781,7 +781,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("IsAutoPushNotification", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.IsAutoPushNotification();
         });
@@ -822,7 +822,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("SetCheckPushSetup", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.SetCheckPushSetup(false);
         });
@@ -862,7 +862,7 @@ public class BaseApiErrorHandlingTests
     {
         _methodCollector.RegisterFailureMethodResult("SetAutomaticSessionTracking", "Some error occurs");
         BloomreachSDK.SetSafeMode(false);
-        Assert.Throws<Exception>(() =>
+        Assert.Throws<BloomreachException>(() =>
         {
             BloomreachSDK.SetAutomaticSessionTracking(false);
         });

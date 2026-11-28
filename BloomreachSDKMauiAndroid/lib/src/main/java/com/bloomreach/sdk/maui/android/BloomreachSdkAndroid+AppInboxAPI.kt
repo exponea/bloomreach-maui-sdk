@@ -23,7 +23,7 @@ import com.exponea.sdk.util.logOnException
 import com.exponea.style.AppInboxStyleParser
 
 internal fun BloomreachSdkAndroid.getAppInboxButton(context: Context): MethodResultForView {
-    val button = Exponea.getAppInboxButton(context);
+    val button = Exponea.getAppInboxButton(context)
     return if (button == null) {
         MethodResultForView.failure("AppInbox button not available, see logs")
     } else {
@@ -45,7 +45,7 @@ internal fun BloomreachSdkAndroid.trackAppInboxClick(dataMap: Map<String, Any?>)
                 Logger.e(this, "AppInbox message not found, see logs")
                 return@runCatching
             }
-            Exponea.trackAppInboxClick(action, message)
+            Exponea.trackAppInboxClick(action, appInboxMessage)
         }.logOnException()
     }
 }
@@ -61,7 +61,7 @@ internal fun BloomreachSdkAndroid.trackAppInboxClickWithoutTrackingConsent(
                 Logger.e(this, "AppInbox message not found, see logs")
                 return@runCatching
             }
-            Exponea.trackAppInboxClickWithoutTrackingConsent(action, message)
+            Exponea.trackAppInboxClickWithoutTrackingConsent(action, appInboxMessage)
         }.logOnException()
     }
 }
@@ -75,12 +75,14 @@ internal fun BloomreachSdkAndroid.trackAppInboxOpened(dataMap: Map<String, Any?>
                 Logger.e(this, "AppInbox message not found, see logs")
                 return@runCatching
             }
-            Exponea.trackAppInboxOpened(message)
+            Exponea.trackAppInboxOpened(appInboxMessage)
         }.logOnException()
     }
 }
 
-internal fun BloomreachSdkAndroid.trackAppInboxOpenedWithoutTrackingConsent(dataMap: Map<String, Any?>) {
+internal fun BloomreachSdkAndroid.trackAppInboxOpenedWithoutTrackingConsent(
+    dataMap: Map<String, Any?>
+) {
     val message = parseAppInboxMessage(dataMap)
     // we need load message to ensure fresh assignments
     Exponea.fetchAppInboxItem(message.id) { appInboxMessage ->
@@ -89,7 +91,7 @@ internal fun BloomreachSdkAndroid.trackAppInboxOpenedWithoutTrackingConsent(data
                 Logger.e(this, "AppInbox message not found, see logs")
                 return@runCatching
             }
-            Exponea.trackAppInboxOpenedWithoutTrackingConsent(message)
+            Exponea.trackAppInboxOpenedWithoutTrackingConsent(appInboxMessage)
         }.logOnException()
     }
 }
@@ -108,7 +110,10 @@ internal fun BloomreachSdkAndroid.fetchAppInbox(done: (MethodResult) -> Unit) {
     }
 }
 
-internal fun BloomreachSdkAndroid.fetchAppInboxItem(messageId: String?, done: (MethodResult) -> Unit) {
+internal fun BloomreachSdkAndroid.fetchAppInboxItem(
+    messageId: String?,
+    done: (MethodResult) -> Unit
+) {
     messageId ?: throw BloomreachDataException.missingProperty("messageId")
     Exponea.fetchAppInboxItem(messageId) { appInboxMessage ->
         runCatching {
@@ -121,7 +126,10 @@ internal fun BloomreachSdkAndroid.fetchAppInboxItem(messageId: String?, done: (M
     }
 }
 
-internal fun BloomreachSdkAndroid.markAppInboxAsRead(messageId: String?, done: (MethodResult) -> Unit) {
+internal fun BloomreachSdkAndroid.markAppInboxAsRead(
+    messageId: String?,
+    done: (MethodResult) -> Unit
+) {
     messageId ?: throw BloomreachDataException.missingProperty("messageId")
     // we need load message to ensure fresh assignments
     Exponea.fetchAppInboxItem(messageId) { appInboxMessage ->
@@ -132,18 +140,22 @@ internal fun BloomreachSdkAndroid.markAppInboxAsRead(messageId: String?, done: (
             }
             Exponea.markAppInboxAsRead(appInboxMessage) { marked ->
                 runCatching {
-                    done(if (marked) {
-                        MethodResult.success("true")
-                    } else {
-                        MethodResult.failure("AppInbox message was not marked as read")
-                    })
+                    done(
+                        if (marked) {
+                            MethodResult.success("true")
+                        } else {
+                            MethodResult.failure("AppInbox message was not marked as read")
+                        }
+                    )
                 }.logOnException()
             }
         }.logOnException()
     }
 }
 
-private fun parseAppInboxActionAndMessage(dataMap: Map<String, Any?>): Pair<MessageItemAction, MessageItem> {
+private fun parseAppInboxActionAndMessage(
+    dataMap: Map<String, Any?>
+): Pair<MessageItemAction, MessageItem> {
     val actionPayload = dataMap.getNullSafelyMap<String>("action")
         ?: throw BloomreachDataException.missingProperty("action")
     val action = MessageItemAction().apply {
@@ -161,48 +173,38 @@ private fun parseAppInboxActionAndMessage(dataMap: Map<String, Any?>): Pair<Mess
     return Pair(action, message)
 }
 
-private fun MessageItem.toMap(): Map<String, Any> {
-    return mapOf(
-        "id" to this.id,
-        "type" to toMauiValue(this.type),
-        "isRead" to (this.read ?: false),
-        "receivedTime" to (this.receivedTime ?: currentTimeSeconds()),
-        "content" to (this.rawContent ?: emptyMap())
-    )
+private fun MessageItem.toMap(): Map<String, Any> = mapOf(
+    "id" to this.id,
+    "type" to toMauiValue(this.type),
+    "isRead" to (this.read ?: false),
+    "receivedTime" to (this.receivedTime ?: currentTimeSeconds()),
+    "content" to (this.rawContent ?: emptyMap())
+)
+
+private fun parseAppInboxMessage(source: Map<String, Any?>): MessageItem = MessageItem(
+    id = source.getRequired("id"),
+    rawType = parseAppInboxMessageType(source.getRequired("type")),
+    read = source.getNullSafely("isRead", false),
+    receivedTime = source.getNullSafely("receivedTime"),
+    rawContent = source.getNullSafelyMap("content")
+)
+
+fun toMauiValue(source: AppInboxMessateType): String = when (source) {
+    PUSH -> "Push"
+    HTML -> "Html"
+    UNKNOWN -> "Unknown"
 }
 
-private fun parseAppInboxMessage(source: Map<String, Any?>): MessageItem {
-    return MessageItem(
-        id = source.getRequired("id"),
-        rawType = parseAppInboxMessageType(source.getRequired("type")),
-        read = source.getNullSafely("isRead", false),
-        receivedTime = source.getNullSafely("receivedTime"),
-        rawContent = source.getNullSafelyMap("content")
-    )
+private fun parseAppInboxMessageType(source: String): String = when (source) {
+    "Push" -> "push"
+    "Html" -> "html"
+    else -> "unknown"
 }
 
-fun toMauiValue(source: AppInboxMessateType): String {
-    return when (source) {
-        PUSH -> "Push"
-        HTML -> "Html"
-        UNKNOWN -> "Unknown"
-    }
-}
-
-private fun parseAppInboxMessageType(source: String): String {
-    return when (source) {
-        "Push" -> "push"
-        "Html" -> "html"
-        else -> "unknown"
-    }
-}
-
-private fun parseAppInboxActionType(source: String): Type? {
-    return when (source) {
-        "App" -> Type.APP
-        "Browser" -> Type.BROWSER
-        "Deeplink" -> Type.DEEPLINK
-        "NoAction" -> Type.NO_ACTION
-        else -> null
-    }
+private fun parseAppInboxActionType(source: String): Type? = when (source) {
+    "App" -> Type.APP
+    "Browser" -> Type.BROWSER
+    "Deeplink" -> Type.DEEPLINK
+    "NoAction" -> Type.NO_ACTION
+    else -> null
 }

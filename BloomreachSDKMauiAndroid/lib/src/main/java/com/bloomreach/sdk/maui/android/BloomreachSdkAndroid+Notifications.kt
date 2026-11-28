@@ -1,29 +1,17 @@
 package com.bloomreach.sdk.maui.android
 
-import android.Manifest
-import android.app.Activity
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
-import android.content.IntentFilter
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
-import androidx.core.content.ContextCompat
-import com.bloomreach.sdk.maui.android.notifications.NotificationsPermissionActivity
-import com.bloomreach.sdk.maui.android.notifications.NotificationsPermissionReceiver
 import com.bloomreach.sdk.maui.android.util.SerializeUtils
-import com.bloomreach.sdk.maui.android.util.filterValueIsInstance
 import com.exponea.sdk.Exponea
-import com.exponea.sdk.util.Logger
 import com.exponea.sdk.util.logOnException
-
 
 internal fun BloomreachSdkAndroid.handleRemoteMessage(
     context: Context,
     params: Map<String, Any?>
-) : Boolean {
+): Boolean {
     val notifPayload = SerializeUtils.mapToStringString(params)
     return Exponea.handleRemoteMessage(
         context,
@@ -32,9 +20,7 @@ internal fun BloomreachSdkAndroid.handleRemoteMessage(
     )
 }
 
-internal fun BloomreachSdkAndroid.handlePushNotificationOpened(
-    params: Map<String, Any?>
-) {
+internal fun BloomreachSdkAndroid.handlePushNotificationOpened(params: Map<String, Any?>) {
     // TODO: Android works differently from iOS, not API exposed, just tracking
     trackClickedPush(params)
 }
@@ -46,21 +32,18 @@ internal fun BloomreachSdkAndroid.handlePushNotificationOpenedWithoutTrackingCon
     trackClickedPushWithoutTrackingConsent(params)
 }
 
-internal fun BloomreachSdkAndroid.isBloomreachNotification(
-    payload: Map<String, Any?>
-): Boolean {
+internal fun BloomreachSdkAndroid.isBloomreachNotification(payload: Map<String, Any?>): Boolean {
     val normalizedPayload = SerializeUtils.mapToStringString(payload)
     return Exponea.isExponeaPushNotification(normalizedPayload)
 }
 
-internal fun BloomreachSdkAndroid.trackClickedPush(
-    action: Map<String, Any?>
-) {
+internal fun BloomreachSdkAndroid.trackClickedPush(action: Map<String, Any?>) {
     val normalizedActionMap = SerializeUtils.mapToStringString(action)
     val notificationData = SerializeUtils.parseNotificationData(normalizedActionMap)
     val actionData = SerializeUtils.parseNotificationAction(action)
     Exponea.trackClickedPush(
-        notificationData, actionData
+        notificationData,
+        actionData
     )
 }
 
@@ -71,13 +54,12 @@ internal fun BloomreachSdkAndroid.trackClickedPushWithoutTrackingConsent(
     val notificationData = SerializeUtils.parseNotificationData(normalizedActionMap)
     val actionData = SerializeUtils.parseNotificationAction(action)
     Exponea.trackClickedPushWithoutTrackingConsent(
-        notificationData, actionData
+        notificationData,
+        actionData
     )
 }
 
-internal fun BloomreachSdkAndroid.trackDeliveredPush(
-    action: Map<String, Any?>
-) {
+internal fun BloomreachSdkAndroid.trackDeliveredPush(action: Map<String, Any?>) {
     val normalizedActionMap = SerializeUtils.mapToStringString(action)
     val notificationData = SerializeUtils.parseNotificationData(normalizedActionMap)
     Exponea.trackDeliveredPush(notificationData)
@@ -119,8 +101,12 @@ internal fun BloomreachSdkAndroid.trackHmsPushToken(token: String?) {
     Exponea.trackHmsPushToken(token)
 }
 
-internal fun BloomreachSdkAndroid.requestPushAuthorization(context: Context, listener: (Boolean) -> Unit) {
-    NotificationsPermissionReceiver.requestPushAuthorization(context, listener)
+internal fun BloomreachSdkAndroid.requestPushAuthorization(
+    context: Context,
+    listener: (Boolean) -> Unit
+) {
+    // native flow handles Android 13+ permission, receiver flags and tracks the saved token afterwards
+    Exponea.requestPushAuthorization(context, listener)
 }
 
 internal fun BloomreachSdkAndroid.setReceivedPushCallback(listener: (Map<String, Any>) -> Unit) {

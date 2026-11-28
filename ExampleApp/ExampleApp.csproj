@@ -1,107 +1,112 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net6.0-android;net7.0-ios</TargetFrameworks>
+		<TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
 		<RootNamespace>ExampleApp</RootNamespace>
 		<UseMaui>true</UseMaui>
 		<SingleProject>true</SingleProject>
 		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
 
 		<!-- Display name -->
-		<ApplicationTitle>ExampleApp</ApplicationTitle>
+		<ApplicationTitle>Bloomreach SDK Demo</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.exponea.ExponeaSDK-Example2</ApplicationId>
+		<ApplicationId>com.exponea.sdk.example</ApplicationId>
 		<ApplicationIdGuid>baebc4b6-bfb4-4528-b749-7773328c9bfd</ApplicationIdGuid>
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">14.2</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
-		<AotAssemblies>true</AotAssemblies>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 		<OutputType>Exe</OutputType>
-		<RunAOTCompilation>true</RunAOTCompilation>
-		<UseInterpreter>true</UseInterpreter>
-		<BuildWithMSBuildOnMono>false</BuildWithMSBuildOnMono>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net7.0-ios|AnyCPU'">
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-ios|AnyCPU'">
 		<CreatePackage>false</CreatePackage>
-		<CodesignProvision>Automatic</CodesignProvision>
-		<CodesignKey>iPhone Developer</CodesignKey>
-		<MtouchInterpreter>-all</MtouchInterpreter>
-		<MtouchArch>x86_64</MtouchArch>
-		<MtouchLink>None</MtouchLink>
-		<CodesignEntitlements>Platforms\iOS\Entitlements.plist</CodesignEntitlements>
 	</PropertyGroup>
 	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
 		<WarningLevel>4</WarningLevel>
 	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net6.0-android|AnyCPU'">
-		<AndroidEnableMultiDex>true</AndroidEnableMultiDex>
-		<AndroidDexTool>d8</AndroidDexTool>
+	<!-- scripts/publish-example.sh passes the version testers see as ExampleDisplayVersion and ExampleBuildNumber.
+	     ApplicationDisplayVersion on the command line would reach every project, and the iOS targets copy it into
+	     Version, which must be a NuGet version: the assembly version is pinned here so that "2.0.0 MAUI" stays
+	     a display string. The extensions keep their own version, as in the other example apps. -->
+	<PropertyGroup Condition="'$(ExampleDisplayVersion)' != ''">
+		<ApplicationDisplayVersion>$(ExampleDisplayVersion)</ApplicationDisplayVersion>
+		<AssemblyVersion>$(BloomreachSdkVersion)</AssemblyVersion>
+		<FileVersion>$(BloomreachSdkVersion)</FileVersion>
 	</PropertyGroup>
+	<PropertyGroup Condition="'$(ExampleBuildNumber)' != ''">
+		<ApplicationVersion>$(ExampleBuildNumber)</ApplicationVersion>
+	</PropertyGroup>
+	<!-- scripts/publish-example.sh builds the testers' APK for arm64 only (half the size); by default every
+	     Android runtime identifier of the SDK is included. -->
+	<PropertyGroup Condition="$(TargetFramework.Contains('android')) And '$(ExampleAndroidRuntimeIdentifiers)' != ''">
+		<RuntimeIdentifiers>$(ExampleAndroidRuntimeIdentifiers)</RuntimeIdentifiers>
+	</PropertyGroup>
+	<!-- Android signing: the demo key the Bloomreach example apps share (Platforms/Android/Exponea.jks; its certificate is
+	     registered for the app links host and in Firebase), for Debug and Release alike. To sign with another key, set
+	     EXAMPLE_ANDROID_KEYSTORE (path), EXAMPLE_ANDROID_KEY_ALIAS, EXAMPLE_ANDROID_KEYSTORE_PASS and EXAMPLE_ANDROID_KEY_PASS. -->
 	<PropertyGroup Condition="$(TargetFramework.Contains('android'))">
 		<AndroidKeyStore>True</AndroidKeyStore>
-		<AndroidSigningKeyStore>Platforms\Android\ExampleApp.jks</AndroidSigningKeyStore>
-		<AndroidSigningStorePass>Exponea</AndroidSigningStorePass>
+		<AndroidSigningKeyStore>Platforms\Android\Exponea.jks</AndroidSigningKeyStore>
 		<AndroidSigningKeyAlias>key0</AndroidSigningKeyAlias>
+		<AndroidSigningStorePass>Exponea</AndroidSigningStorePass>
 		<AndroidSigningKeyPass>Exponea</AndroidSigningKeyPass>
 	</PropertyGroup>
-	<PropertyGroup Condition="$(TargetFramework.Contains('android'))">
-		<AndroidKeyStore>True</AndroidKeyStore>
-		<AndroidSigningKeyStore>Platforms\Android\ExampleApp.jks</AndroidSigningKeyStore>
-		<AndroidSigningStorePass>Exponea</AndroidSigningStorePass>
-		<AndroidSigningKeyAlias>key0</AndroidSigningKeyAlias>
-		<AndroidSigningKeyPass>Exponea</AndroidSigningKeyPass>
+	<PropertyGroup Condition="$(TargetFramework.Contains('android')) And '$(EXAMPLE_ANDROID_KEYSTORE)' != ''">
+		<AndroidSigningKeyStore>$(EXAMPLE_ANDROID_KEYSTORE)</AndroidSigningKeyStore>
+		<AndroidSigningKeyAlias>$(EXAMPLE_ANDROID_KEY_ALIAS)</AndroidSigningKeyAlias>
+		<AndroidSigningStorePass>env:EXAMPLE_ANDROID_KEYSTORE_PASS</AndroidSigningStorePass>
+		<AndroidSigningKeyPass>env:EXAMPLE_ANDROID_KEY_PASS</AndroidSigningKeyPass>
 	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net7.0-ios|AnyCPU'">
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net10.0-ios|AnyCPU'">
 		<CreatePackage>false</CreatePackage>
-		<MtouchInterpreter>-all</MtouchInterpreter>
-		<MtouchArch>x86_64</MtouchArch>
 	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net7.0-ios|AnyCPU'">
-		<CreatePackage>false</CreatePackage>
-		<MtouchArch>x86_64</MtouchArch>
-		<CodesignEntitlements>Platforms\iOS\Entitlements.plist</CodesignEntitlements>
-		<CodesignProvision>Exponea iOS SDK Example App</CodesignProvision>
-		<CodesignKey>Apple Development: Adam Mihalik (9ZX7RBSVJF)</CodesignKey>
+	<!-- Device builds and the IPA sign with the push, app-group and associated-domain entitlements, which need a provisioning
+	     profile: automatic provisioning with your own Apple Development identity by default; EXAMPLE_IOS_PROFILE_APP (profile
+	     name or UUID) and EXAMPLE_IOS_CODESIGN_KEY select a profile and identity, as CI does with the profiles of the SDK team
+	     (scripts/publish-example.sh). Simulator builds need neither. -->
+	<PropertyGroup Condition="$(TargetFramework.Contains('-ios')) And '$(RuntimeIdentifier)' != '' And !$(RuntimeIdentifier.Contains('simulator'))">
+		<CodesignProvision>$([MSBuild]::ValueOrDefault('$(EXAMPLE_IOS_PROFILE_APP)', 'Automatic'))</CodesignProvision>
+		<CodesignKey>$([MSBuild]::ValueOrDefault('$(EXAMPLE_IOS_CODESIGN_KEY)', 'Apple Development'))</CodesignKey>
+		<CodesignEntitlements>Platforms\iOS\Entitlements.Device.plist</CodesignEntitlements>
 	</PropertyGroup>
 	<ItemGroup>
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon_example.svg" ForegroundFile="Resources\AppIcon\appiconexamplefg.svg" Color="#512BD4" />
+		<MauiIcon Include="Resources\AppIcon\appicon_example.svg" ForegroundFile="Resources\AppIcon\appiconexamplefg.svg" Color="#FFD500" />
 
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#FFD500" BaseSize="128,128" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
 		<MauiImage Update="Resources\Images\dotnet_bot.svg" BaseSize="168,208" />
+		<!-- Icons shared with the other Bloomreach example apps: tab icons 22, header/action icons 24, product icons 28 -->
+		<MauiImage Update="Resources\Images\fetch.png;Resources\Images\track.png;Resources\Images\flush.png;Resources\Images\anonymize.png;Resources\Images\content_blocks.png" BaseSize="22,22" />
+		<MauiImage Update="Resources\Images\ic_br_mini.png;Resources\Images\ic_logs.png;Resources\Images\ic_clear.png;Resources\Images\ic_clear_inverse.png;Resources\Images\ic_copy.png;Resources\Images\ic_delete.png" BaseSize="24,24" />
+		<MauiImage Update="Resources\Images\ic_dialog_map.png;Resources\Images\ic_media_route.png;Resources\Images\ic_menu_search.png;Resources\Images\ic_star.png" BaseSize="28,28" />
 
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
-		<MauiIcon Include="Resources\AppIcon\appicon_example_round.svg">
-		  <ForegroundFile>Resources\AppIcon\appiconexamplefg.svg</ForegroundFile>
-		  <Color>#512BD4</Color>
-		</MauiIcon>
-		<MauiIcon Include="Resources\AppIcon\appicon_example.svg">
-		  <ForegroundFile>Resources\AppIcon\appiconexamplefg.svg</ForegroundFile>
-		  <Color>#512BD4</Color>
-		</MauiIcon>
-		
+
 		<!--  Assets  -->
-		<MauiAsset Include="Platforms\Android\Assets\agconnect-services.json" Condition="'$(TargetFramework)' == 'net6.0-android'" />
+		<!-- Huawei and Firebase configs are not committed; see Documentation/example-app.md -->
+		<MauiAsset Include="Platforms\Android\Assets\agconnect-services.json" Condition="'$(TargetFramework)' == 'net10.0-android' And Exists('Platforms\Android\Assets\agconnect-services.json')" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\BloomreachSDK\BloomreachSDK.csproj" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
 	</ItemGroup>
-	<ItemGroup Condition="'$(Configuration)|$(TargetFramework)'=='Release|net7.0-ios'">
+	<!-- Notification service (rich push, delivery tracking) and content (actionable push) extensions -->
+	<ItemGroup Condition="'$(TargetFramework)'=='net10.0-ios'">
 		<ProjectReference Include="..\ExamplePushServiceExtension\ExamplePushServiceExtension.csproj">
 			<IsAppExtension>true</IsAppExtension>
 			<IsWatchApp>false</IsWatchApp>
@@ -119,28 +124,42 @@
 	</ItemGroup>
 
 	<!-- Android -->
-	<ItemGroup Condition="$(TargetFramework.StartsWith('net6.0-android')) != true">
+	<ItemGroup Condition="$(TargetFramework.StartsWith('net10.0-android')) != true">
 		<Compile Remove="**\Android\**\*.cs" />
 		<None Include="**\Android\**\*.cs" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
 	</ItemGroup>
 
 	<!-- Both iOS and Mac Catalyst -->
-	<ItemGroup Condition="$(TargetFramework.StartsWith('net7.0-ios')) != true AND $(TargetFramework.StartsWith('net7.0-maccatalyst')) != true">
+	<ItemGroup Condition="$(TargetFramework.StartsWith('net10.0-ios')) != true AND $(TargetFramework.StartsWith('net10.0-maccatalyst')) != true">
 		<Compile Remove="**\MaciOS\**\*.cs" />
 		<None Include="**\MaciOS\**\*.cs" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
 	</ItemGroup>
 
 	<!-- iOS -->
-	<ItemGroup Condition="$(TargetFramework.StartsWith('net7.0-ios')) != true">
+	<ItemGroup Condition="$(TargetFramework.StartsWith('net10.0-ios')) != true">
 		<Compile Remove="**\iOS\**\*.cs" />
 		<None Include="**\iOS\**\*.cs" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
 	</ItemGroup>
 	
 	<!-- Dependencies -->
-	<ItemGroup Condition="'$(TargetFramework)' == 'net6.0-android'">
-		<GoogleServicesJson Include="Platforms\Android\google-services.json" />
-		<PackageReference Include="Xamarin.Firebase.Messaging" Version="123.1.2.2" />
-		<PackageReference Include="Huawei.Hms.Push" Version="6.10.0.300" />
+	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
+		<GoogleServicesJson Include="Platforms\Android\google-services.json" Condition="Exists('Platforms\Android\google-services.json')" />
+		<PackageReference Include="Xamarin.Firebase.Messaging" Version="126.0.1" />
+	</ItemGroup>
+	<!-- Huawei push demo is opt-in: the Huawei.Hms.* NuGets still depend on the Android Support
+	     libraries, which .NET 9+ rejects (XA1039). Build with -p:EnableHuaweiPush=true once a
+	     .NET 10-compatible HMS binding is available. -->
+	<PropertyGroup>
+		<EnableHuaweiPush Condition="'$(EnableHuaweiPush)' == ''">false</EnableHuaweiPush>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(EnableHuaweiPush)' == 'true'">
+		<DefineConstants>$(DefineConstants);HUAWEI</DefineConstants>
+	</PropertyGroup>
+	<ItemGroup Condition="$(TargetFramework.Contains('android')) And '$(EnableHuaweiPush)' == 'true'">
+		<PackageReference Include="Huawei.Hms.Push" Version="6.11.0.301" />
 		<PackageReference Include="Huawei.Hms.NetworkFrameworkCompat" Version="6.0.11.300" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(EnableHuaweiPush)' != 'true'">
+		<Compile Remove="Platforms\Android\HmsLazyInputStream.cs;Platforms\Android\ExampleHuaweiMessageService.cs" />
 	</ItemGroup>
 </Project>

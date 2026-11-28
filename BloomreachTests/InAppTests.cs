@@ -1,5 +1,5 @@
-﻿using BloomreachTests.Utils;
-using Bloomreach;
+﻿using Bloomreach;
+using BloomreachTests.Utils;
 
 namespace BloomreachTests;
 
@@ -49,7 +49,7 @@ public class InAppTests
         var methodInput = _methodCollector.FindMethodInput("TrackInAppMessageClick");
         _methodCollector.VerifyMethodInput("TrackInAppMessageClick", TestUtils.ReadFile("TrackInAppMessageClick"));
     }
-    
+
     [Test]
     public void In_App_Action_Close()
     {
@@ -74,7 +74,7 @@ public class InAppTests
         var methodInput = _methodCollector.FindMethodInput("TrackInAppMessageClose");
         _methodCollector.VerifyMethodInput("TrackInAppMessageClose", TestUtils.ReadFile("TrackInAppMessageClose"));
     }
-    
+
     [Test]
     public void ParseInAppMessage()
     {
@@ -88,8 +88,8 @@ public class InAppTests
             {"variantName", "name"},
             {"eventType", "event type"},
             {"priority", 1},
-            {"delayMs", 10},
-            {"timeoutMs", 20},
+            {"delayMS", 10},
+            {"timeoutMS", 20},
             {"payloadHtml", "payloadHtml"},
             {"isHtml", false},
             {"rawHasTrackingConsent", false},

@@ -5,6 +5,7 @@
 //  Created by Ankmara on 02.09.2023.
 //
 
+import Foundation
 import ExponeaSDK
 
 public enum BloomreachAsyncMethodType {
@@ -18,6 +19,13 @@ public enum BloomreachAsyncMethodType {
     case markAppInboxAsRead(data: String?, completion: TypeBlock<MethodResult>?)
     case fetchConsents(completion: TypeBlock<MethodResult>?)
     case fetchRecommendation(data: [String: Any], completion: TypeBlock<MethodResult>?)
+    case stopIntegration(completion: TypeBlock<MethodResult>?)
+    case getSegments(data: [String: Any], completion: TypeBlock<MethodResult>?)
+    case registerLoggerCallback(completion: TypeBlock<MethodResult>?)
+    case setSdkAuthErrorCallback(completion: TypeBlock<MethodResult>?)
+    case inAppContentBlocksPrefetch(data: [String: Any], completion: TypeBlock<MethodResult>?)
+    case inAppContentBlocksAvailability(data: [String: Any], completion: TypeBlock<MethodResult>?)
+    case registerSegmentationDataCallback(data: [String: Any], completion: TypeBlock<MethodResult>?)
     case unsupported
 
     init(method: String?, params: String?, asyncBlock: TypeBlock<MethodResult>? = nil) {
@@ -46,6 +54,20 @@ public enum BloomreachAsyncMethodType {
             self = .fetchConsents(completion: asyncBlock)
         case "fetchrecommendation":
             self = .fetchRecommendation(data: params.json, completion: asyncBlock)
+        case "inappcontentblocksprefetch":
+            self = .inAppContentBlocksPrefetch(data: params.json, completion: asyncBlock)
+        case "inappcontentblocksavailability":
+            self = .inAppContentBlocksAvailability(data: params.json, completion: asyncBlock)
+        case "setsdkautherrorcallback":
+            self = .setSdkAuthErrorCallback(completion: asyncBlock)
+        case "registerloggercallback":
+            self = .registerLoggerCallback(completion: asyncBlock)
+        case "getsegments":
+            self = .getSegments(data: params.json, completion: asyncBlock)
+        case "registersegmentationdatacallback":
+            self = .registerSegmentationDataCallback(data: params.json, completion: asyncBlock)
+        case "stopintegration":
+            self = .stopIntegration(completion: asyncBlock)
         default:
             self = .unsupported
         }

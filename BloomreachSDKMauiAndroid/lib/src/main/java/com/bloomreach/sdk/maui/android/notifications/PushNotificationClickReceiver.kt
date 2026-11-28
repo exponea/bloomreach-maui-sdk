@@ -24,14 +24,21 @@ class PushNotificationClickReceiver : BroadcastReceiver() {
             ACTION_CLICKED -> "app"
             ACTION_DEEPLINK_CLICKED -> "deeplink"
             ACTION_URL_CLICKED -> "web"
-            else -> throw RuntimeException("Unknown push notification action ${intent.action}")
+            else -> return
         }
         val notificationAction = intent.getSerializableExtra(EXTRA_ACTION_INFO)
-                as? NotificationAction
-        val url = notificationAction?.url
+            as? NotificationAction
+
         @Suppress("UNCHECKED_CAST")
-        val pushData = intent.getSerializableExtra(EXTRA_CUSTOM_DATA) as Map<String, String>
-        val additionalData = SerializeUtils.parseAsMap(pushData["attributes"])
-        BloomreachSdkAndroid.onPushNotificationClicked(action, url, additionalData)
+        val pushData = intent.getSerializableExtra(EXTRA_CUSTOM_DATA) as? Map<String, String>
+        val additionalData = pushData?.get("attributes")?.let {
+            runCatching { SerializeUtils.parseAsMap(it) }.getOrNull()
+        }
+        BloomreachSdkAndroid.onPushNotificationClicked(
+            action,
+            notificationAction?.actionName,
+            notificationAction?.url,
+            additionalData
+        )
     }
 }

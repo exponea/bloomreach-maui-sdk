@@ -51,7 +51,7 @@ namespace Bloomreach.Platforms.iOS
             return mauiResult;
         }
 
-  
+
         void IMethodChannelConsumerPlatformSpecific.InvokeMethodAsync(string method, string? data, Action<MethodMauiResult, Exception?> action)
         {
             try

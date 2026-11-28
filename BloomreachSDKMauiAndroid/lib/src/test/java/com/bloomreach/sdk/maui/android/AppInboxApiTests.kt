@@ -35,7 +35,8 @@ class AppInboxApiTests : TestsBase() {
 
     @Test
     fun GetAppInboxButton_NotInitSdk() {
-        every { Exponea.getAppInboxButton(any()) } returns null
+        every { Exponea.getAppInboxButton(any()) } throws
+            IllegalStateException("SDK not initialized")
         val result = instance.invokeMethodForUI("GetAppInboxButton", null)
         verify {
             Exponea.getAppInboxButton(any())
@@ -76,7 +77,10 @@ class AppInboxApiTests : TestsBase() {
         }
         val actionSlot = slot<MessageItemAction>()
         val expectedAction = buildAppInboxAction(BROWSER)
-        val result = instance.invokeMethod("TrackAppInboxClick", readTestFile("TrackAppInboxClick_Browser_Push"))
+        val result = instance.invokeMethod(
+            "TrackAppInboxClick",
+            readTestFile("TrackAppInboxClick_Browser_Push")
+        )
         verify {
             Exponea.trackAppInboxClick(
                 capture(actionSlot),
@@ -98,7 +102,10 @@ class AppInboxApiTests : TestsBase() {
         }
         val actionSlot = slot<MessageItemAction>()
         val expectedAction = buildAppInboxAction(DEEPLINK)
-        val result = instance.invokeMethod("TrackAppInboxClick", readTestFile("TrackAppInboxClick_Deeplink_Html"))
+        val result = instance.invokeMethod(
+            "TrackAppInboxClick",
+            readTestFile("TrackAppInboxClick_Deeplink_Html")
+        )
         verify {
             Exponea.trackAppInboxClick(
                 capture(actionSlot),
@@ -120,7 +127,10 @@ class AppInboxApiTests : TestsBase() {
         }
         val actionSlot = slot<MessageItemAction>()
         val expectedAction = buildAppInboxAction(NO_ACTION)
-        val result = instance.invokeMethod("TrackAppInboxClick", readTestFile("TrackAppInboxClick_NoAction_Unknown"))
+        val result = instance.invokeMethod(
+            "TrackAppInboxClick",
+            readTestFile("TrackAppInboxClick_NoAction_Unknown")
+        )
         verify {
             Exponea.trackAppInboxClick(
                 capture(actionSlot),
@@ -143,7 +153,10 @@ class AppInboxApiTests : TestsBase() {
         val actionSlot = slot<MessageItemAction>()
         val expectedAction = buildAppInboxAction(APP)
         val result =
-            instance.invokeMethod("TrackAppInboxClickWithoutTrackingConsent", readTestFile("TrackAppInboxClickWithoutTrackingConsent_App_Html"))
+            instance.invokeMethod(
+                "TrackAppInboxClickWithoutTrackingConsent",
+                readTestFile("TrackAppInboxClickWithoutTrackingConsent_App_Html")
+            )
         verify {
             Exponea.trackAppInboxClickWithoutTrackingConsent(
                 capture(actionSlot),
@@ -165,7 +178,10 @@ class AppInboxApiTests : TestsBase() {
         }
         val actionSlot = slot<MessageItemAction>()
         val expectedAction = buildAppInboxAction(BROWSER)
-        val result = instance.invokeMethod("TrackAppInboxClickWithoutTrackingConsent", readTestFile("TrackAppInboxClickWithoutTrackingConsent_Browser_Push"))
+        val result = instance.invokeMethod(
+            "TrackAppInboxClickWithoutTrackingConsent",
+            readTestFile("TrackAppInboxClickWithoutTrackingConsent_Browser_Push")
+        )
         verify {
             Exponea.trackAppInboxClickWithoutTrackingConsent(
                 capture(actionSlot),
@@ -187,7 +203,10 @@ class AppInboxApiTests : TestsBase() {
         }
         val actionSlot = slot<MessageItemAction>()
         val expectedAction = buildAppInboxAction(DEEPLINK)
-        val result = instance.invokeMethod("TrackAppInboxClickWithoutTrackingConsent", readTestFile("TrackAppInboxClickWithoutTrackingConsent_Deeplink_Html"))
+        val result = instance.invokeMethod(
+            "TrackAppInboxClickWithoutTrackingConsent",
+            readTestFile("TrackAppInboxClickWithoutTrackingConsent_Deeplink_Html")
+        )
         verify {
             Exponea.trackAppInboxClickWithoutTrackingConsent(
                 capture(actionSlot),
@@ -209,7 +228,10 @@ class AppInboxApiTests : TestsBase() {
         }
         val actionSlot = slot<MessageItemAction>()
         val expectedAction = buildAppInboxAction(NO_ACTION)
-        val result = instance.invokeMethod("TrackAppInboxClickWithoutTrackingConsent", readTestFile("TrackAppInboxClickWithoutTrackingConsent_NoAction_Unknown"))
+        val result = instance.invokeMethod(
+            "TrackAppInboxClickWithoutTrackingConsent",
+            readTestFile("TrackAppInboxClickWithoutTrackingConsent_NoAction_Unknown")
+        )
         verify {
             Exponea.trackAppInboxClickWithoutTrackingConsent(
                 capture(actionSlot),
@@ -229,7 +251,10 @@ class AppInboxApiTests : TestsBase() {
             // message fetch is done as middle step
             secondArg<(MessageItem?) -> Unit>().invoke(expectedMessage)
         }
-        val result = instance.invokeMethod("TrackAppInboxOpened", readTestFile("TrackAppInboxOpened_Html"))
+        val result = instance.invokeMethod(
+            "TrackAppInboxOpened",
+            readTestFile("TrackAppInboxOpened_Html")
+        )
         verify {
             Exponea.trackAppInboxOpened(
                 expectedMessage
@@ -245,7 +270,10 @@ class AppInboxApiTests : TestsBase() {
             // message fetch is done as middle step
             secondArg<(MessageItem?) -> Unit>().invoke(expectedMessage)
         }
-        val result = instance.invokeMethod("TrackAppInboxOpened", readTestFile("TrackAppInboxOpened_Push"))
+        val result = instance.invokeMethod(
+            "TrackAppInboxOpened",
+            readTestFile("TrackAppInboxOpened_Push")
+        )
         verify {
             Exponea.trackAppInboxOpened(
                 expectedMessage
@@ -261,7 +289,10 @@ class AppInboxApiTests : TestsBase() {
             // message fetch is done as middle step
             secondArg<(MessageItem?) -> Unit>().invoke(expectedMessage)
         }
-        val result = instance.invokeMethod("TrackAppInboxOpened", readTestFile("TrackAppInboxOpened_Unknown"))
+        val result = instance.invokeMethod(
+            "TrackAppInboxOpened",
+            readTestFile("TrackAppInboxOpened_Unknown")
+        )
         verify {
             Exponea.trackAppInboxOpened(
                 expectedMessage
@@ -277,7 +308,10 @@ class AppInboxApiTests : TestsBase() {
             // message fetch is done as middle step
             secondArg<(MessageItem?) -> Unit>().invoke(expectedMessage)
         }
-        val result = instance.invokeMethod("TrackAppInboxOpenedWithoutTrackingConsent", readTestFile("TrackAppInboxOpenedWithoutTrackingConsent_Html"))
+        val result = instance.invokeMethod(
+            "TrackAppInboxOpenedWithoutTrackingConsent",
+            readTestFile("TrackAppInboxOpenedWithoutTrackingConsent_Html")
+        )
         verify {
             Exponea.trackAppInboxOpenedWithoutTrackingConsent(
                 expectedMessage
@@ -293,7 +327,10 @@ class AppInboxApiTests : TestsBase() {
             // message fetch is done as middle step
             secondArg<(MessageItem?) -> Unit>().invoke(expectedMessage)
         }
-        val result = instance.invokeMethod("TrackAppInboxOpenedWithoutTrackingConsent", readTestFile("TrackAppInboxOpenedWithoutTrackingConsent_Push"))
+        val result = instance.invokeMethod(
+            "TrackAppInboxOpenedWithoutTrackingConsent",
+            readTestFile("TrackAppInboxOpenedWithoutTrackingConsent_Push")
+        )
         verify {
             Exponea.trackAppInboxOpenedWithoutTrackingConsent(
                 expectedMessage
@@ -309,7 +346,10 @@ class AppInboxApiTests : TestsBase() {
             // message fetch is done as middle step
             secondArg<(MessageItem?) -> Unit>().invoke(expectedMessage)
         }
-        val result = instance.invokeMethod("TrackAppInboxOpenedWithoutTrackingConsent", readTestFile("TrackAppInboxOpenedWithoutTrackingConsent_Unknown"))
+        val result = instance.invokeMethod(
+            "TrackAppInboxOpenedWithoutTrackingConsent",
+            readTestFile("TrackAppInboxOpenedWithoutTrackingConsent_Unknown")
+        )
         verify {
             Exponea.trackAppInboxOpenedWithoutTrackingConsent(
                 expectedMessage
@@ -334,10 +374,12 @@ class AppInboxApiTests : TestsBase() {
     @Test
     fun FetchAppInbox_Multiple() {
         every { Exponea.fetchAppInbox(any()) } answers {
-            firstArg<(List<MessageItem>?) -> Unit>().invoke(listOf(
-                buildAppInboxMessage("html", "12345"),
-                buildAppInboxMessage("html", "67890")
-            ))
+            firstArg<(List<MessageItem>?) -> Unit>().invoke(
+                listOf(
+                    buildAppInboxMessage("html", "12345"),
+                    buildAppInboxMessage("html", "67890")
+                )
+            )
         }
         var result: MethodResult? = null
         instance.invokeMethodAsync("FetchAppInbox", null) {
@@ -350,9 +392,11 @@ class AppInboxApiTests : TestsBase() {
     @Test
     fun FetchAppInbox_Single() {
         every { Exponea.fetchAppInbox(any()) } answers {
-            firstArg<(List<MessageItem>?) -> Unit>().invoke(listOf(
-                buildAppInboxMessage("html", "12345")
-            ))
+            firstArg<(List<MessageItem>?) -> Unit>().invoke(
+                listOf(
+                    buildAppInboxMessage("html", "12345")
+                )
+            )
         }
         var result: MethodResult? = null
         instance.invokeMethodAsync("FetchAppInbox", null) {
@@ -406,11 +450,10 @@ class AppInboxApiTests : TestsBase() {
         )
     )
 
-    private fun buildAppInboxAction(actionType: Type): MessageItemAction {
-        return MessageItemAction().apply {
+    private fun buildAppInboxAction(actionType: Type): MessageItemAction =
+        MessageItemAction().apply {
             this.type = actionType
             this.title = "Action title"
             this.url = "https://example.com"
         }
-    }
 }

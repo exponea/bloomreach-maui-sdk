@@ -1,7 +1,7 @@
 ﻿using System;
-using Microsoft.Maui.Handlers;
-using Microsoft.Maui.Controls;
 using Bloomreach;
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.Handlers;
 #if IOS
 using UIKit;
 using NativeView = UIKit.UIView;
@@ -31,10 +31,9 @@ public class InAppContentBlockPlaceholder : Microsoft.Maui.Controls.View
     }
 }
 
-public partial class InAppContentBlockPlaceholderHandler {}
+public partial class InAppContentBlockPlaceholderHandler { }
 
 #if IOS || ANDROID
-#pragma warning disable CA1416 // Validate platform compatibility
 public partial class InAppContentBlockPlaceholderHandler : ViewHandler<InAppContentBlockPlaceholder, NativeView>
 {
 
@@ -52,11 +51,11 @@ public partial class InAppContentBlockPlaceholderHandler : ViewHandler<InAppCont
             VirtualView.BehaviourCallback?.InvokeDefault ?? true,
             HandleNativeAction
         );
-        #if IOS
+#if IOS
         return placeholderView as NativeView ?? new UIView();
-        #elif ANDROID
-        return placeholderView as NativeView ?? new Android.Views.View(Platform.CurrentActivity ?? Platform.AppContext);
-        #endif
+#elif ANDROID
+        return placeholderView as NativeView ?? new global::Android.Views.View(Platform.CurrentActivity ?? Platform.AppContext);
+#endif
     }
 
     private void HandleNativeAction(InAppContentBlockNativeData nativeActionResult)
@@ -68,10 +67,10 @@ public partial class InAppContentBlockPlaceholderHandler : ViewHandler<InAppCont
         var contentReady = nativeActionResult.ContentReadyUpdate ?? false;
         var errorMessage = nativeActionResult.ErrorMessage;
         var action = nativeActionResult.Action;
-        switch (methodName.ToLower())
+        switch (methodName.ToLowerInvariant())
         {
             case "onheightupdate":
-                VirtualView.HeightCompletion?.Invoke((float)Convert.ToDouble(heightData));
+                VirtualView.HeightCompletion?.Invoke((float)Convert.ToDouble(heightData, System.Globalization.CultureInfo.InvariantCulture));
                 break;
             case "onmessageshown":
                 if (contentBlock == null) {
@@ -121,5 +120,4 @@ public partial class InAppContentBlockPlaceholderHandler : ViewHandler<InAppCont
     }
 
 }
-#pragma warning restore CA1416 // Validate platform compatibility
 #endif

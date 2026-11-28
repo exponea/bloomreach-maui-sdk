@@ -2,8 +2,8 @@
 
 namespace Bloomreach
 {
-	public class InAppMessage
-	{
+    public class InAppMessage
+    {
         public string Id { get; set; }
         public string Name { get; set; }
         public string RawMessageType { get; set; }
@@ -23,17 +23,17 @@ namespace Bloomreach
             string id,
             string name,
             string rawMessageType,
-            string rawFrequency,
+            string? rawFrequency,
             int variantId,
             string variantName,
-            string eventType,
+            string? eventType,
             int priority,
             int delayMs,
             int timeoutMs,
-            string payloadHtml,
+            string? payloadHtml,
             bool isHtml,
             bool rawHasTrackingConsent,
-            string consentCategoryTracking
+            string? consentCategoryTracking
             )
         {
             Id = id;
@@ -58,16 +58,29 @@ namespace Bloomreach
             Name = ParseNullSafe<string>(data, "name", "")!;
             RawMessageType = ParseNullSafe<string>(data, "rawMessageType", "modal")!;
             RawFrequency = ParseNullSafe<string>(data, "rawFrequency", null);
-            VariantId = (int)ParseNullSafe<int>(data, "variantId", 0)!;
+            VariantId = ParseInt(data, "variantId") ?? 0;
             VariantName = ParseNullSafe<string>(data, "variantName", "")!;
             EventType = ParseNullSafe<string>(data, "eventType", null);
-            Priority = ParseNullSafe<int>(data, "priority", null);
-            DelayMS = ParseNullSafe<int>(data, "delayMs", null);
-            TimeoutMS = ParseNullSafe<int>(data, "timeoutMs", null);
+            Priority = ParseInt(data, "priority");
+            DelayMS = ParseInt(data, "delayMS");
+            TimeoutMS = ParseInt(data, "timeoutMS");
             PayloadHtml = ParseNullSafe<string>(data, "payloadHtml", null);
             IsHtml = ParseNullSafe<bool>(data, "isHtml", null);
             RawHasTrackingConsent = (bool)ParseNullSafe<bool>(data, "rawHasTrackingConsent", true)!;
             ConsentCategoryTracking = ParseNullSafe<string>(data, "consentCategoryTracking", null);
+        }
+
+        // JSON numbers arrive as long or double, never as int
+        private static int? ParseInt(IDictionary<string, object> source, string key)
+        {
+            source.TryGetValue(key, out var tmp);
+            return tmp switch
+            {
+                int i => i,
+                long l => (int)l,
+                double d => (int)d,
+                _ => null
+            };
         }
 
         private T? ParseNullSafe<T>(IDictionary<string, object> source, string key, T? defaultValue) where T : class

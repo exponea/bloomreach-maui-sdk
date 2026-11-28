@@ -1,34 +1,31 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFramework>net7.0-ios</TargetFramework>
+        <TargetFramework>net10.0-ios</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>true</ImplicitUsings>
         <OutputType>Library</OutputType>
-        <CodesignEntitlements>Entitlements.plist</CodesignEntitlements>
-        <ApplicationId>com.exponea.ExponeaSDK-Example2.ExampleNotificationContent</ApplicationId>
+        <ApplicationId>com.exponea.sdk.example.notification-content</ApplicationId>
         <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
         <ApplicationVersion>1</ApplicationVersion>
-        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">16.1</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
     </PropertyGroup>
     <PropertyGroup>
         <IsAppExtension>true</IsAppExtension>
         <IsWatchExtension>false</IsWatchExtension>
     </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-        <WarningLevel>4</WarningLevel>
+    <PropertyGroup>
         <CreatePackage>false</CreatePackage>
-        <CodesignProvision>VS: com.exponea.ExponeaSDK-Example2.ExampleNotificationContent Development</CodesignProvision>
-        <CodesignKey>Apple Development: Michal Severin (7ZYMT22876)</CodesignKey>
-        <DeviceSpecificBuild>true</DeviceSpecificBuild>
     </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-        <CreatePackage>false</CreatePackage>
-        <CodesignProvision>VS: com.exponea.ExponeaSDK-Example2.ExampleNotificationContent Development</CodesignProvision>
-        <CodesignKey>Apple Development: Michal Severin (7ZYMT22876)</CodesignKey>
-        <DeviceSpecificBuild>true</DeviceSpecificBuild>
+    <PropertyGroup Condition="$(RuntimeIdentifier.Contains('simulator'))">
+        <CodesignKey>-</CodesignKey>
     </PropertyGroup>
-    <PropertyGroup Condition=" '$(Platform)' == 'iPhoneSimulator' ">
-        <MtouchArch>x86_64</MtouchArch>
+    <!-- Device builds sign with your Apple Development identity and automatic provisioning by default;
+         EXAMPLE_IOS_PROFILE_CONTENT (profile name or UUID) and EXAMPLE_IOS_CODESIGN_KEY select a profile and identity, same as
+         ExampleApp. Simulator builds need neither. -->
+    <PropertyGroup Condition="'$(RuntimeIdentifier)' != '' And !$(RuntimeIdentifier.Contains('simulator'))">
+        <CodesignProvision>$([MSBuild]::ValueOrDefault('$(EXAMPLE_IOS_PROFILE_CONTENT)', 'Automatic'))</CodesignProvision>
+        <CodesignKey>$([MSBuild]::ValueOrDefault('$(EXAMPLE_IOS_CODESIGN_KEY)', 'Apple Development'))</CodesignKey>
+        <CodesignEntitlements>Entitlements.plist</CodesignEntitlements>
     </PropertyGroup>
     <ItemGroup>
         <ProjectReference Include="..\BloomreachSDK\BloomreachSDK.csproj" />

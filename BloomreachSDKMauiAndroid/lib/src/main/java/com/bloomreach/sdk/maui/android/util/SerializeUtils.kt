@@ -14,23 +14,17 @@ object SerializeUtils {
 
     fun parseAsMap(params: String?): Map<String, Any?> {
         if (params == null) {
-            return emptyMap();
+            return emptyMap()
         }
         val mapType = object : TypeToken<Map<String, Any?>>() {}.type
         return GSON.fromJson(params, mapType)
     }
 
-    fun parseBoolean(params: String?): Boolean {
-        return params?.equals("true") ?: false
-    }
+    fun parseBoolean(params: String?): Boolean = params?.equals("true") ?: false
 
-    fun parseDouble(params: String?): Double {
-        return params?.toDoubleOrNull() ?: 0.0
-    }
+    fun parseDouble(params: String?): Double = params?.toDoubleOrNull() ?: 0.0
 
-    fun parseLong(params: String?): Long {
-        return params?.toLongOrNull() ?: 0
-    }
+    fun parseLong(params: String?): Long = params?.toLongOrNull() ?: 0
 
     fun serializeData(source: Any?): String? {
         if (source == null) {
@@ -50,16 +44,21 @@ object SerializeUtils {
     fun mapToStringString(source: Map<String, Any?>?): Map<String, String>? {
         source ?: return null
         return source
-            .mapValues { serializeData(it.value) }
+            // push payload strings are passed through untouched; only non-string values get serialized
+            .mapValues { (it.value as? String) ?: serializeData(it.value) }
             .filterValueIsInstance(String::class.java)
     }
 
     fun parseNotificationData(source: Map<String, String>?): NotificationData? {
         source ?: return null
-        val dataMap: HashMap<String, Any> = GSON.fromJson(source["data"] ?: source["attributes"] ?: "{}")
+        val dataMap: HashMap<String, Any> = GSON.fromJson(
+            source["data"] ?: source["attributes"] ?: "{}"
+        )
         val campaignMap: Map<String, String> = GSON.fromJson(source["url_params"] ?: "{}")
         val consentCategoryTracking: String? = source["consent_category_tracking"]
-        val hasTrackingConsent: Boolean = GdprTracking.hasTrackingConsent(source["has_tracking_consent"])
+        val hasTrackingConsent: Boolean = GdprTracking.hasTrackingConsent(
+            source["has_tracking_consent"]
+        )
         return NotificationData(
             dataMap,
             parseCampaignData(campaignMap),
@@ -68,18 +67,16 @@ object SerializeUtils {
         )
     }
 
-    private fun parseCampaignData(source: Map<String, String>): CampaignData {
-        return CampaignData(
-            source = source["utm_source"],
-            campaign = source["utm_campaign"],
-            content = source["utm_content"],
-            medium = source["utm_medium"],
-            term = source["utm_term"],
-            payload = source["xnpe_cmp"],
-            createdAt = currentTimeSeconds(),
-            completeUrl = null
-        )
-    }
+    private fun parseCampaignData(source: Map<String, String>): CampaignData = CampaignData(
+        source = source["utm_source"],
+        campaign = source["utm_campaign"],
+        content = source["utm_content"],
+        medium = source["utm_medium"],
+        term = source["utm_term"],
+        payload = source["xnpe_cmp"],
+        createdAt = currentTimeSeconds(),
+        completeUrl = null
+    )
 
     fun parseNotificationAction(source: Map<String, Any?>?): NotificationAction? {
         source ?: return null
@@ -92,4 +89,5 @@ object SerializeUtils {
     }
 }
 
-internal inline fun <reified T> Gson.fromJson(json: String) = this.fromJson<T>(json, object : TypeToken<T>() {}.type)
+internal inline fun <reified T> Gson.fromJson(json: String) =
+    this.fromJson<T>(json, object : TypeToken<T>() {}.type)

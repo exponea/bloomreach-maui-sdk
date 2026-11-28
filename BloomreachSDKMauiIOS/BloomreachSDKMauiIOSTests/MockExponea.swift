@@ -5,44 +5,13 @@
 //  Created by Ankmara on 20.09.2023.
 //
 
+import UIKit
+import UserNotifications
 import ExponeaSDK
 import Foundation
 import Nimble
 
 class MockExponea: ExponeaType {
-    
-    func trackInAppContentBlockClick(placeholderId: String, action: ExponeaSDK.InAppContentBlockAction, message: ExponeaSDK.InAppContentBlockResponse) {
-        
-    }
-    
-    func trackInAppContentBlockClickWithoutTrackingConsent(placeholderId: String, action: ExponeaSDK.InAppContentBlockAction, message: ExponeaSDK.InAppContentBlockResponse) {
-        
-    }
-    
-    func trackInAppContentBlockClose(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse) {
-        
-    }
-    
-    func trackInAppContentBlockCloseWithoutTrackingConsent(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse) {
-        
-    }
-    
-    func trackInAppContentBlockShown(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse) {
-        
-    }
-    
-    func trackInAppContentBlockShownWithoutTrackingConsent(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse) {
-        
-    }
-    
-    func trackInAppContentBlockError(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse, errorMessage: String) {
-        
-    }
-    
-    func trackInAppContentBlockErrorWithoutTrackingConsent(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse, errorMessage: String) {
-        
-    }
-    
 
     var inAppContentBlocksManager: ExponeaSDK.InAppContentBlocksManagerType?
 
@@ -426,12 +395,153 @@ class MockExponea: ExponeaType {
         fatalError("Not implemented")
     }
 
-    func trackInAppMessageCloseClickWithoutTrackingConsent(message: ExponeaSDK.InAppMessage, isUserInteraction: Bool?) {
+    func trackInAppMessageCloseClickWithoutTrackingConsent(message: ExponeaSDK.InAppMessage, buttonText: String?, isUserInteraction: Bool?) {
         calls.append(Call(name: "trackInAppMessageCloseWithoutTrackingConsent", params: [message, isUserInteraction]))
     }
 
-    func trackInAppMessageClose(message: ExponeaSDK.InAppMessage, isUserInteraction: Bool?) {
+    func trackInAppMessageClose(message: ExponeaSDK.InAppMessage, buttonText: String?, isUserInteraction: Bool?) {
         calls.append(Call(name: "trackInAppMessageClose", params: [message, isUserInteraction]))
+    }
+
+    func trackInAppContentBlockClick(placeholderId: String, action: ExponeaSDK.InAppContentBlockAction, message: ExponeaSDK.InAppContentBlockResponse) {
+        calls.append(Call(name: "trackInAppContentBlockClick", params: [placeholderId, action, message]))
+    }
+
+    func trackInAppContentBlockClickWithoutTrackingConsent(placeholderId: String, action: ExponeaSDK.InAppContentBlockAction, message: ExponeaSDK.InAppContentBlockResponse) {
+        calls.append(Call(name: "trackInAppContentBlockClickWithoutTrackingConsent", params: [placeholderId, action, message]))
+    }
+
+    func trackInAppContentBlockClose(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse) {
+        calls.append(Call(name: "trackInAppContentBlockClose", params: [placeholderId, message]))
+    }
+
+    func trackInAppContentBlockCloseWithoutTrackingConsent(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse) {
+        calls.append(Call(name: "trackInAppContentBlockCloseWithoutTrackingConsent", params: [placeholderId, message]))
+    }
+
+    func trackInAppContentBlockShown(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse) {
+        calls.append(Call(name: "trackInAppContentBlockShown", params: [placeholderId, message]))
+    }
+
+    func trackInAppContentBlockShownWithoutTrackingConsent(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse) {
+        calls.append(Call(name: "trackInAppContentBlockShownWithoutTrackingConsent", params: [placeholderId, message]))
+    }
+
+    func trackInAppContentBlockError(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse, errorMessage: String) {
+        calls.append(Call(name: "trackInAppContentBlockError", params: [placeholderId, message, errorMessage]))
+    }
+
+    func trackInAppContentBlockErrorWithoutTrackingConsent(placeholderId: String, message: ExponeaSDK.InAppContentBlockResponse, errorMessage: String) {
+        calls.append(Call(name: "trackInAppContentBlockErrorWithoutTrackingConsent", params: [placeholderId, message, errorMessage]))
+    }
+
+    // MARK: - ExponeaSDK 5.x requirements not exercised by the MAUI wrapper tests
+
+    var inAppContentBlocksController: (any RuntimeInContentBlockControllerType)?
+
+    func configure(
+        _ integrationConfig: any IntegrationType,
+        pushNotificationTracking: ExponeaSDK.Exponea.PushNotificationTracking,
+        automaticSessionTracking: ExponeaSDK.Exponea.AutomaticSessionTracking,
+        defaultProperties: [String: ExponeaSDK.JSONConvertible]?,
+        inAppContentBlocksPlaceholders: [String]?,
+        flushingSetup: ExponeaSDK.Exponea.FlushingSetup,
+        allowDefaultCustomerProperties: Bool?,
+        advancedAuthEnabled: Bool?,
+        manualSessionAutoClose: Bool,
+        applicationID: String?
+    ) { }
+
+    func configure(
+        projectToken: String,
+        authorization: ExponeaSDK.Authorization,
+        baseUrl: String?,
+        appGroup: String?,
+        defaultProperties: [String: ExponeaSDK.JSONConvertible]?,
+        inAppContentBlocksPlaceholders: [String]?,
+        allowDefaultCustomerProperties: Bool?,
+        advancedAuthEnabled: Bool?,
+        manualSessionAutoClose: Bool,
+        applicationID: String?
+    ) { }
+
+    func configure(
+        projectToken: String,
+        projectMapping: [ExponeaSDK.EventType: [ExponeaSDK.ExponeaProject]],
+        authorization: ExponeaSDK.Authorization,
+        baseUrl: String?,
+        appGroup: String?,
+        defaultProperties: [String: ExponeaSDK.JSONConvertible]?,
+        inAppContentBlocksPlaceholders: [String]?,
+        allowDefaultCustomerProperties: Bool?,
+        advancedAuthEnabled: Bool?,
+        manualSessionAutoClose: Bool,
+        applicationID: String?
+    ) { }
+
+    var configureSucceeds = true
+    func configure(with configuration: ExponeaSDK.Configuration, authContext: CustomerIdentity?) {
+        calls.append(Call(name: "configure", params: [configuration, authContext]))
+        if configureSucceeds {
+            isConfiguredValue = true
+            configurationValue = configuration
+        }
+    }
+
+    func anonymize(completion: (() -> Void)?) {
+        anonymize()
+        completion?()
+    }
+
+    func anonymize(exponeaIntegrationType: any ExponeaIntegrationType, exponeaProjectMapping: [EventType: [ExponeaProject]]?) {
+        calls.append(Call(name: "anonymizeIntegration", params: [exponeaIntegrationType, exponeaProjectMapping]))
+    }
+
+    func clearLocalCustomerData(appGroup: String) {
+        calls.append(Call(name: "clearLocalCustomerData", params: [appGroup]))
+    }
+
+    func stopIntegration() { }
+
+    func stopIntegration(completion: (() -> Void)?) {
+        calls.append(Call(name: "stopIntegration", params: []))
+        completion?()
+    }
+
+    func fetchAppInboxMessages(completion: @escaping (ExponeaSDK.Result<[ExponeaSDK.MessageItem]>) -> Void) {
+        fetchAppInbox(completion: completion)
+    }
+
+    func getAppInboxListViewController(onItemClicked: @escaping (ExponeaSDK.MessageItem, Int) -> Void) -> UIViewController {
+        UIViewController()
+    }
+
+    var segmentsResponse: [SegmentDTO] = []
+    func getSegments(force: Bool, category: SegmentCategory, result: @escaping TypeBlock<[SegmentDTO]>) {
+        calls.append(Call(name: "getSegments", params: [force, category]))
+        result(segmentsResponse)
+    }
+
+    func handleUniversalLink(_ userActivity: NSUserActivity) -> Bool { false }
+
+    func identifyCustomer(context: CustomerIdentity, properties: [String: JSONConvertible], timestamp: Double?) {
+        calls.append(Call(name: "identifyCustomerWithContext", params: [context, properties]))
+    }
+
+    var jwtErrorHandler: ((JwtErrorContext) -> Void)?
+    func setJwtErrorHandler(_ handler: @escaping (JwtErrorContext) -> Void) {
+        jwtErrorHandler = handler
+    }
+
+    func setSdkAuthToken(_ token: String) {
+        calls.append(Call(name: "setSdkAuthToken", params: [token]))
+    }
+
+    func trackCurrentPushNotificationToken() { }
+
+    func trackPushToken(_ token: String) {
+        let optionalToken: String? = token
+        trackPushToken(optionalToken)
     }
 
     func verifyMethodCalled(_ methodName: String) {
@@ -451,5 +561,8 @@ class TestDefaultInAppDelegate: InAppMessageActionDelegate {
     public let overrideDefaultBehavior = false
     public let trackActions = true
 
-    public func inAppMessageAction(with message: InAppMessage, button: InAppMessageButton?, interaction: Bool) {}
+    public func inAppMessageShown(message: InAppMessage) {}
+    public func inAppMessageError(message: InAppMessage?, errorMessage: String) {}
+    public func inAppMessageClickAction(message: InAppMessage, button: InAppMessageButton) {}
+    public func inAppMessageCloseAction(message: InAppMessage, button: InAppMessageButton?, interaction: Bool) {}
 }
