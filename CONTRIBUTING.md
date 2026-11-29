@@ -155,11 +155,14 @@ other mobile SDKs; the Bitrise `release` workflow does the rest.
    checkout of `sdk-release-scripts`. It creates the branch `feat/version_X.Y.Z` with one commit that bumps
    `BloomreachSdkVersion` in `Directory.Build.props` and its two copies the native SDKs report
    (`BloomreachMauiSDKVersion` in `BloomreachSDK/Properties/AssemblyInfo.cs`, `BloomreachMauiVersion` in
-   `BloomreachSDKMauiIOS/BloomreachSDKMauiIOS/BloomreachSdkIOS.swift`), dates the `## Release Notes for X.Y.Z` block
-   in `Documentation/release-notes.md` (or adds a template for it) and puts a template into `PackageReleaseNotes` in
-   `BloomreachSDK/BloomreachSDK.csproj` (shown on NuGet.org). Amend the commit with the real notes and open a pull
-   request to `develop`. Native SDK versions are pinned separately, in `BloomreachSDK.csproj` (`com.exponea.sdk:sdk`)
-   and in the SwiftPM dependency of `BloomreachSDKMauiIOS.xcodeproj` (`exponea-ios-sdk`).
+   `BloomreachSDKMauiIOS/BloomreachSDKMauiIOS/BloomreachSdkIOS.swift`), adds a dated `## Release Notes for X.Y.Z`
+   template at the top of `Documentation/release-notes.md` and replaces `PackageReleaseNotes` in
+   `BloomreachSDK/BloomreachSDK.csproj` (shown on NuGet.org) with a template. Amend the commit with the real notes.
+   Notes written on `develop` during development sit under `#### Unreleased`: keep that block, give it the template's
+   date, drop the template and restore the written `PackageReleaseNotes` from `develop`
+   (`git checkout develop -- BloomreachSDK/BloomreachSDK.csproj`); `make release-check` refuses a block still marked
+   Unreleased. Open a pull request to `develop`. Native SDK versions are pinned separately, in `BloomreachSDK.csproj`
+   (`com.exponea.sdk:sdk`) and in the SwiftPM dependency of `BloomreachSDKMauiIOS.xcodeproj` (`exponea-ios-sdk`).
 2. Verify: `make lint test`, `make example-android example-ios`, and the UI test suites on both platforms.
    `make release-check` runs the checks of the release workflow (version copies, release notes, NuGet.org).
 3. Merge the release branch into `develop`, then `develop` into `master`.
