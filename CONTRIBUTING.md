@@ -165,7 +165,7 @@ other mobile SDKs; the Bitrise `release` workflow does the rest.
    (`com.exponea.sdk:sdk`) and in the SwiftPM dependency of `BloomreachSDKMauiIOS.xcodeproj` (`exponea-ios-sdk`).
 2. Verify: `make lint test`, `make example-android example-ios`, and the UI test suites on both platforms.
    `make release-check` runs the checks of the release workflow (version copies, release notes, NuGet.org and, with
-   `GITHUB_TOKEN` set, what the token may do on GitHub).
+   `GIT_HTTP_PASSWORD` and `GITHUB_TOKEN` set, what the tokens may do on GitHub).
 3. Merge the release branch into `develop`, then `develop` into `master`.
 4. Start the Bitrise `release` workflow on `master` with the environment variable `RELEASE_PUBLISH=true`
    (`RELEASE_TITLE` optionally names the GitHub release, default "Version X.Y.Z"). It runs
@@ -180,20 +180,28 @@ other mobile SDKs; the Bitrise `release` workflow does the rest.
    signed example apps (build artifacts) and, with `RELEASE_PUBLISH=true`, upload them to Firebase App Distribution
    for the groups bloomreach-pm, bloomreach-qa and bloomreach-qa-team-distribution-group; a failure there fails the
    build but does not undo the release.
-5. Secrets on Bitrise: `GITHUB_TOKEN`, a token of the release bot (`mobile-sdk-bot`) with push rights to both
-   repositories and the `workflow` scope (the mirror also pushes `.github/workflows`), and `NUGET_API_KEY`, a key of
-   an owner of `BloomreachSDK` on NuGet.org that may push new versions of that package. NuGet.org keys live 30 days
-   at most and its Trusted Publishing does not cover Bitrise, so create a key for the release (owner `Bloomreach-mSDK`,
-   scope "Push only new package versions", package `BloomreachSDK`), add it as a protected secret before the publishing
-   run and delete it afterwards; `make release-check` warns while it is missing and stops a publishing run. It also
-   asks GitHub what the bot's token may do (push to both repositories, read `sdk-release-scripts`; a GET, nothing is
-   written) and stops a publishing run on a token that cannot, so the dry run on `master` proves both secrets before
-   the first publishing run. Published versions cannot be changed, only unlisted; `scripts/publish-nuget.sh --dry-run`
-   lists what would be pushed, `NUGET_SOURCE` selects another feed. For the example apps: `SERVICE_ACCOUNT_KEY` (the
-   JSON key of a Firebase service account with the App Distribution role in the Firebase project of the Bloomreach
-   example apps; their app ids are the `FIREBASE_*_APP_ID` env vars of `bitrise.yml`), plus the code signing files of
-   the project (the development certificate of the SDK team and its three provisioning profiles "Exponea SDK Example
-   App", "... Notification Service" and "... Notification Content").
+5. Secrets on Bitrise, the same as in the React Native project. `GITHUB_TOKEN` is a token of the release bot
+   (`mobile-sdk-bot`) that pushes to the public repository (`workflow` scope, the mirror also pushes
+   `.github/workflows`) and creates the GitHub release there. The private side needs no secret: `GIT_HTTP_PASSWORD` is
+   the one-time token of the Bitrise GitHub App that bitrise.io sets in every build (the Git Clone step uses it too),
+   and `scripts/release.sh` puts it into `~/.netrc` for the tag push to this repository and the clone of the private
+   `sdk-release-scripts`. That token may push and may read `sdk-release-scripts` only with two project settings on
+   Bitrise (Project settings, Repository): "Extend GitHub App permissions to builds" on, and
+   `exponea/sdk-release-scripts` linked under "Additional repositories". On a developer Mac, set `GIT_HTTP_PASSWORD`
+   to a personal token that can push here and read `sdk-release-scripts` to run those steps and checks.
+   `NUGET_API_KEY` is a key of an owner of `BloomreachSDK` on NuGet.org that may push new versions of that package.
+   NuGet.org keys live 30 days at most and its Trusted Publishing does not cover Bitrise, so create a key for the
+   release (owner `Bloomreach-mSDK`, scope "Push only new package versions", package `BloomreachSDK`), add it as a
+   protected secret before the publishing run and delete it afterwards; `make release-check` warns while it is missing
+   and stops a publishing run. It also checks what each token may do (`GIT_HTTP_PASSWORD`: a `git push --dry-run`
+   here and a `git ls-remote` of `sdk-release-scripts`; `GITHUB_TOKEN`: a GET of the public repository; nothing is
+   written) and stops a publishing run on a token that cannot, so the dry run on `master` proves the tokens and the
+   NuGet key before the first publishing run. Published versions cannot be changed, only unlisted;
+   `scripts/publish-nuget.sh --dry-run` lists what would be pushed, `NUGET_SOURCE` selects another feed. For the
+   example apps: `SERVICE_ACCOUNT_KEY` (the JSON key of a Firebase service account with the App Distribution role in
+   the Firebase project of the Bloomreach example apps; their app ids are the `FIREBASE_*_APP_ID` env vars of
+   `bitrise.yml`), plus the code signing files of the project (the development certificate of the SDK team and its
+   three provisioning profiles "Exponea SDK Example App", "... Notification Service" and "... Notification Content").
 
 ## CI
 
@@ -227,4 +235,5 @@ type. Caches: `~/.dotnet` keyed on `global.json` (SDK and workloads, saved right
 Gradle packages keyed on the project files. Artifacts: the example APK, the zipped simulator app, the signed APK and
 IPA of `example_app_builds` and `release`, the NuGet packages of a release build and `test-results.zip`; the Kotlin JUnit reports and the Swift `.xcresult` also show
 up in the Tests tab (Test Reports add-on). The C# results are TRX files in the zip only. Secrets: `NUGET_API_KEY`
-and `GITHUB_TOKEN` for the release workflow (see Release). The `Lint` GitHub workflow runs the same linters without the native builds.
+and `GITHUB_TOKEN` for the release workflow (see Release; `GIT_HTTP_PASSWORD` comes from the GitHub App connection).
+The `Lint` GitHub workflow runs the same linters without the native builds.

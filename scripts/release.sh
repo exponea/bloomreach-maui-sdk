@@ -6,15 +6,18 @@
 # Usage: scripts/release.sh check|tag|mirror|github-release
 #   check           the version in Directory.Build.props matches its copies, the release notes and PackageReleaseNotes
 #                   and is not on NuGet.org yet; a publishing run must be on master with a clean tree, have
-#                   NUGET_API_KEY set and a GITHUB_TOKEN with the access the later steps need (asked from GitHub
-#                   with a GET, nothing is written). Prints the version and hands it to the next Bitrise steps as
-#                   SDK_VERSION.
+#                   NUGET_API_KEY set and the two GitHub tokens with the access the later steps need (asked from
+#                   GitHub with a GET, nothing is written). Prints the version and hands it to the next Bitrise steps
+#                   as SDK_VERSION.
 #   tag             tag HEAD with the version and push the tag to origin
 #   mirror          push HEAD to main of the public repository (fast-forward only, no force)
 #   github-release  create the GitHub release on the public repository with publish_github.js of sdk-release-scripts
 #
-# Publishing needs GITHUB_TOKEN: a token of the release bot (GITHUB_USER, default mobile-sdk-bot) that can push to
-# this repository and to the public one. RELEASE_TITLE names the GitHub release (default "Version <version>").
+# Publishing authenticates like the React Native release: GIT_HTTP_PASSWORD, the one-time token of the Bitrise GitHub
+# App that bitrise.io sets in every build (on a developer Mac: a token that can push here and read the private
+# sdk-release-scripts), goes into ~/.netrc for the tag push and the clone of sdk-release-scripts; GITHUB_TOKEN, the
+# Bitrise secret with a token of the release bot (GITHUB_USER, default mobile-sdk-bot), pushes to the public repository
+# and creates the GitHub release there. RELEASE_TITLE names the GitHub release (default "Version <version>").
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -34,17 +37,26 @@ version() {
   sed -nE 's/.*<BloomreachSdkVersion>([0-9]+\.[0-9]+\.[0-9]+)<\/BloomreachSdkVersion>.*/\1/p' Directory.Build.props | head -1
 }
 
-# git pushes over https to github.com authenticate with the bot's token through ~/.netrc
+# git over https to github.com (the tag push, the clone of sdk-release-scripts) authenticates with GIT_HTTP_PASSWORD
+# through ~/.netrc; the login is a placeholder for a GitHub App token
 git_auth() {
-  [ -n "${GITHUB_TOKEN:-}" ] || die "GITHUB_TOKEN is not set"
+  [ -n "${GIT_HTTP_PASSWORD:-}" ] || die "GIT_HTTP_PASSWORD is not set"
   if ! grep -qs '^machine github.com' "$HOME/.netrc"; then
-    (umask 077; printf 'machine github.com\nlogin %s\npassword %s\n' "$GITHUB_USER" "$GITHUB_TOKEN" >> "$HOME/.netrc")
+    (umask 077; printf 'machine github.com\nlogin %s\npassword %s\n' "$GITHUB_USER" "$GIT_HTTP_PASSWORD" \
+      >> "$HOME/.netrc")
   fi
 }
 
 # owner/name of the origin repository, from its ssh or https URL
 origin_repo() {
   git remote get-url origin | sed -E 's#^.*github\.com[:/]##; s#\.git$##'
+}
+
+# git with GIT_HTTP_PASSWORD as the https credential for the checks: no ~/.netrc, no credential helper of the machine
+git_with_token() {
+  GIT_TERMINAL_PROMPT=0 GITHUB_USER="$GITHUB_USER" GIT_HTTP_PASSWORD="$GIT_HTTP_PASSWORD" \
+    git -c credential.helper= \
+      -c 'credential.helper=!f() { echo "username=$GITHUB_USER"; echo "password=$GIT_HTTP_PASSWORD"; }; f' "$@"
 }
 
 # fail unless GitHub accepts GITHUB_TOKEN; sets GITHUB_ACCOUNT to the account it belongs to
@@ -104,19 +116,35 @@ cmd_check() {
   [ -z "$(git status --porcelain)" ] || fail "the working tree is not clean"
   # the NuGet push runs after the tag and the mirror push, so a missing key has to stop the run here
   [ -n "${NUGET_API_KEY:-}" ] || fail "NUGET_API_KEY is not set (create a 30-day NuGet.org key for this release)"
-  # the tag push, the mirror push and the GitHub release need the push access of the bot to both repositories, and
-  # the GitHub release clones sdk-release-scripts; a dry run tries none of that, so the token is checked here, before
-  # anything is pushed (a token that cannot push would otherwise fail after the tag, or after the NuGet push)
+  # the tag push and the clone of sdk-release-scripts authenticate with GIT_HTTP_PASSWORD through ~/.netrc, the
+  # mirror push and the GitHub release with GITHUB_TOKEN; a dry run tries none of that, so both tokens are checked
+  # here, before anything is pushed (a token that cannot would otherwise fail after the tag, or after the NuGet push)
+  if [ -n "${GIT_HTTP_PASSWORD:-}" ]; then
+    # the same git operations as later, without their effect: a push --dry-run asks GitHub for write access and
+    # sends nothing, ls-remote reads one ref (a GitHub App token cannot answer the account query of the API)
+    local repo out; repo="$(origin_repo)"
+    if out="$(git_with_token push --dry-run "https://github.com/$repo.git" HEAD:refs/tags/release-check-dry-run \
+        2>&1)"; then
+      echo "== GIT_HTTP_PASSWORD can push to $repo"
+    else
+      fail "GIT_HTTP_PASSWORD cannot push to $repo: ${out##*$'\n'}"
+    fi
+    if out="$(git_with_token ls-remote --exit-code "https://github.com/$RELEASE_SCRIPTS_REPO.git" HEAD 2>&1)"; then
+      echo "== GIT_HTTP_PASSWORD can read $RELEASE_SCRIPTS_REPO"
+    else
+      fail "GIT_HTTP_PASSWORD cannot read $RELEASE_SCRIPTS_REPO: ${out##*$'\n'}"
+    fi
+  else
+    fail "GIT_HTTP_PASSWORD is not set (bitrise.io sets it in every build; locally a token that can push here" \
+      "and read $RELEASE_SCRIPTS_REPO)"
+  fi
   if [ -n "${GITHUB_TOKEN:-}" ]; then
     if github_token_account; then
       echo "== GITHUB_TOKEN belongs to $GITHUB_ACCOUNT"
-      local repo; repo="$(origin_repo)"
-      github_access "$repo" push
       github_access "$PUBLIC_REPO" push
-      github_access "$RELEASE_SCRIPTS_REPO" pull
     fi
   else
-    fail "GITHUB_TOKEN is not set (a token of $GITHUB_USER that can push to this repository and to $PUBLIC_REPO)"
+    fail "GITHUB_TOKEN is not set (a token of $GITHUB_USER that can push to $PUBLIC_REPO)"
   fi
   if git rev-parse -q --verify "refs/tags/$v^{commit}" >/dev/null \
      && [ "$(git rev-parse "refs/tags/$v^{commit}")" != "$(git rev-parse HEAD)" ]; then
@@ -140,9 +168,16 @@ cmd_tag() {
 }
 
 cmd_mirror() {
-  [ "$PUBLISH" = true ] && git_auth
   echo "== mirror $(git rev-parse --short HEAD) to $PUBLIC_REPO main"
-  run git push "https://github.com/$PUBLIC_REPO.git" "HEAD:refs/heads/main"
+  if [ "$PUBLISH" != true ]; then
+    run git push "https://github.com/$PUBLIC_REPO.git" "HEAD:refs/heads/main"
+    return
+  fi
+  [ -n "${GITHUB_TOKEN:-}" ] || die "GITHUB_TOKEN is not set"
+  # the token travels in the URL, as in the React Native release, so this push uses neither ~/.netrc nor the Bitrise
+  # GitHub App that cloned the checkout (it may not push workflow files); the echoed command leaves the token out
+  echo "+ git push https://x-access-token:...@github.com/$PUBLIC_REPO.git HEAD:refs/heads/main"
+  git push "https://x-access-token:$GITHUB_TOKEN@github.com/$PUBLIC_REPO.git" "HEAD:refs/heads/main"
 }
 
 cmd_github_release() {
@@ -153,6 +188,8 @@ cmd_github_release() {
     echo "dry-run: GitHub release \"$title\" for tag $v on $PUBLIC_REPO (publish_github.js maui from $RELEASE_SCRIPTS_REPO)"
     return
   fi
+  [ -n "${GITHUB_TOKEN:-}" ] || die "GITHUB_TOKEN is not set"
+  # the clone of the private sdk-release-scripts authenticates through ~/.netrc, the release itself with GITHUB_TOKEN
   git_auth
   # publish_github.js wants the branch to be master; a CI checkout of the master commit may be detached
   [ "$(git rev-parse --abbrev-ref HEAD)" = master ] || git checkout -q -B master
