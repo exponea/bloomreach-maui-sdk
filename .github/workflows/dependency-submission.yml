@@ -24,4 +24,3 @@ jobs:
         with:
           build-root-directory: BloomreachSDKMauiAndroid
           dependency-graph: generate-and-upload
-          gradle-version: 8.2.1
