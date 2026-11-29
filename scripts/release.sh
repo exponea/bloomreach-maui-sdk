@@ -5,8 +5,10 @@
 #
 # Usage: scripts/release.sh check|tag|mirror|github-release
 #   check           the version in Directory.Build.props matches its copies, the release notes and PackageReleaseNotes
-#                   and is not on NuGet.org yet; a publishing run must be on master with a clean tree and have
-#                   NUGET_API_KEY set. Prints the version and hands it to the next Bitrise steps as SDK_VERSION.
+#                   and is not on NuGet.org yet; a publishing run must be on master with a clean tree, have
+#                   NUGET_API_KEY set and a GITHUB_TOKEN with the access the later steps need (asked from GitHub
+#                   with a GET, nothing is written). Prints the version and hands it to the next Bitrise steps as
+#                   SDK_VERSION.
 #   tag             tag HEAD with the version and push the tag to origin
 #   mirror          push HEAD to main of the public repository (fast-forward only, no force)
 #   github-release  create the GitHub release on the public repository with publish_github.js of sdk-release-scripts
@@ -40,6 +42,41 @@ git_auth() {
   fi
 }
 
+# owner/name of the origin repository, from its ssh or https URL
+origin_repo() {
+  git remote get-url origin | sed -E 's#^.*github\.com[:/]##; s#\.git$##'
+}
+
+# fail unless GitHub accepts GITHUB_TOKEN; sets GITHUB_ACCOUNT to the account it belongs to
+github_token_account() {
+  local answer code
+  answer="$(curl -s -w '\n%{http_code}' -H "Authorization: token $GITHUB_TOKEN" https://api.github.com/user || true)"
+  code="${answer##*$'\n'}"
+  case "$code" in
+    200) GITHUB_ACCOUNT="$(awk -F'"' '/^ *"login": "/ { print $4; exit }' <<<"$answer")" ;;
+    401) fail "GitHub rejects GITHUB_TOKEN (HTTP 401)"; return 1 ;;
+    *) fail "GitHub did not answer the token check (HTTP $code)"; return 1 ;;
+  esac
+}
+
+# fail unless GITHUB_ACCOUNT has the access $2 (pull or push) to the repository $1 (owner/name). A GET on the
+# repository answers with the permissions of the account and changes nothing. With a fine-grained token the role of
+# the account is not the whole story: the token itself must also list the repository with "Contents: read and write".
+github_access() {
+  local answer code
+  answer="$(curl -s -w '\n%{http_code}' -H "Authorization: token $GITHUB_TOKEN" "https://api.github.com/repos/$1" \
+    || true)"
+  code="${answer##*$'\n'}"
+  case "$code" in
+    200) ;;
+    404) fail "$GITHUB_ACCOUNT cannot read $1 with GITHUB_TOKEN"; return ;;
+    *) fail "GitHub did not answer the access check for $1 (HTTP $code)"; return ;;
+  esac
+  # only the first "permissions" block is the one of the repository itself (a fork also lists those of its parent)
+  awk -v p="$2" '/"permissions": \{/ { f = 1 } f && $0 ~ "\"" p "\": *true" { ok = 1 } f && /\}/ { exit }
+    END { exit !ok }' <<<"$answer" || fail "$GITHUB_ACCOUNT has no $2 access to $1 with GITHUB_TOKEN"
+}
+
 cmd_check() {
   local v; v="$(version)"
   [ -n "$v" ] || die "no <BloomreachSdkVersion> in Directory.Build.props"
@@ -67,6 +104,20 @@ cmd_check() {
   [ -z "$(git status --porcelain)" ] || fail "the working tree is not clean"
   # the NuGet push runs after the tag and the mirror push, so a missing key has to stop the run here
   [ -n "${NUGET_API_KEY:-}" ] || fail "NUGET_API_KEY is not set (create a 30-day NuGet.org key for this release)"
+  # the tag push, the mirror push and the GitHub release need the push access of the bot to both repositories, and
+  # the GitHub release clones sdk-release-scripts; a dry run tries none of that, so the token is checked here, before
+  # anything is pushed (a token that cannot push would otherwise fail after the tag, or after the NuGet push)
+  if [ -n "${GITHUB_TOKEN:-}" ]; then
+    if github_token_account; then
+      echo "== GITHUB_TOKEN belongs to $GITHUB_ACCOUNT"
+      local repo; repo="$(origin_repo)"
+      github_access "$repo" push
+      github_access "$PUBLIC_REPO" push
+      github_access "$RELEASE_SCRIPTS_REPO" pull
+    fi
+  else
+    fail "GITHUB_TOKEN is not set (a token of $GITHUB_USER that can push to this repository and to $PUBLIC_REPO)"
+  fi
   if git rev-parse -q --verify "refs/tags/$v^{commit}" >/dev/null \
      && [ "$(git rev-parse "refs/tags/$v^{commit}")" != "$(git rev-parse HEAD)" ]; then
     die "tag $v exists on another commit"

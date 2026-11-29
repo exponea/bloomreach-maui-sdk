@@ -51,7 +51,7 @@ pack: ## create the NuGet packages in artifacts/nuget (SDK_VERSION overrides the
 	scripts/pack.sh
 publish: ## push artifacts/nuget/*.nupkg to NuGet.org (needs NUGET_API_KEY)
 	scripts/publish-nuget.sh
-release-check: ## verify the version, release notes and NuGet.org before a release (prints the version)
+release-check: ## verify the version, release notes, NuGet.org and GitHub access before a release (prints the version)
 	scripts/release.sh check
 release-tag: ## tag HEAD with the version and push the tag (dry run unless RELEASE_PUBLISH=true)
 	scripts/release.sh tag

@@ -164,7 +164,8 @@ other mobile SDKs; the Bitrise `release` workflow does the rest.
    Unreleased. Open a pull request to `develop`. Native SDK versions are pinned separately, in `BloomreachSDK.csproj`
    (`com.exponea.sdk:sdk`) and in the SwiftPM dependency of `BloomreachSDKMauiIOS.xcodeproj` (`exponea-ios-sdk`).
 2. Verify: `make lint test`, `make example-android example-ios`, and the UI test suites on both platforms.
-   `make release-check` runs the checks of the release workflow (version copies, release notes, NuGet.org).
+   `make release-check` runs the checks of the release workflow (version copies, release notes, NuGet.org and, with
+   `GITHUB_TOKEN` set, what the token may do on GitHub).
 3. Merge the release branch into `develop`, then `develop` into `master`.
 4. Start the Bitrise `release` workflow on `master` with the environment variable `RELEASE_PUBLISH=true`
    (`RELEASE_TITLE` optionally names the GitHub release, default "Version X.Y.Z"). It runs
@@ -184,13 +185,15 @@ other mobile SDKs; the Bitrise `release` workflow does the rest.
    an owner of `BloomreachSDK` on NuGet.org that may push new versions of that package. NuGet.org keys live 30 days
    at most and its Trusted Publishing does not cover Bitrise, so create a key for the release (owner `Bloomreach-mSDK`,
    scope "Push only new package versions", package `BloomreachSDK`), add it as a protected secret before the publishing
-   run and delete it afterwards; `make release-check` warns while it is missing and stops a publishing run. Published
-   versions cannot be changed, only unlisted; `scripts/publish-nuget.sh --dry-run` lists what would be pushed,
-   `NUGET_SOURCE` selects another feed. For the example apps: `SERVICE_ACCOUNT_KEY` (the JSON key of a Firebase
-   service account with the App Distribution role in the Firebase project of the Bloomreach example apps; their app
-   ids are the `FIREBASE_*_APP_ID` env vars of `bitrise.yml`), plus the code signing files of the project (the
-   development certificate of the SDK team and its three provisioning profiles "Exponea SDK Example App",
-   "... Notification Service" and "... Notification Content").
+   run and delete it afterwards; `make release-check` warns while it is missing and stops a publishing run. It also
+   asks GitHub what the bot's token may do (push to both repositories, read `sdk-release-scripts`; a GET, nothing is
+   written) and stops a publishing run on a token that cannot, so the dry run on `master` proves both secrets before
+   the first publishing run. Published versions cannot be changed, only unlisted; `scripts/publish-nuget.sh --dry-run`
+   lists what would be pushed, `NUGET_SOURCE` selects another feed. For the example apps: `SERVICE_ACCOUNT_KEY` (the
+   JSON key of a Firebase service account with the App Distribution role in the Firebase project of the Bloomreach
+   example apps; their app ids are the `FIREBASE_*_APP_ID` env vars of `bitrise.yml`), plus the code signing files of
+   the project (the development certificate of the SDK team and its three provisioning profiles "Exponea SDK Example
+   App", "... Notification Service" and "... Notification Content").
 
 ## CI
 
