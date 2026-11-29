@@ -7,10 +7,10 @@
 #   - `meta` pins the Xcode stack the Microsoft.iOS workload is built against (global.json pins the workload set)
 #     and the machine type; both can also be overridden per workflow under its own `meta`
 #   - the repository is connected through the GitHub App (short-lived clone tokens), so no SSH key is needed
-#   - secrets of the release workflow: NUGET_API_KEY (NuGet.org key of an owner of BloomreachSDK, push only),
-#     GITHUB_TOKEN (token of the release bot that can push to this repository and to the public one), and for the
-#     example apps SERVICE_ACCOUNT_KEY (JSON key of a Firebase service account with the App Distribution role of the
-#     Firebase project of the Bloomreach example apps)
+#   - secrets of the release workflow: NUGET_API_KEY (a 30-day NuGet.org key of an owner of BloomreachSDK, push only,
+#     created for each release), GITHUB_TOKEN (token of the release bot that can push to this repository and to the
+#     public one), and for the example apps SERVICE_ACCOUNT_KEY (JSON key of a Firebase service account with the
+#     App Distribution role of the Firebase project of the Bloomreach example apps)
 #   - code signing files of the example apps uploaded to the project: the development certificate of the SDK team
 #     and its three provisioning profiles (app, notification service and content extensions)
 #   - a scheduled build starts the pipeline `example_app_nightly_builds` on develop every night; the UI test suites

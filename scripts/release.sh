@@ -5,8 +5,8 @@
 #
 # Usage: scripts/release.sh check|tag|mirror|github-release
 #   check           the version in Directory.Build.props matches its copies, the release notes and PackageReleaseNotes
-#                   and is not on NuGet.org yet; a publishing run must be on master with a clean tree. Prints the version
-#                   and hands it to the next Bitrise steps as SDK_VERSION.
+#                   and is not on NuGet.org yet; a publishing run must be on master with a clean tree and have
+#                   NUGET_API_KEY set. Prints the version and hands it to the next Bitrise steps as SDK_VERSION.
 #   tag             tag HEAD with the version and push the tag to origin
 #   mirror          push HEAD to main of the public repository (fast-forward only, no force)
 #   github-release  create the GitHub release on the public repository with publish_github.js of sdk-release-scripts
@@ -65,6 +65,8 @@ cmd_check() {
   local branch; branch="${BITRISE_GIT_BRANCH:-$(git rev-parse --abbrev-ref HEAD)}"
   [ "$branch" = master ] || fail "releases are published from master, this is $branch"
   [ -z "$(git status --porcelain)" ] || fail "the working tree is not clean"
+  # the NuGet push runs after the tag and the mirror push, so a missing key has to stop the run here
+  [ -n "${NUGET_API_KEY:-}" ] || fail "NUGET_API_KEY is not set (create a 30-day NuGet.org key for this release)"
   if git rev-parse -q --verify "refs/tags/$v^{commit}" >/dev/null \
      && [ "$(git rev-parse "refs/tags/$v^{commit}")" != "$(git rev-parse HEAD)" ]; then
     die "tag $v exists on another commit"

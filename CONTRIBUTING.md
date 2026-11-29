@@ -178,13 +178,16 @@ other mobile SDKs; the Bitrise `release` workflow does the rest.
    build but does not undo the release.
 5. Secrets on Bitrise: `GITHUB_TOKEN`, a token of the release bot (`mobile-sdk-bot`) with push rights to both
    repositories and the `workflow` scope (the mirror also pushes `.github/workflows`), and `NUGET_API_KEY`, a key of
-   an owner of `BloomreachSDK` on NuGet.org that may push new versions of that package. Published versions cannot be
-   changed, only unlisted; `scripts/publish-nuget.sh --dry-run` lists what would be pushed, `NUGET_SOURCE` selects
-   another feed. For the example apps: `SERVICE_ACCOUNT_KEY` (the JSON key of a Firebase service account with the
-   App Distribution role in the Firebase project of the Bloomreach example apps; their app ids are the
-   `FIREBASE_*_APP_ID` env vars of `bitrise.yml`), plus the code signing files of the project (the development
-   certificate of the SDK team and its three provisioning profiles "Exponea SDK Example App", "... Notification
-   Service" and "... Notification Content").
+   an owner of `BloomreachSDK` on NuGet.org that may push new versions of that package. NuGet.org keys live 30 days
+   at most and its Trusted Publishing does not cover Bitrise, so create a key for the release (owner `Bloomreach-mSDK`,
+   scope "Push only new package versions", package `BloomreachSDK`), add it as a protected secret before the publishing
+   run and delete it afterwards; `make release-check` warns while it is missing and stops a publishing run. Published
+   versions cannot be changed, only unlisted; `scripts/publish-nuget.sh --dry-run` lists what would be pushed,
+   `NUGET_SOURCE` selects another feed. For the example apps: `SERVICE_ACCOUNT_KEY` (the JSON key of a Firebase
+   service account with the App Distribution role in the Firebase project of the Bloomreach example apps; their app
+   ids are the `FIREBASE_*_APP_ID` env vars of `bitrise.yml`), plus the code signing files of the project (the
+   development certificate of the SDK team and its three provisioning profiles "Exponea SDK Example App",
+   "... Notification Service" and "... Notification Content").
 
 ## CI
 
