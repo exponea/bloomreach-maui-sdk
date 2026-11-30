@@ -4,7 +4,7 @@
 #   android  Kotlin wrapper tests (JUnit + Robolectric) in BloomreachSDKMauiAndroid
 #   ios      Swift wrapper tests (XCTest/Quick) in BloomreachSDKMauiIOS on a simulator (IOS_SIMULATOR, default: first
 #            available iPhone of the newest iOS runtime, picked by UDID)
-# Under the Bitrise CLI (bitrise.yml, `make ci`) the JUnit and xcresult reports are also handed to the Test Reports
+# Under the Bitrise CLI (`make ci`) the JUnit and xcresult reports are also handed to the Test Reports
 # add-on through BITRISE_TEST_RESULT_DIR, and artifacts/test-results is zipped into BITRISE_DEPLOY_DIR.
 #
 # Usage: scripts/test.sh [dotnet|android|ios|all]   (default: all)

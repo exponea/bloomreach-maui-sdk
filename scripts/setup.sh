@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs or verifies the toolchain for the SDK and the example app. Re-runnable; CI runs it too (bitrise.yml),
+# Installs or verifies the toolchain for the SDK and the example app. Re-runnable; CI runs it too (the Bitrise workflows),
 # so a developer Mac and a build machine end up with the same versions:
 #   - .NET SDK: the exact version pinned in global.json, user-local in DOTNET_ROOT (default ~/.dotnet, no sudo),
 #     through Microsoft's official dotnet-install script
@@ -126,7 +126,7 @@ else
   warn "swiftlint not installed (brew install swiftlint)"
 fi
 
-echo "== Bitrise CLI (make ci runs the bitrise.yml workflows locally)"
+echo "== Bitrise CLI (make ci runs the Bitrise workflows locally)"
 if command -v bitrise >/dev/null 2>&1; then
   ok "bitrise $(bitrise --version 2>/dev/null | head -1)"
 elif [ "$CHECK" = 0 ] && command -v brew >/dev/null 2>&1; then

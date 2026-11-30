@@ -17,7 +17,7 @@ Run `make help` for the list.
 | `BloomreachTests/` | NUnit tests of the public .NET API |
 | `ExampleApp/` | Example app (with `ExamplePushServiceExtension` and `ExamplePushContentExtension` on iOS) |
 | `Documentation/` | Integrator documentation, synced to documentation.bloomreach.com by the ReadMe workflows |
-| `scripts/`, `Makefile`, `bitrise.yml` | Build, test, lint, pack and publish commands for developers and CI |
+| `scripts/`, `Makefile` | Build, test, lint, pack and publish commands for developers and CI |
 
 ## Setup
 
@@ -146,96 +146,31 @@ the prerequisites (Appium with the `uiautomator2` and `xcuitest` drivers, `uv`, 
 
 ## Release
 
-A release is the version in `Directory.Build.props`, tagged `X.Y.Z` on `master`, mirrored to the public repository
-`exponea/bloomreach-maui-sdk`, published to NuGet.org as the one package `BloomreachSDK` and announced as a GitHub
-release there. The version bump and the release notes come from the `sdk-release-scripts` repository, as for the
-other mobile SDKs; the Bitrise `release` workflow does the rest.
-
-1. Version and release notes: on a clean `develop`, run `node prepare_release.js maui <this checkout> X.Y.Z` from a
-   checkout of `sdk-release-scripts`. It creates the branch `feat/version_X.Y.Z` with one commit that bumps
-   `BloomreachSdkVersion` in `Directory.Build.props` and its two copies the native SDKs report
-   (`BloomreachMauiSDKVersion` in `BloomreachSDK/Properties/AssemblyInfo.cs`, `BloomreachMauiVersion` in
-   `BloomreachSDKMauiIOS/BloomreachSDKMauiIOS/BloomreachSdkIOS.swift`), adds a dated `## Release Notes for X.Y.Z`
-   template at the top of `Documentation/release-notes.md` and replaces `PackageReleaseNotes` in
-   `BloomreachSDK/BloomreachSDK.csproj` (shown on NuGet.org) with a template. Amend the commit with the real notes.
-   Notes written on `develop` during development sit under `#### Unreleased`: keep that block, give it the template's
-   date, drop the template and restore the written `PackageReleaseNotes` from `develop`
-   (`git checkout develop -- BloomreachSDK/BloomreachSDK.csproj`); `make release-check` refuses a block still marked
-   Unreleased. Open a pull request to `develop`. Native SDK versions are pinned separately, in `BloomreachSDK.csproj`
-   (`com.exponea.sdk:sdk`) and in the SwiftPM dependency of `BloomreachSDKMauiIOS.xcodeproj` (`exponea-ios-sdk`).
-2. Verify: `make lint test`, `make example-android example-ios`, and the UI test suites on both platforms.
-   `make release-check` runs the checks of the release workflow (version copies, release notes, NuGet.org and, with
-   `GIT_HTTP_PASSWORD` and `GITHUB_TOKEN` set, what the tokens may do on GitHub).
-3. Merge the release branch into `develop`, then `develop` into `master`.
-4. Start the Bitrise `release` workflow on `master` with the environment variable `RELEASE_PUBLISH=true`
-   (`RELEASE_TITLE` optionally names the GitHub release, default "Version X.Y.Z"). It runs
-   `make release-check lint test pack`, uploads the package as a build artifact, then `make release-tag` (tag `X.Y.Z`
-   pushed to this repository), `make release-mirror` (`master` pushed to `main` of the public repository, fast-forward
-   only), `make publish` (NuGet.org) and `make release-github` (the GitHub release on the public repository through
-   `publish_github.js` of `sdk-release-scripts`, with the notes of the version from `Documentation/release-notes.md`).
-   Without `RELEASE_PUBLISH=true` the same workflow is a dry run that still builds the artifact; the same holds for
-   the `make release-*` targets on a developer Mac. The push to the public `main` triggers the `ReadMe Production`
-   workflow there, which publishes `Documentation/` to documentation.bloomreach.com (`develop` of this repository
-   syncs to the sandbox). After the GitHub release, `make example-android-release example-ios-release` build the
-   signed example apps (build artifacts) and, with `RELEASE_PUBLISH=true`, upload them to Firebase App Distribution
-   for the groups bloomreach-pm, bloomreach-qa and bloomreach-qa-team-distribution-group; a failure there fails the
-   build but does not undo the release. The workflow `example_app_distribution` makes the same upload outside a
-   release (see CI), so the upload can be tried before the first release.
-5. Secrets on Bitrise, the same as in the React Native project. `GITHUB_TOKEN` is a token of the release bot
-   (`mobile-sdk-bot`) that pushes to the public repository (`workflow` scope, the mirror also pushes
-   `.github/workflows`) and creates the GitHub release there. The private side needs no secret: `GIT_HTTP_PASSWORD` is
-   the one-time token of the Bitrise GitHub App that bitrise.io sets in every build (the Git Clone step uses it too),
-   and `scripts/release.sh` puts it into `~/.netrc` for the tag push to this repository and the clone of the private
-   `sdk-release-scripts`. That token may push and may read `sdk-release-scripts` only with two project settings on
-   Bitrise (Project settings, Repository): "Extend GitHub App permissions to builds" on, and
-   `exponea/sdk-release-scripts` linked under "Additional repositories". On a developer Mac, set `GIT_HTTP_PASSWORD`
-   to a personal token that can push here and read `sdk-release-scripts` to run those steps and checks.
-   `NUGET_API_KEY` is a key of an owner of `BloomreachSDK` on NuGet.org that may push new versions of that package.
-   NuGet.org keys live 30 days at most and its Trusted Publishing does not cover Bitrise, so create a key for the
-   release (owner `Bloomreach-mSDK`, scope "Push only new package versions", package `BloomreachSDK`), add it as a
-   protected secret before the publishing run and delete it afterwards; `make release-check` warns while it is missing
-   and stops a publishing run. It also checks what each token may do (`GIT_HTTP_PASSWORD`: a `git push --dry-run`
-   here and a `git ls-remote` of `sdk-release-scripts`; `GITHUB_TOKEN`: a GET of the public repository; nothing is
-   written) and stops a publishing run on a token that cannot, so the dry run on `master` proves the tokens and the
-   NuGet key before the first publishing run. Published versions cannot be changed, only unlisted;
-   `scripts/publish-nuget.sh --dry-run` lists what would be pushed, `NUGET_SOURCE` selects another feed. For the
-   example apps: `SERVICE_ACCOUNT_KEY` (the JSON key of a Firebase service account with the App Distribution role in
-   the Firebase project of the Bloomreach example apps; their app ids are the `FIREBASE_*_APP_ID` env vars of
-   `bitrise.yml`), plus the code signing files of the project (the development certificate of the SDK team and its
-   three provisioning profiles "Exponea SDK Example App", "... Notification Service" and "... Notification Content").
+Releases are made by the Bloomreach SDK team from `master`. The version is `BloomreachSdkVersion` in
+`Directory.Build.props`, with the copies the native SDKs report in `BloomreachSDK/Properties/AssemblyInfo.cs` and
+`BloomreachSDKMauiIOS/BloomreachSDKMauiIOS/BloomreachSdkIOS.swift`; the release notes are the newest block of
+`Documentation/release-notes.md` and `PackageReleaseNotes` in `BloomreachSDK/BloomreachSDK.csproj` (shown on
+NuGet.org). A change merged into `develop` adds its notes under the `#### Unreleased` heading of the next version.
+`make release-check` verifies the version copies and the release notes; it and the `make release-*` and
+`make publish` targets are dry runs unless `RELEASE_PUBLISH=true`, so they run on a developer Mac without effect.
 
 ## CI
 
-Bitrise builds the repository; `bitrise.yml` in the repository root is the configuration (the Bitrise project reads
-it from the repository, not from a copy on the website). Every step is one of the `make` targets of this guide, so a
-green local run is a green CI run, and the same file runs on a developer Mac with the Bitrise CLI:
+Bitrise builds every pull request and every push to `develop` and `master` with the same `make` targets as this
+guide (`make setup lint test example-android example-ios`), so a green local run is a green CI run. The Bitrise
+configuration is kept on bitrise.io, not in this repository. The SDK team runs its workflows locally with the Bitrise
+CLI (installed by `make setup`) from a copy of that configuration:
 
 ```sh
-make ci                        # the primary workflow: make setup, lint, test, example-android, example-ios
-make ci WORKFLOW=test          # one workflow: lint | test | example_apps | example_app_builds | example_app_distribution | check_commits | release
-make ci-validate               # check bitrise.yml after editing it
+make ci-download               # fetch the configuration into BITRISE_CONFIG (BITRISE_TOKEN, BITRISE_APP_SLUG)
+make ci                        # run the primary workflow from it; WORKFLOW=<name> selects another one
+make ci-validate               # check a local copy before uploading it
+make ci-diff                   # compare the local copy with bitrise.io; make ci-upload makes it the live one
 ```
 
+`BITRISE_CONFIG` names the local copy: by default `../ci/maui-sdk/bitrise.yml` when that file exists next to the
+checkout (the SDK team's workspace keeps the versioned copy there), otherwise the git-ignored `.bitrise/bitrise.yml`.
+
 The steps that only exist on bitrise.io (clone, caches, artifact upload) are gated with `run_if: .IsCI`, so the local
-run executes exactly the steps of a CI build minus those. Locally the toolchain is already installed, so `make setup`
-only verifies it; on a build machine it installs the pinned .NET SDK, workloads and Android packages.
-
-Workflows:
-
-| Workflow | Runs | Trigger |
-|---|---|---|
-| `primary` | `make setup lint test example-android example-ios` | every pull request, pushes to `develop` and `master` |
-| `lint`, `test`, `example_apps` | one part of `primary` | manual |
-| `example_app_builds` | `make setup example-android-release example-ios-release`: the signed example apps as build artifacts | manual, and nightly through the pipeline |
-| `example_app_distribution` | `example_app_builds` plus Firebase App Distribution of both apps to the tester groups bloomreach-pm, bloomreach-qa and bloomreach-qa-team-distribution-group, or to the groups in the env var `FIREBASE_GROUPS` when the build is started with it (a trial upload to one group), outside a release, like `publish_example_app_build_to_firebase` in the React Native project | manual |
-| `example_app_nightly_builds` (pipeline) | `check_commits`, then `example_app_builds` when `develop` had a commit that day. The test-hub UI suites install the artifacts of the latest `example_app_builds` build of `develop`, as for the other SDKs | scheduled build on bitrise.io, nightly on `develop` |
-| `release` | `make setup release-check lint test pack`, then `make release-tag release-mirror publish release-github` (a dry run unless the build is started with `RELEASE_PUBLISH=true`), then `make example-android-release example-ios-release` and their Firebase App Distribution (only when publishing) | manual, on `master` |
-
-Build machine: the Xcode stack is pinned in `meta` (the one the Microsoft.iOS workload in `global.json` is built
-against; the Bitrise stack also ships the JDK, the Android SDK, SwiftLint and Homebrew) together with the machine
-type. Caches: `~/.dotnet` keyed on `global.json` (SDK and workloads, saved right after `make setup`), NuGet and
-Gradle packages keyed on the project files. Artifacts: the example APK, the zipped simulator app, the signed APK and
-IPA of `example_app_builds` and `release`, the NuGet packages of a release build and `test-results.zip`; the Kotlin JUnit reports and the Swift `.xcresult` also show
-up in the Tests tab (Test Reports add-on). The C# results are TRX files in the zip only. Secrets: `NUGET_API_KEY`
-and `GITHUB_TOKEN` for the release workflow (see Release; `GIT_HTTP_PASSWORD` comes from the GitHub App connection).
-The `Lint` GitHub workflow runs the same linters without the native builds.
+run executes exactly the steps of a CI build minus those. The `Lint` GitHub workflow runs the same linters without the
+native builds.

@@ -413,3 +413,6 @@ BloomreachSDKMauiIOS/Pods/Pods.xcodeproj/xcuserdata
 ExampleApp/Platforms/Android/Assets/agconnect-services.json
 *.p12
 *.mobileprovision
+
+# The Bitrise configuration lives on bitrise.io; make ci-download keeps a local copy here for make ci
+.bitrise/
