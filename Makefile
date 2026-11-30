@@ -65,7 +65,7 @@ testhub-android: ## run the test-hub UI suites on the Android emulator (TEST_HUB
 testhub-ios: ## run the test-hub UI suites on the iOS simulator (TEST_HUB_DIR, ARGS="--smoke")
 	scripts/testhub.sh ios $(ARGS)
 
-ci: ## run a bitrise.yml workflow locally with the Bitrise CLI (WORKFLOW=primary|lint|test|example_apps|example_app_builds|check_commits|release)
+ci: ## run a bitrise.yml workflow locally with the Bitrise CLI (WORKFLOW=primary|lint|test|example_apps|example_app_builds|example_app_distribution|check_commits|release)
 	bitrise run $(WORKFLOW)
 ci-validate: ## validate bitrise.yml with the Bitrise CLI
 	bitrise validate

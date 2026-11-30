@@ -86,6 +86,15 @@ workflows:
     before_run: [_setup]
     after_run: [_example_release, _finish]
 
+  # The signed example apps for the testers through Firebase App Distribution outside a release, the counterpart of
+  # the React Native project's publish_example_app_build_to_firebase: started manually, uploads to the tester groups
+  # of _example_firebase; start the build with the env var FIREBASE_GROUPS for a trial upload to one group.
+  example_app_distribution:
+    envs:
+      - EXAMPLE_DISTRIBUTE: "true"
+    before_run: [_setup]
+    after_run: [_example_release, _example_firebase, _finish]
+
   # First workflow of the nightly pipeline: HAS_COMMIT_TODAY tells the next one whether the branch had a commit
   # today (UTC), so a quiet day costs no build.
   check_commits:
@@ -269,12 +278,26 @@ workflows:
                 fi
                 make example-ios-release
 
-  # Firebase App Distribution of the signed example apps to the tester groups, only when the build publishes
-  # (RELEASE_PUBLISH=true). The service account key comes from the secret and lives outside the source tree.
+  # Firebase App Distribution of the signed example apps to the tester groups of the React Native project, or to the
+  # groups in FIREBASE_GROUPS when the build is started with that env var (it must not be defined in this file: an
+  # app env here would override the value given at build start). The upload runs when EXAMPLE_DISTRIBUTE is true:
+  # example_app_distribution sets it, release takes it from RELEASE_PUBLISH, so a release dry run skips it. The
+  # service account key comes from the secret and lives outside the source tree.
   _example_firebase:
     steps:
       - script@1:
-          run_if: '{{enveq "RELEASE_PUBLISH" "true"}}'
+          title: Decide whether and to whom the apps are uploaded
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                upload="${EXAMPLE_DISTRIBUTE:-${RELEASE_PUBLISH:-false}}"
+                groups="${FIREBASE_GROUPS:-bloomreach-pm, bloomreach-qa, bloomreach-qa-team-distribution-group}"
+                echo "EXAMPLE_DISTRIBUTE=$upload FIREBASE_GROUPS=$groups"
+                envman add --key EXAMPLE_DISTRIBUTE --value "$upload"
+                envman add --key FIREBASE_GROUPS --value "$groups"
+      - script@1:
+          run_if: '{{enveq "EXAMPLE_DISTRIBUTE" "true"}}'
           title: Firebase service account from the secret
           inputs:
             - content: |-
@@ -283,23 +306,23 @@ workflows:
                 umask 077
                 printf '%s' "$SERVICE_ACCOUNT_KEY" > "$HOME/firebase-service-account.json"
       - firebase-app-distribution@0:
-          run_if: '{{enveq "RELEASE_PUBLISH" "true"}}'
+          run_if: '{{enveq "EXAMPLE_DISTRIBUTE" "true"}}'
           title: Firebase App Distribution, Android
           inputs:
             - app: $FIREBASE_ANDROID_APP_ID
             - app_path: $BITRISE_SOURCE_DIR/artifacts/example/com.exponea.sdk.example-Signed.apk
-            - groups: bloomreach-pm, bloomreach-qa, bloomreach-qa-team-distribution-group
+            - groups: $FIREBASE_GROUPS
             - service_credentials_file: $HOME/firebase-service-account.json
       - firebase-app-distribution@0:
-          run_if: '{{enveq "RELEASE_PUBLISH" "true"}}'
+          run_if: '{{enveq "EXAMPLE_DISTRIBUTE" "true"}}'
           title: Firebase App Distribution, iOS
           inputs:
             - app: $FIREBASE_IOS_APP_ID
             - app_path: $BITRISE_SOURCE_DIR/artifacts/example/ExampleApp.ipa
-            - groups: bloomreach-pm, bloomreach-qa, bloomreach-qa-team-distribution-group
+            - groups: $FIREBASE_GROUPS
             - service_credentials_file: $HOME/firebase-service-account.json
       - script@1:
-          run_if: '{{enveq "RELEASE_PUBLISH" "true"}}'
+          run_if: '{{enveq "EXAMPLE_DISTRIBUTE" "true"}}'
           is_always_run: true
           title: Remove the Firebase service account file
           inputs:

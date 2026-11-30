@@ -179,7 +179,8 @@ other mobile SDKs; the Bitrise `release` workflow does the rest.
    syncs to the sandbox). After the GitHub release, `make example-android-release example-ios-release` build the
    signed example apps (build artifacts) and, with `RELEASE_PUBLISH=true`, upload them to Firebase App Distribution
    for the groups bloomreach-pm, bloomreach-qa and bloomreach-qa-team-distribution-group; a failure there fails the
-   build but does not undo the release.
+   build but does not undo the release. The workflow `example_app_distribution` makes the same upload outside a
+   release (see CI), so the upload can be tried before the first release.
 5. Secrets on Bitrise, the same as in the React Native project. `GITHUB_TOKEN` is a token of the release bot
    (`mobile-sdk-bot`) that pushes to the public repository (`workflow` scope, the mirror also pushes
    `.github/workflows`) and creates the GitHub release there. The private side needs no secret: `GIT_HTTP_PASSWORD` is
@@ -211,7 +212,7 @@ green local run is a green CI run, and the same file runs on a developer Mac wit
 
 ```sh
 make ci                        # the primary workflow: make setup, lint, test, example-android, example-ios
-make ci WORKFLOW=test          # one workflow: lint | test | example_apps | example_app_builds | check_commits | release
+make ci WORKFLOW=test          # one workflow: lint | test | example_apps | example_app_builds | example_app_distribution | check_commits | release
 make ci-validate               # check bitrise.yml after editing it
 ```
 
@@ -226,6 +227,7 @@ Workflows:
 | `primary` | `make setup lint test example-android example-ios` | every pull request, pushes to `develop` and `master` |
 | `lint`, `test`, `example_apps` | one part of `primary` | manual |
 | `example_app_builds` | `make setup example-android-release example-ios-release`: the signed example apps as build artifacts | manual, and nightly through the pipeline |
+| `example_app_distribution` | `example_app_builds` plus Firebase App Distribution of both apps to the tester groups bloomreach-pm, bloomreach-qa and bloomreach-qa-team-distribution-group, or to the groups in the env var `FIREBASE_GROUPS` when the build is started with it (a trial upload to one group), outside a release, like `publish_example_app_build_to_firebase` in the React Native project | manual |
 | `example_app_nightly_builds` (pipeline) | `check_commits`, then `example_app_builds` when `develop` had a commit that day. The test-hub UI suites install the artifacts of the latest `example_app_builds` build of `develop`, as for the other SDKs | scheduled build on bitrise.io, nightly on `develop` |
 | `release` | `make setup release-check lint test pack`, then `make release-tag release-mirror publish release-github` (a dry run unless the build is started with `RELEASE_PUBLISH=true`), then `make example-android-release example-ios-release` and their Firebase App Distribution (only when publishing) | manual, on `master` |
 
