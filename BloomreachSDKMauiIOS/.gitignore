@@ -1,5 +1,4 @@
 /build/
 /frameworks/
 /Pods/
-/BloomreachSDKMauiIOS.xcodeproj/xcuserdata/
-/BloomreachSDKMauiIOS.xcodeproj/xcuserdata/*
+xcuserdata/
