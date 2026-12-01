@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Builds the example app the way the UI test suites (test-hub) and CI consume it.
+# Builds the example app the way the UI test suites and CI consume it.
 #   android: APK with the assemblies embedded (the suites wipe app data with `pm clear`, which would delete
 #            fast-deployed assemblies); output ExampleApp/bin/<Config>/net10.0-android/com.exponea.sdk.example-Signed.apk
 #   ios:     simulator build (arm64), no signing; output ExampleApp/bin/<Config>/net10.0-ios/iossimulator-arm64/ExampleApp.app
 #            --device builds for a device instead (needs an Apple Development identity and provisioning profile)
 #
 # Usage: scripts/build-example.sh <android|ios> [-c Debug|Release] [--device]
-# The artefact path is printed last; with BITRISE_DEPLOY_DIR set, the artefact is copied there as well.
+# The artefact path is printed last; with CI_ARTIFACTS_DIR set, the artefact is copied there as well (CI).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . scripts/env.sh
@@ -51,12 +51,12 @@ case "$PLATFORM" in
 esac
 
 [ -e "$ARTEFACT" ] || { echo "build finished but $ARTEFACT is missing" >&2; exit 1; }
-if [ -n "${BITRISE_DEPLOY_DIR:-}" ]; then
-  mkdir -p "$BITRISE_DEPLOY_DIR"
+if [ -n "${CI_ARTIFACTS_DIR:-}" ]; then
+  mkdir -p "$CI_ARTIFACTS_DIR"
   if [ -d "$ARTEFACT" ]; then
-    (cd "$(dirname "$ARTEFACT")" && zip -qry "$BITRISE_DEPLOY_DIR/$(basename "$ARTEFACT").zip" "$(basename "$ARTEFACT")")
+    (cd "$(dirname "$ARTEFACT")" && zip -qry "$CI_ARTIFACTS_DIR/$(basename "$ARTEFACT").zip" "$(basename "$ARTEFACT")")
   else
-    cp "$ARTEFACT" "$BITRISE_DEPLOY_DIR/"
+    cp "$ARTEFACT" "$CI_ARTIFACTS_DIR/"
   fi
 fi
 echo "$ARTEFACT"

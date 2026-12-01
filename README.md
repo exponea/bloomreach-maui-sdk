@@ -20,7 +20,7 @@ Bloomreach SDK for multi-platform App UI (.NET MAUI) requires .NET 10 (`net10.0-
   * Android 6.0 (API 23) or higher
   * iOS 15.0 or higher
 
-See [Initial SDK setup](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup) for the full setup, and [CONTRIBUTING.md](./CONTRIBUTING.md) to build, test and release the SDK itself.
+See [Initial SDK setup](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup) for the full setup, and [CONTRIBUTING.md](./CONTRIBUTING.md) to build and test the SDK itself.
 
 ## Documentation
 

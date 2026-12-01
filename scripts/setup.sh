@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Installs or verifies the toolchain for the SDK and the example app. Re-runnable; CI runs it too (the Bitrise workflows),
+# Installs or verifies the toolchain for the SDK and the example app. Re-runnable; CI runs it too,
 # so a developer Mac and a build machine end up with the same versions:
 #   - .NET SDK: the exact version pinned in global.json, user-local in DOTNET_ROOT (default ~/.dotnet, no sudo),
 #     through Microsoft's official dotnet-install script
 #   - .NET workloads maui-android and maui-ios from the workload set pinned in global.json (workloadVersion)
 #   - Android SDK: the platform the Kotlin wrapper compiles against and the build-tools the .NET Android SDK
 #     expects, installed with sdkmanager when missing
-#   - checks Xcode and a JDK 17+; installs SwiftLint and the Bitrise CLI with Homebrew when missing
+#   - checks Xcode and a JDK 17+; installs SwiftLint with Homebrew when missing
 #
 # Usage: scripts/setup.sh [--check]
 #   --check   only report what is missing, install nothing (exit 1 when something is missing)
@@ -124,15 +124,6 @@ elif [ "$CHECK" = 0 ] && command -v brew >/dev/null 2>&1; then
   brew install swiftlint >/dev/null && ok "swiftlint $(swiftlint version) installed"
 else
   warn "swiftlint not installed (brew install swiftlint)"
-fi
-
-echo "== Bitrise CLI (make ci runs the Bitrise workflows locally)"
-if command -v bitrise >/dev/null 2>&1; then
-  ok "bitrise $(bitrise --version 2>/dev/null | head -1)"
-elif [ "$CHECK" = 0 ] && command -v brew >/dev/null 2>&1; then
-  brew install bitrise >/dev/null && ok "bitrise $(bitrise --version 2>/dev/null | head -1) installed"
-else
-  warn "bitrise CLI not installed (brew install bitrise); make ci is unavailable"
 fi
 
 echo

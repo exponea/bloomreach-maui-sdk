@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lints the three code bases, the same checks as the Lint GitHub workflow and the Bitrise lint workflow:
+# Lints the three code bases, the same checks as the lint job on CI:
 #   C#      dotnet format (whitespace, every .cs file) and a warnings-as-errors build of the shared SDK code and tests
 #           (Roslyn analyzers + .editorconfig code style, see Directory.Build.props)
 #   Kotlin  ktlint through Gradle (BloomreachSDKMauiAndroid)

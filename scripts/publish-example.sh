@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds the example app for testers (Firebase App Distribution, Bitrise artifacts): a signed Release APK (Google
+# Builds the example app for testers (the CI build artifacts and app distribution): a signed Release APK (Google
 # services; Huawei push is compile-time off, see ExampleApp.csproj) or a signed Release IPA with both notification
 # extensions. The version shown on the device is "<SDK version> MAUI" (BloomreachSdkVersion in Directory.Build.props,
-# SDK_VERSION overrides it) and the build number is BUILD_NUMBER (default BITRISE_BUILD_NUMBER, else 1).
+# SDK_VERSION overrides it) and the build number is BUILD_NUMBER (the CI build number; default 1).
 #
 # Usage: scripts/publish-example.sh <android|ios>
 #   android  signs with the demo key of the Bloomreach example apps (ExampleApp/Platforms/Android/Exponea.jks) unless
@@ -11,7 +11,7 @@
 #   ios      signs with the identity EXAMPLE_IOS_CODESIGN_KEY (default "Apple Development") and the provisioning profiles
 #            EXAMPLE_IOS_PROFILE_APP, EXAMPLE_IOS_PROFILE_SERVICE and EXAMPLE_IOS_PROFILE_CONTENT (names or UUIDs; default:
 #            automatic provisioning with your own identity); output artifacts/example/ExampleApp.ipa
-# With BITRISE_DEPLOY_DIR set, the artefact is copied there as well.
+# With CI_ARTIFACTS_DIR set, the artefact is copied there as well (CI).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . scripts/env.sh
@@ -24,7 +24,7 @@ esac
 
 VERSION="${SDK_VERSION:-$(sed -nE 's/.*<BloomreachSdkVersion>([0-9]+\.[0-9]+\.[0-9]+)<\/BloomreachSdkVersion>.*/\1/p' Directory.Build.props | head -1)}"
 [ -n "$VERSION" ] || { echo "BloomreachSdkVersion not found in Directory.Build.props" >&2; exit 1; }
-BUILD_NUMBER="${BUILD_NUMBER:-${BITRISE_BUILD_NUMBER:-1}}"
+BUILD_NUMBER="${BUILD_NUMBER:-1}"
 DISPLAY_VERSION="$VERSION MAUI"
 OUT="$PWD/artifacts/example"
 mkdir -p "$OUT"
@@ -55,8 +55,8 @@ esac
 
 [ -f "$ARTEFACT" ] || { echo "publish finished but $ARTEFACT is missing" >&2; exit 1; }
 cp "$ARTEFACT" "$OUT/"
-if [ -n "${BITRISE_DEPLOY_DIR:-}" ]; then
-  mkdir -p "$BITRISE_DEPLOY_DIR"
-  cp "$ARTEFACT" "$BITRISE_DEPLOY_DIR/"
+if [ -n "${CI_ARTIFACTS_DIR:-}" ]; then
+  mkdir -p "$CI_ARTIFACTS_DIR"
+  cp "$ARTEFACT" "$CI_ARTIFACTS_DIR/"
 fi
 echo "$OUT/$(basename "$ARTEFACT")"

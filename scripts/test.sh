@@ -4,8 +4,8 @@
 #   android  Kotlin wrapper tests (JUnit + Robolectric) in BloomreachSDKMauiAndroid
 #   ios      Swift wrapper tests (XCTest/Quick) in BloomreachSDKMauiIOS on a simulator (IOS_SIMULATOR, default: first
 #            available iPhone of the newest iOS runtime, picked by UDID)
-# Under the Bitrise CLI (`make ci`) the JUnit and xcresult reports are also handed to the Test Reports
-# add-on through BITRISE_TEST_RESULT_DIR, and artifacts/test-results is zipped into BITRISE_DEPLOY_DIR.
+# On CI the JUnit and xcresult reports are also copied to CI_TEST_RESULTS_DIR (the test reports of the build) and
+# artifacts/test-results is zipped into CI_ARTIFACTS_DIR (the build artifacts).
 #
 # Usage: scripts/test.sh [dotnet|android|ios|all]   (default: all)
 set -euo pipefail
@@ -17,8 +17,8 @@ RESULTS="$PWD/artifacts/test-results"
 mkdir -p "$RESULTS"
 
 export_report() {  # <name> <file or directory>...: one Test Reports entry (JUnit XML files or an .xcresult bundle)
-  [ -n "${BITRISE_TEST_RESULT_DIR:-}" ] || return 0
-  local dir="$BITRISE_TEST_RESULT_DIR/$1"
+  [ -n "${CI_TEST_RESULTS_DIR:-}" ] || return 0
+  local dir="$CI_TEST_RESULTS_DIR/$1"
   shift
   rm -rf "$dir" && mkdir -p "$dir"
   cp -R "$@" "$dir/"
@@ -77,10 +77,10 @@ test_ios() {
 }
 
 deploy_results() {
-  [ -n "${BITRISE_DEPLOY_DIR:-}" ] || return 0
-  mkdir -p "$BITRISE_DEPLOY_DIR"
-  rm -f "$BITRISE_DEPLOY_DIR/test-results.zip"
-  (cd "$(dirname "$RESULTS")" && zip -qry "$BITRISE_DEPLOY_DIR/test-results.zip" "$(basename "$RESULTS")")
+  [ -n "${CI_ARTIFACTS_DIR:-}" ] || return 0
+  mkdir -p "$CI_ARTIFACTS_DIR"
+  rm -f "$CI_ARTIFACTS_DIR/test-results.zip"
+  (cd "$(dirname "$RESULTS")" && zip -qry "$CI_ARTIFACTS_DIR/test-results.zip" "$(basename "$RESULTS")")
 }
 trap deploy_results EXIT
 

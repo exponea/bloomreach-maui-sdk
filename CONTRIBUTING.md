@@ -22,11 +22,11 @@ Run `make help` for the list.
 ## Setup
 
 Prerequisites: macOS with Xcode (the iOS wrapper and binding need it), a JDK 17 or newer, the Android SDK with its
-command-line tools (`sdkmanager`) and Homebrew for SwiftLint and the Bitrise CLI. Then:
+command-line tools (`sdkmanager`) and Homebrew for SwiftLint. Then:
 
 ```sh
 make setup     # installs the .NET SDK and the workload set pinned in global.json into ~/.dotnet, the Android
-               # platform and build-tools the build needs, SwiftLint and the Bitrise CLI; checks Xcode and the JDK
+               # platform and build-tools the build needs and SwiftLint; checks Xcode and the JDK
 make check     # the same checks without installing anything
 ```
 
@@ -55,10 +55,10 @@ make example-android-release   # signed Release APK for testers: artifacts/examp
 make example-ios-release       # signed Release IPA for testers: artifacts/example/ExampleApp.ipa
 ```
 
-The two `-release` targets (`scripts/publish-example.sh`) build what testers get through Firebase App Distribution:
-version "<SDK version> MAUI", build number `BUILD_NUMBER` (the Bitrise build number on CI). Android is signed with
-the demo key `ExampleApp/Platforms/Android/Exponea.jks` the Bloomreach example apps share (every build, so the app
-links of the example apps host verify and Firebase knows the certificate). iOS is signed with your own
+The two `-release` targets (`scripts/publish-example.sh`) build what testers get: version "<SDK version> MAUI",
+build number `BUILD_NUMBER` (the build number on CI, default 1). Android is signed with the demo key
+`ExampleApp/Platforms/Android/Exponea.jks` the Bloomreach example apps share (every build, so the app links of the
+example apps host verify and the push setup of the demo project matches). iOS is signed with your own
 `Apple Development` identity and automatic provisioning unless `EXAMPLE_IOS_PROFILE_APP`, `EXAMPLE_IOS_PROFILE_SERVICE`,
 `EXAMPLE_IOS_PROFILE_CONTENT` and `EXAMPLE_IOS_CODESIGN_KEY` name the provisioning profiles and the identity, as CI
 does with the profiles of the SDK team (`ExampleApp.csproj` and the two extension projects read them).
@@ -122,27 +122,15 @@ The Kotlin wrapper is linted with [ktlint](https://pinterest.github.io/ktlint/) 
 `.editorconfig`) through Gradle. The Swift wrapper is linted with [SwiftLint](https://github.com/realm/SwiftLint)
 (`BloomreachSDKMauiIOS/.swiftlint.yml`); its Xcode build runs it as well when `swiftlint` is installed.
 
-The `Lint` GitHub workflow (`.github/workflows/lint.yml`) and the Bitrise `lint` workflow run the same checks on
-pull requests and on `develop` / `master`.
+CI runs the same checks on every pull request and on `develop` / `master`.
 
 ## UI tests
 
-The example app exposes the automation IDs shared by all Bloomreach example apps
-(`ExampleApp/AutomationIds.cs`), so Bloomreach's mobile UI test suites (Appium + Robot Framework, repository
-`test-hub`) drive it like the native, Flutter and React Native example apps. The suites are not part of this
-repository; with a checkout that contains the MAUI runner (`local_runners/maui`):
-
-```sh
-export TEST_HUB_DIR=/path/to/test-hub       # default: ../test-hub
-make testhub-android ARGS="--smoke"         # tests tagged smoke-quick on the emulator ANDROID_DEVICE_NAME (default emulator-5554)
-make testhub-ios ARGS="--smoke"             # on the simulator IOS_UDID
-make testhub-android                        # the full suite; ARGS="--skip-build" reuses the last build
-```
-
-The runner builds the example app with `dotnet build` (the same way as `make example-*`), starts Appium when
-port 4723 is free, and writes the reports to `results/<platform>-maui` in the test-hub checkout. Its README lists
-the prerequisites (Appium with the `uiautomator2` and `xcuitest` drivers, `uv`, `direnv`, a booted device and the
-`SDK_*` project variables).
+The example app exposes the automation IDs shared by all Bloomreach example apps (`ExampleApp/AutomationIds.cs`),
+so Bloomreach's cross-platform mobile UI test suites (Appium + Robot Framework) drive it like the native, Flutter and
+React Native example apps. The suites are not part of this repository; they build the app the same way as
+`make example-android` (assemblies embedded, as a wiped app data directory needs them) and `make example-ios`. Keep
+the IDs in `AutomationIds.cs` stable and give new controls an ID from the same catalogue.
 
 ## Release
 
@@ -151,26 +139,13 @@ Releases are made by the Bloomreach SDK team from `master`. The version is `Bloo
 `BloomreachSDKMauiIOS/BloomreachSDKMauiIOS/BloomreachSdkIOS.swift`; the release notes are the newest block of
 `Documentation/release-notes.md` and `PackageReleaseNotes` in `BloomreachSDK/BloomreachSDK.csproj` (shown on
 NuGet.org). A change merged into `develop` adds its notes under the `#### Unreleased` heading of the next version.
-`make release-check` verifies the version copies and the release notes; it and the `make release-*` and
-`make publish` targets are dry runs unless `RELEASE_PUBLISH=true`, so they run on a developer Mac without effect.
+`make pack` builds the NuGet packages into `artifacts/nuget` and `make publish` pushes them to NuGet.org (needs
+`NUGET_API_KEY`; `scripts/publish-nuget.sh --dry-run` only lists them). The tag, the mirror to the public repository
+and the GitHub release are made by the team's release tooling outside this repository.
 
 ## CI
 
-Bitrise builds every pull request and every push to `develop` and `master` with the same `make` targets as this
-guide (`make setup lint test example-android example-ios`), so a green local run is a green CI run. The Bitrise
-configuration is kept on bitrise.io, not in this repository. The SDK team runs its workflows locally with the Bitrise
-CLI (installed by `make setup`) from a copy of that configuration:
-
-```sh
-make ci-download               # fetch the configuration into BITRISE_CONFIG (BITRISE_TOKEN, BITRISE_APP_SLUG)
-make ci                        # run the primary workflow from it; WORKFLOW=<name> selects another one
-make ci-validate               # check a local copy before uploading it
-make ci-diff                   # compare the local copy with bitrise.io; make ci-upload makes it the live one
-```
-
-`BITRISE_CONFIG` names the local copy: by default `../ci/maui-sdk/bitrise.yml` when that file exists next to the
-checkout (the SDK team's workspace keeps the versioned copy there), otherwise the git-ignored `.bitrise/bitrise.yml`.
-
-The steps that only exist on bitrise.io (clone, caches, artifact upload) are gated with `run_if: .IsCI`, so the local
-run executes exactly the steps of a CI build minus those. The `Lint` GitHub workflow runs the same linters without the
-native builds.
+CI builds every pull request and every push to `develop` and `master` with the same `make` targets as this guide
+(`make setup lint test example-android example-ios`), so a green local run is a green CI run. The CI configuration is
+not part of this repository; the steps it runs are all `make` targets, and the scripts read `CI_ARTIFACTS_DIR`,
+`CI_TEST_RESULTS_DIR` and `BUILD_NUMBER` when CI sets them (artifacts, test reports and the build number).
