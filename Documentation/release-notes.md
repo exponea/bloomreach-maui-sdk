@@ -1,9 +1,12 @@
 ---
-title: Release notes
-excerpt: Exponea MAUI SDK release notes
+title: Release notes for MAUI SDK
 slug: maui-sdk-release-notes
-categorySlug: integrations
-parentDocSlug: maui-sdk
+category:
+  uri: /branches/2/categories/guides/Developers
+parent:
+  uri: maui-sdk
+content:
+  excerpt: Exponea MAUI SDK release notes
 ---
 
 ## Release Notes
@@ -13,9 +16,9 @@ parentDocSlug: maui-sdk
 * Breaking changes
   * Requires .NET 10 or later: target `net10.0-android` and `net10.0-ios`. .NET 6/7/8/9 are no longer supported.
   * Minimum Android version is 6.0 (API 23), required by current AndroidX libraries. Minimum iOS version is 15.0.
-  * Native SDKs updated to Bloomreach Android SDK 5.5.0 and iOS SDK 5.1.0.
+  * Native SDKs updated to {user.br} Android SDK 5.5.0 and iOS SDK 5.1.0.
   * Default session timeout is now 60 seconds on both platforms (previously 20 seconds on Android and 6 seconds on iOS). Set `SessionTimeout` to keep the previous behavior.
-  * iOS: starting with iOS 27, apps must adopt the UIScene lifecycle. Universal links are delivered to the scene delegate; see [App Links](https://documentation.bloomreach.com/engagement/docs/maui-sdk-app-links).
+  * iOS: starting with iOS 27, apps must adopt the UIScene lifecycle. Universal links are delivered to the scene delegate; see [App Links](https://documentation.bloomreach.com/engagement/docs/maui-sdk-links).
   * iOS: `AutomaticPushNotification` no longer enables native push swizzling. Your `AppDelegate` must call `HandlePushNotificationOpened` and `HandlePushToken` (as the documentation always described); previously push opens were tracked twice. The option still controls automatic push handling on Android.
   * Opened push callbacks (`SetOpenedPushCallback`) receive the same `NotificationAction` on both platforms: `ActionType` is `app`, `deeplink` or `web`, with `Url` and the push `Attributes`. `ActionName` and `Url` are nullable.
   * Received push callbacks (`SetReceivedPushCallback`) keep non-string payload values instead of failing.
@@ -27,9 +30,9 @@ parentDocSlug: maui-sdk
   * `StopIntegration` stops the SDK and deletes its local data; `ClearLocalCustomerData` deletes local customer data while the SDK is not running.
   * Real-time segments: `GetSegments` and `RegisterSegmentationDataCallback`/`UnregisterSegmentationDataCallback`.
   * `RegisterLoggerCallback`/`UnregisterLoggerCallback` forward native SDK log entries to your app on both platforms.
-  * Event streams (Data Hub): `Configuration.ForStream`, SDK auth tokens via `Customer.WithSdkAuthToken` and `SetSdkAuthToken`, and `SetSdkAuthErrorCallback` to refresh tokens.
+  * Event streams ({user.dh}): `Configuration.ForStream`, SDK auth tokens via `Customer.WithSdkAuthToken` and `SetSdkAuthToken`, and `SetSdkAuthErrorCallback` to refresh tokens.
   * In-app content blocks: `InAppContentBlockPlaceholder` view with callbacks and tracking, and `InAppContentBlockCarousel` that rotates through all content blocks of a placeholder.
-  * `BloomreachSDK.InAppContentBlocks` runtime controller to prefetch, query and invalidate in-app content blocks.
+  * `Bloomreach.BloomreachSDK.InAppContentBlocks` runtime controller to prefetch, query and invalidate in-app content blocks.
   * In-app content block actions report a new `Unknown` action type for unrecognized actions.
   * `SetInAppMessageCallback` with `InAppMessageCallback` reports shown messages, clicks, closes and errors; `RemoveInAppMessageCallback` restores the default behavior. `TrackInAppMessageClose` accepts the close button text.
   * `Configure` accepts an optional `Customer` to identify the customer (and set the initial SDK auth token for event streams) at initialization.
@@ -60,14 +63,14 @@ parentDocSlug: maui-sdk
 2. Set `SupportedOSPlatformVersion` to at least `23.0` for Android and `15.0` for iOS.
 3. iOS: add a `UIApplicationSceneManifest` and a `SceneDelegate`, and move universal link handling from `AppDelegate` to the scene delegate.
 4. If you relied on the old session timeout, set `SessionTimeout` explicitly in your `Configuration`.
-5. iOS: make sure your `AppDelegate` calls `BloomreachSDK.HandlePushNotificationOpened` and `BloomreachSDK.HandlePushToken`; the SDK no longer swizzles the push delegate.
+5. iOS: make sure your `AppDelegate` calls `Bloomreach.BloomreachSDK.HandlePushNotificationOpened` and `Bloomreach.BloomreachSDK.HandlePushToken`; the SDK no longer swizzles the push delegate.
 6. Replace `SetInAppMessageActionCallback` with `SetInAppMessageCallback` and an `InAppMessageCallback` subclass.
 7. If your opened push callback compared `ActionType` with iOS values such as `browser`, use `web` instead.
 
 ## Release Notes for 1.0.0
-#### October 2, 2023 
+#### October 2, 2023
 * Features
-  * App Inbox support added 
+  * App Inbox support added
   * Fetch Consents and Recommendations support added
 
 ## Release Notes for 0.2.0

@@ -1,14 +1,17 @@
 ---
-title: Fetch data
-excerpt: Fetch data from Bloomreach Engagement using the MAUI SDK
+title: Fetch data for MAUI SDK
 slug: maui-sdk-fetch-data
-categorySlug: integrations
-parentDocSlug: maui-sdk
+category:
+  uri: /branches/2/categories/guides/Developers
+parent:
+  uri: maui-sdk
+content:
+  excerpt: Fetch data from Bloomreach Marketing using the MAUI SDK
 ---
 
 ## Fetch recommendations
 
-Use the `FetchRecommendation` method to get personalized recommendations for the current customer from an Engagement [recommendation model](https://documentation.bloomreach.com/engagement/docs/recommendations).
+Use the `FetchRecommendation` method to get personalized recommendations for the current customer from an {user.mkg} [recommendation model](https://documentation.bloomreach.com/engagement/docs/recommendations).
 
 The method returns a list of `CustomerRecommendation` objects containing the recommendation engine data and recommended item IDs.
 
@@ -80,7 +83,7 @@ var consents = await Bloomreach.BloomreachSDK.FetchConsents();
 
 | Name                | Type | Description |
 | --------------------| -------------------------- | ----------- |
-| CreatedFromCRM      | bool | Manually created from the web application. |
+| CreatedFromCrm      | bool | Manually created from the web application. |
 | Imported            | bool | Imported from the importing wizard. |
 | FromConsentPage     | bool | Tracked from the consent page. |
 | PrivateApi          | bool | API which uses basic authentication. |
@@ -89,19 +92,19 @@ var consents = await Bloomreach.BloomreachSDK.FetchConsents();
 
 ## Fetch customer segments
 
-Use real-time segments to personalize your app's content. The SDK returns the segments the current customer belongs to for an exposing category (for example `discovery`, `merchandising` or `content`) configured in Engagement.
+Use real-time segments to personalize your app's content. The SDK returns the segments the current customer belongs to for an exposing category (for example `discovery`, `merchandising` or `content`) configured in {user.mkg}.
 
 ### Get segments once
 
 ```csharp
-List<Segment> segments = await BloomreachSDK.GetSegments("discovery");
+List<Segment> segments = await Bloomreach.BloomreachSDK.GetSegments("discovery");
 foreach (var segment in segments)
 {
     Console.WriteLine($"{segment.Id} in segmentation {segment.SegmentationId}");
 }
 ```
 
-Pass `force: true` to always fetch from the platform instead of using the SDK's cache. The task returns an empty list if the SDK is not configured.
+Pass `force: true` to always fetch from the platform instead of using the SDK's cache. Without it, the SDK fetches the segments only if its cache is empty, belongs to a previous customer, or is older than 5 seconds. The task returns an empty list if the SDK is not configured.
 
 ### Observe segment changes
 
@@ -113,19 +116,37 @@ var callback = new SegmentationDataCallback(
     includeFirstLoad: true, // also deliver the segments loaded at registration
     onNewData: segments => UpdateRecommendations(segments)
 );
-BloomreachSDK.RegisterSegmentationDataCallback(callback);
+Bloomreach.BloomreachSDK.RegisterSegmentationDataCallback(callback);
 
 // When you no longer need updates:
-BloomreachSDK.UnregisterSegmentationDataCallback(callback);
+Bloomreach.BloomreachSDK.UnregisterSegmentationDataCallback(callback);
 ```
 
 You can register several callbacks, also for the same category. The callback may be called on a background thread; switch to the main thread (for example with `MainThread.BeginInvokeOnMainThread`) before updating UI. Callbacks are removed when you call `StopIntegration`.
+
+The SDK reloads the segments in the following cases:
+
+- You register a callback while the SDK is configured.
+- You configure the SDK while a callback registered with `includeFirstLoad: true` exists.
+- An event is tracked, including the customer properties that `IdentifyCustomer` tracks.
+  - **Android:** after the event has been uploaded.
+  - **iOS:** only in `FlushMode.Immediate`.
+
+The SDK waits 5 seconds after a trigger before it reloads, so that events tracked in quick succession lead to one request. After a reload, it notifies the callbacks whose category changed. A callback registered with `includeFirstLoad: true` also receives the result of its first reload when nothing changed.
+
+> ❗️ Use immediate flushing
+>
+> Segments are calculated from the events uploaded to {user.mkg}. To get accurate results, keep the [flushing mode](https://documentation.bloomreach.com/engagement/docs/maui-sdk-data-flushing#flushing-modes) `FlushMode.Immediate` (the default).
 
 ### Segment
 
 | Name             | Type   | Description |
 | ---------------- | ------ | ----------- |
-| `Id`             | string | ID of the segment. |
-| `SegmentationId` | string | ID of the segmentation the segment belongs to. |
+| `Id`             | string? | ID of the segment. |
+| `SegmentationId` | string? | ID of the segmentation the segment belongs to. |
 
 `Segment` is a `Dictionary<string, string>`, so any additional values returned by the platform are available by key.
+
+### Troubleshooting
+
+The SDK logs the segmentation process with the prefix `Segments:`, for example when it skips a reload because no callback is registered or when a fetch fails. Set the [log level](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#log-level) to `Verbose` to see all of these messages. Supporting processes, such as HTTP communication, log without this prefix.

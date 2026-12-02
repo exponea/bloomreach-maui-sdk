@@ -1,9 +1,12 @@
 ---
-title: Configuration
-excerpt: Full configuration reference for the MAUI SDK
+title: Configuration for MAUI SDK
 slug: maui-sdk-configuration
-categorySlug: integrations
-parentDocSlug: maui-sdk-setup
+category:
+  uri: /branches/2/categories/guides/Developers
+parent:
+  uri: maui-sdk-setup
+content:
+  excerpt: Full configuration reference for the MAUI SDK
 ---
 
 This page provides an overview of all configuration parameters for the SDK. In addition to the universal parameters, there are Android-specific and iOS-specific parameters.
@@ -17,29 +20,35 @@ This page provides an overview of all configuration parameters for the SDK. In a
 The following parameters are specified in a `Configuration` object. Refer to [BloomreachSDK/Lib/Models/Configuration.cs](https://github.com/exponea/bloomreach-maui-sdk/blob/main/BloomreachSDK/Lib/Models/Configuration.cs) for the complete definition.
 
 * `ProjectToken` **(required)**
-   * Your project token. You can find this in the Engagement web app under `Project settings` > `Access management` > `API`.
+   * Your project token. You can find this in the {user.mkg} web app under `Project settings` > `Access management` > `API`.
 
 * `Authorization` **(required)**
-   * Your Engagement API key.
-   * The token must be an Engagement **public** key. See [Mobile SDKs API Access Management](https://documentation.bloomreach.com/engagement/docs/mobile-sdks-api-access-management) for details.
-   * For more information, refer to [Exponea API documentation](https://docs.exponea.com/reference#access-keys).
+   * Your {user.mkg} API key.
+   * The token must be an {user.mkg} **public** key. See [Mobile SDKs API Access Management](https://documentation.bloomreach.com/engagement/docs/mobile-sdks-api-access-management) for details.
+   * For more information, see [API authentication](https://documentation.bloomreach.com/engagement/reference/authentication#public-api-access).
 
 * `BaseUrl`
-  * Your API base URL which can be found in the Engagement web app under `Project settings` > `Access management` > `API`.
+  * Your API base URL which can be found in the {user.mkg} web app under `Project settings` > `Access management` > `API`.
   * Default value `https://api.exponea.com`.
   * If you have a custom base URL, you must set this property.
 
+* `StreamId`
+  * ID of the event stream ({user.dh}) to send data to instead of an {user.mkg} project. Create the configuration with `Configuration.ForStream("your-stream-id")`.
+  * When it's set, the SDK ignores `ProjectToken`, `Authorization`, `ProjectRouteMap` and `AdvancedAuthEnabled`.
+  * See [Event streams and SDK auth tokens](https://documentation.bloomreach.com/engagement/docs/maui-sdk-authorization#event-streams-and-sdk-auth-tokens) for details.
+
 * `ProjectRouteMap`
-  * If you need to track some events to a different Engagement project, you can define a mapping between event types and Engagement projects.
+  * If you need to track some events to a different {user.mkg} project, you can define a mapping between event types and {user.mkg} projects.
   * An event is always tracked to the default project and any projects it is mapped to.
   * Refer to [Project Mapping](https://documentation.bloomreach.com/engagement/docs/maui-sdk-project-mapping) for details.
-  
+
 * `DefaultProperties`
   * A list of properties to include in all tracking events.
-  * You can change these properties at runtime by calling `BloomreachSDK.SetDefaultProperties`.
+  * You can change these properties at runtime by calling `Bloomreach.BloomreachSDK.SetDefaultProperties`.
 
 * `AllowDefaultCustomerProperties`
-  * If true, default properties are also applied to 'identifyCustomer' events.
+  * If `true`, default properties are also applied to the customer properties tracked by `IdentifyCustomer`.
+  * Default value: `true`
 
 * `AutomaticSessionTracking`
   * Flag to control the automatic tracking of `session_start` and `session_end` events.
@@ -48,7 +57,7 @@ The following parameters are specified in a `Configuration` object. Refer to [Bl
 * `SessionTimeout`
   * The session is the actual time spent in the app. It starts when the app is launched and ends when the app goes into the background.
   * When the application goes into the background, the SDK doesn't track the end of the session right away but waits a bit for the user to come back before doing so. You can configure the timeout by setting this property.
-  * Read more about [Tracking Sessions](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking#session)
+  * Read more about [Tracking Sessions](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking#sessions)
   * Default value: `60` seconds. SDK 1.x defaulted to `20` seconds on Android and `6` seconds on iOS.
 
 * `ManualSessionAutoClose`
@@ -56,16 +65,16 @@ The following parameters are specified in a `Configuration` object. Refer to [Bl
   * Default value: `true`
 
 * `ApplicationId`
-  * Identifies your application when several apps send push notification tokens to the same Engagement project.
-  * Must match the application ID configured in Engagement. Use only lowercase letters, numbers, `-` and `.` (up to 50 characters).
+  * Identifies your application when several apps send push notification tokens to the same {user.mkg} project.
+  * Must match the application ID configured in {user.mkg}. Use only lowercase letters, numbers, `-` and `.` (up to 50 characters).
   * Default value: `default-application`
 
 * `RegenerateDeviceIdOnAnonymize`
-  * If `true`, calling `BloomreachSDK.Anonymize` also generates a new device ID.
+  * If `true`, calling `Bloomreach.BloomreachSDK.Anonymize` also generates a new device ID.
   * Default value: `false`
 
 * `TokenTrackFrequency`
-  * Indicates the frequency with which the SDK should track the push notification token to Engagement.
+  * Indicates the frequency with which the SDK should track the push notification token to {user.mkg}.
   * Default value: `TokenTrackFrequency.OnTokenChange`
   * Possible values:
     * `OnTokenChange` - tracks push token if it differs from a previously tracked one
@@ -75,18 +84,25 @@ The following parameters are specified in a `Configuration` object. Refer to [Bl
 * `MaxTries`
   * Controls how many times the SDK should attempt to flush an event before aborting. Useful for example in case the API is down or some other temporary error happens.
   * The SDK will consider the data to be flushed if this number is exceeded and delete the data from the queue.
-  * Default value: `10`
+  * Default value:
+    * **Android:** `10`
+    * **iOS:** `5`
 
 * `AdvancedAuthEnabled`
-  * If set, advanced authorization is used for communication with the Engagement APIs listed in [Customer Token Authorization](https://documentation.bloomreach.com/engagement/docs/maui-sdk-authorization#customer-token-authorization).
+  * If set, advanced authorization is used for communication with the {user.mkg} APIs listed in [Customer Token Authorization](https://documentation.bloomreach.com/engagement/docs/maui-sdk-authorization#customer-token-authorization).
   * Refer to the [authorization documentation](https://documentation.bloomreach.com/engagement/docs/maui-sdk-authorization) for details.
+  * Event stream integrations ignore this option.
+
+* `InAppContentBlockPlaceholdersAutoLoad`
+  * IDs of in-app content block placeholders whose content the SDK loads when it's configured, so that the placeholders display without delay.
+  * See [In-app content blocks](https://documentation.bloomreach.com/engagement/docs/maui-sdk-in-app-content-blocks) for prefetching placeholders at runtime.
 
 ### Android-specific configuration parameters
 
 The following parameters are specified in the same `Configuration` object but only applied on Android.
 
 * `AutomaticPushNotification`
-  * By default, the SDK will set up a Firebase service and try to process push notifications sent from the Engagement platform automatically. You can opt out by setting this to `false`.
+  * By default, the SDK will set up a Firebase service and try to process push notifications sent from the {user.mkg} platform automatically. You can opt out by setting this to `false`.
   * On iOS, this option has no effect: your `AppDelegate` passes push notifications to the SDK (see [iOS push notifications](https://documentation.bloomreach.com/engagement/docs/maui-sdk-push-ios)).
   * Default value: `true`
 
@@ -107,6 +123,15 @@ The following parameters are specified in the same `Configuration` object but on
   * Allows cookies in the web views that show in-app messages, in-app content blocks and App Inbox messages.
   * Default value: `false`
 
+* `HttpLoggingLevel`
+  * Level of logging of the SDK's HTTP requests and responses: `HttpLoggingLevel.NONE`, `BASIC`, `HEADERS` or `BODY`.
+  * Default value: `HttpLoggingLevel.BODY`
+
+* `CampaignTTL`
+  * Time in seconds for which the SDK keeps the data of a clicked campaign link and adds it to the next `session_start` event.
+  * You can change it at runtime with `Bloomreach.BloomreachSDK.SetCampaignTTL(TimeSpan)`.
+  * Default value: `10`
+
 * `PushChannelName`
   * Name of the channel to be created for the push notifications.
   * Only available for API level 26+. Refer to https://developer.android.com/training/notify-user/channels for details.
@@ -125,13 +150,14 @@ The following parameters are specified in the same `Configuration` object but on
 
 ### iOS-specific configuration parameters
 
-The following parameters are specified in the same `Configuration` object but only applied on iOS (`RequirePushAuthorization` also applies on Android, where it makes the SDK track the push token only after the user has granted the notification permission).
+The following parameters are specified in the same `Configuration` object but only applied on iOS.
 
 * `RequirePushAuthorization`
   * The SDK can check push notification authorization status ([Apple documentation](https://developer.apple.com/documentation/usernotifications/unnotificationsettings/1648391-authorizationstatus)) and only track the push token if the user is authorized to receive push notifications.
-  * When disabled, the SDK will automatically register for push notifications on app start and track the token to Engagement so your app can receive silent push notifications.
+  * When disabled, the SDK will automatically register for push notifications on app start and track the token to {user.mkg} so your app can receive silent push notifications.
   * When enabled, the SDK will automatically register for push notifications if the app is authorized to show push notifications to the user.
   * Unless you're only using silent notifications, keep the default value `true`.
+  * **Android:** This option has no effect. The SDK tracks the push token regardless of the notification permission.
 
 * `AppGroup`
   * App group used for communication between the main app and notification extensions. This is a required field for rich push notification setup.

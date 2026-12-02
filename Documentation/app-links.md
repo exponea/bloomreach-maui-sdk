@@ -1,12 +1,15 @@
 ---
-title: Links
-excerpt: Enable and track Android App Links and iOS Universal Links in your app using the MAUI SDK
+title: Links for MAUI SDK
 slug: maui-sdk-links
-categorySlug: integrations
-parentDocSlug: maui-sdk
+category:
+  uri: /branches/2/categories/guides/Developers
+parent:
+  uri: maui-sdk
+content:
+  excerpt: Enable and track Android App Links and iOS Universal Links in your app using the MAUI SDK
 ---
 
-Android App Links and iOS Universal Links allow the links you send through Engagement to open directly in your mobile application without any redirects that would hinder your users' experience.
+Android App Links and iOS Universal Links allow the links you send through {user.mkg} to open directly in your mobile application without any redirects that would hinder your users' experience.
 
 For details on how App Links and Universal Links work and how they can improve your users' experience, refer to the [Universal Links](https://documentation.bloomreach.com/engagement/docs/universal-link) section in the Campaigns documentation.
 
@@ -26,19 +29,31 @@ Since the `AndroidManifest.xml` file is auto-generated in Maui, you must make th
 
 It's important to set `AutoVerify = true` so that the Android system can check your Digital Asset Link JSON and automatically handle App Links.
 
+Also set `LaunchMode = LaunchMode.SingleTask`, as the example app does. With the `SingleTop` launch mode of the MAUI template, Android can start a second instance of your activity for a link instead of passing the link to the running one.
+
 Example:
 
 ```csharp
-    [Activity(Label = "MauiExample"]
-    [IntentFilter(new[] { Intent.ActionView },
-        Categories = new[] { Intent.CategoryDefault, Intent.CategoryBrowsable },
-        DataScheme = "https",
-        DataHost = "www.your-domain.name",
-        DataPathPattern = "/yourpath/.*",
-        AutoVerify = true
-    )]
-    public class MainActivity : MauiAppCompatActivity
-   ...
+using Android.App;
+using Android.Content;
+using Android.Content.PM;
+
+[Activity(
+    Theme = "@style/Maui.SplashTheme",
+    MainLauncher = true,
+    LaunchMode = LaunchMode.SingleTask,
+    ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
+[IntentFilter(new[] { Intent.ActionView },
+    Categories = new[] { Intent.CategoryDefault, Intent.CategoryBrowsable },
+    DataScheme = "https",
+    DataHost = "www.your-domain.name",
+    DataPathPattern = "/yourpath/.*",
+    AutoVerify = true
+)]
+public class MainActivity : MauiAppCompatActivity
+{
+    ...
+}
 ```
 
 #### Add Digital Asset Links JSON to your domain
@@ -68,24 +83,36 @@ Example:
 
 The SDK can automatically decide whether the Intent that opened your application is an App Link. All you need to do is call `Bloomreach.BloomreachSDK.HandleCampaignClick(new Uri(campaignUrl))`.
 
-To track session events with App Link parameters, call `HandleCampaignClick` **before** your `Activity`'s `onResume` method is called. Ideally, make the call in your `MainActivity`'s `OnCreate` method.
+To track session events with App Link parameters, call `HandleCampaignClick` **before** your `Activity`'s `OnResume` method is called. A link that starts your app arrives in your `MainActivity`'s `OnCreate` method. With the `SingleTask` launch mode, a link opened while your app runs arrives in `OnNewIntent`. Handle both, as the example app does in [`MainActivity.cs`](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/Platforms/Android/MainActivity.cs).
 
 Example:
 
 ```csharp
+using Android.Content;
+using Android.OS;
 
- public class MainActivity : MauiAppCompatActivity
+public class MainActivity : MauiAppCompatActivity
+{
+    protected override void OnCreate(Bundle? savedInstanceState)
     {
-        protected override void OnCreate(Bundle savedInstanceState)
+        base.OnCreate(savedInstanceState);
+        HandleLink(Intent);
+    }
+
+    protected override void OnNewIntent(Intent? intent)
+    {
+        base.OnNewIntent(intent);
+        HandleLink(intent);
+    }
+
+    private static void HandleLink(Intent? intent)
+    {
+        if (intent?.Action == Intent.ActionView && intent.Data?.ToString() is { } url)
         {
-            base.OnCreate(savedInstanceState);
-            var campaignUrl = Intent?.Data?.ToString();
-            if (campaignUrl != null)
-            {
-                Bloomreach.BloomreachSDK.HandleCampaignClick(new Uri(campaignUrl));
-            }
+            Bloomreach.BloomreachSDK.HandleCampaignClick(new Uri(url));
         }
     }
+}
 ```
 
 ## iOS
@@ -166,6 +193,9 @@ Declare a scene configuration in `Platforms/iOS/Info.plist`:
 Create `Platforms/iOS/SceneDelegate.cs`. A link that launches the app arrives in `WillConnect`; a link opened while the app is running arrives in `ContinueUserActivity`:
 
 ```csharp
+using Foundation;
+using UIKit;
+
 [Register("SceneDelegate")]
 public class SceneDelegate : MauiUISceneDelegate
 {
@@ -180,7 +210,7 @@ public class SceneDelegate : MauiUISceneDelegate
         }
         foreach (var context in connectionOptions.UrlContexts ?? new NSSet<UIOpenUrlContext>())
         {
-            BloomreachSDK.HandleCampaignClick(context.Url);
+            Bloomreach.BloomreachSDK.HandleCampaignClick(context.Url);
         }
     }
 
@@ -199,7 +229,7 @@ public class SceneDelegate : MauiUISceneDelegate
             return false;
         }
         _lastHandledActivity = userActivity;
-        BloomreachSDK.HandleCampaignClick(new Uri(url));
+        Bloomreach.BloomreachSDK.HandleCampaignClick(new Uri(url));
         return true;
     }
 }
@@ -215,7 +245,7 @@ builder.ConfigureLifecycleEvents(events =>
     {
         foreach (var context in urlContexts)
         {
-            BloomreachSDK.HandleCampaignClick(context.Url);
+            Bloomreach.BloomreachSDK.HandleCampaignClick(context.Url);
         }
         return true;
     }));
@@ -227,4 +257,4 @@ See [`SceneDelegate.cs`](https://github.com/exponea/bloomreach-maui-sdk/blob/mai
 
 > ❗️
 >
-> The SDK might not be initialized when `HandleCampaignClick` is called. In this case, the event will be sent to Bloomreach servers **after** the SDK is [initialized](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#initialize-the-sdk).
+> The SDK might not be initialized when `HandleCampaignClick` is called. In this case, the event will be sent to {user.br} servers **after** the SDK is [initialized](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#initialize-the-sdk).

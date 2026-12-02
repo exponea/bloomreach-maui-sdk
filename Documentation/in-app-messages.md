@@ -1,22 +1,23 @@
 ---
-title: In-app messages
-excerpt: Display native in-app messages based on definitions set up in Engagement using the MAUI SDK
+title: In-app messages for MAUI SDK
 slug: maui-sdk-in-app-messages
-categorySlug: integrations
-parentDocSlug: maui-sdk-in-app-personalization
+category:
+  uri: /branches/2/categories/guides/Developers
+parent:
+  uri: maui-sdk-in-app-personalization
+content:
+  excerpt: Display native in-app messages based on definitions set up in Marketing using the MAUI SDK
 ---
 
-The SDK enables you to display native in-app messages in your app based on definitions set up in Engagement. 
+The SDK enables you to display native in-app messages in your app based on definitions set up in {user.mkg}.
 
 In-app messages work out-of-the-box once the [SDK is installed and configured](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup) in your app; no development work is required. However, you can customize the behavior to meet your specific requirements.
 
 > 📘
 >
-> Refer to the [In-app messages](https://documentation.bloomreach.com/engagement/docs/in-app-messages) user guide for instructions on how to create in-app messages in the Engagement web app.
-
-> 📘
+> Refer to the [In-app messages](https://documentation.bloomreach.com/engagement/docs/in-app-messages) user guide for instructions on how to create in-app messages in the {user.mkg} web app.
 >
-> Also see [In-app messages FAQ](https://support.bloomreach.com/hc/en-us/articles/18152718785437-In-App-Messages-FAQ) at Bloomreach Support Help Center.
+> Also see [In-app messages FAQ](https://support.bloomreach.com/hc/en-us/articles/18152718785437-In-App-Messages-FAQ) at {user.br} Support Help Center.
 
 ## Tracking
 
@@ -40,7 +41,7 @@ The SDK automatically tracks `banner` events for in-app messages with the follow
 
 ### Customize in-app message actions
 
-You can react to in-app message events and override the SDK's default behavior by passing an `InAppMessageCallback` to `BloomreachSDK.SetInAppMessageCallback`. Override the methods you need:
+You can react to in-app message events and override the SDK's default behavior by passing an `InAppMessageCallback` to `Bloomreach.BloomreachSDK.SetInAppMessageCallback`. Override the methods you need:
 
 - `InAppMessageShown`: the message was displayed.
 - `InAppMessageClickAction`: the user clicked a button; `button` contains its text and URL.
@@ -54,6 +55,8 @@ If `trackActions` is `false`, the SDK will not track click and close in-app mess
 We recommend setting up the callback as early as possible, ideally right after `Configure`. Callback methods may run on a background thread.
 
 ```cs
+using Bloomreach;
+
 public class MyInAppMessageCallback : InAppMessageCallback
 {
     // overrideDefaultBehavior: true - the SDK does not open links itself
@@ -67,13 +70,13 @@ public class MyInAppMessageCallback : InAppMessageCallback
 
     public override void InAppMessageClickAction(InAppMessage message, InAppMessageButton button)
     {
-        BloomreachSDK.TrackInAppMessageClick(message, button.Text, button.Url);
+        Bloomreach.BloomreachSDK.TrackInAppMessageClick(message, button.Text, button.Url);
         // open button.Url in your app
     }
 
     public override void InAppMessageCloseAction(InAppMessage message, InAppMessageButton? button, bool interaction)
     {
-        BloomreachSDK.TrackInAppMessageClose(message, interaction, button?.Text);
+        Bloomreach.BloomreachSDK.TrackInAppMessageClose(message, interaction, button?.Text);
     }
 
     public override void InAppMessageError(InAppMessage? message, string errorMessage)
@@ -82,10 +85,10 @@ public class MyInAppMessageCallback : InAppMessageCallback
     }
 }
 
-BloomreachSDK.SetInAppMessageCallback(new MyInAppMessageCallback());
+Bloomreach.BloomreachSDK.SetInAppMessageCallback(new MyInAppMessageCallback());
 ```
 
-To restore the SDK's default behavior, call `BloomreachSDK.RemoveInAppMessageCallback()`.
+To restore the SDK's default behavior, call `Bloomreach.BloomreachSDK.RemoveInAppMessageCallback()`.
 
 If you set `trackActions` to `false` but still want to track click or close events under some circumstances, call `TrackInAppMessageClick` or `TrackInAppMessageClose` from the callback, as shown above.
 
@@ -93,7 +96,12 @@ If you set `trackActions` to `false` but still want to track click or close even
 >
 > `SetInAppMessageActionCallback(overrideDefaultBehavior, trackActions, listener)` from SDK 1.x still works but is deprecated. It only reports clicks and closes.
 
-The method `TrackInAppMessageClose` will track a 'close' event with the 'interaction' field's value `true` by default. You may use the optional parameter `isUserInteraction` of this method to override this value, and `buttonText` to record which close button was used.
+The method `TrackInAppMessageClose` tracks a 'close' event. Without the optional parameter `isUserInteraction`, the event's `interaction` value depends on the platform:
+
+- **Android:** `true`.
+- **iOS:** `false`.
+
+Pass `isUserInteraction` to track the same value on both platforms, and `buttonText` to record which close button was used.
 
 > ❗️
 >
@@ -112,26 +120,26 @@ When troubleshooting why an in-app message did not display on your device, alway
 
 #### Troubleshoot in-app messages preloading issues
 
-- The SDK requests in-app messages from the Engagement platform any time one of the following occurs:
-  - `BloomreachSDK.IdentifyCustomer` is called
-  - `BloomreachSDK.Anonymize` is called
+- The SDK requests in-app messages from the {user.mkg} platform any time one of the following occurs:
+  - `Bloomreach.BloomreachSDK.IdentifyCustomer` is called
+  - `Bloomreach.BloomreachSDK.Anonymize` is called
   - Any event (except push notification clicked or opened, or session ends) is tracked **and** the in-app messages cache is older than 30 minutes
-- The SDK should subsequently receive a response from the Engagement platform containing all available in-app messages targeted at the current customer. The SDK preloads these messages in a local cache.
-- If you create or modify an in-app message in Engagement, typically any changes you made are reflected in the SDK after 30 minutes due to the SDK caching in-app messages. Call `BloomreachSDK.IdentifyCustomer` or `BloomreachSDK.Anonymize` to trigger reloading so changes are reflected immediately.
+- The SDK should subsequently receive a response from the {user.mkg} platform containing all available in-app messages targeted at the current customer. The SDK preloads these messages in a local cache.
+- If you create or modify an in-app message in {user.mkg}, typically any changes you made are reflected in the SDK after 30 minutes due to the SDK caching in-app messages. Call `Bloomreach.BloomreachSDK.IdentifyCustomer` or `Bloomreach.BloomreachSDK.Anonymize` to trigger reloading so changes are reflected immediately.
 - Analyze the [log messages](#log-messages) to determine whether the SDK requested and received in-app messages and preloaded your message.
 - If the SDK requested and received in-app messages but didn't preload your message:
   - The local cache may be outdated. Wait for or trigger the next preload.
-  - The current customer may not match the audience targeted by the in-app message. Verify the message's audience in Engagement.
+  - The current customer may not match the audience targeted by the in-app message. Verify the message's audience in {user.mkg}.
 
 > ❗️
 >
-> Invoking `BloomreachSDK.Anonymize` triggers fetching in-app messages immediately but `BloomreachSDK.IdentifyCustomer` needs to be flushed to the backend successfully first. This is because the backend must know the customer so it can assign the in-app messages with matching audience. If you have set [flush mode](https://documentation.bloomreach.com/engagement/docs/maui-sdk-data-flushing#flushing-modes) to anything other then `FlushMode.Immediate`, you must call `BloomreachSDK.SetFlushMode` to finalize the `IdentifyCustomer` process and trigger an in-app messages fetch.
+> Invoking `Bloomreach.BloomreachSDK.Anonymize` triggers fetching in-app messages immediately but `Bloomreach.BloomreachSDK.IdentifyCustomer` needs to be flushed to the backend successfully first. This is because the backend must know the customer so it can assign the in-app messages with matching audience. If you have set [flush mode](https://documentation.bloomreach.com/engagement/docs/maui-sdk-data-flushing#flushing-modes) to anything other than `FlushMode.Immediate`, you must call `await Bloomreach.BloomreachSDK.FlushData()` to finalize the `IdentifyCustomer` process and trigger an in-app messages fetch.
 
 #### Troubleshoot in-app message display issues
 
 If your app is successfully requesting and receiving in-app messages but they are not displayed, consider the following:
 
-- In-app messages are triggered when an event is tracked based on conditions set up in Engagement. Once a message passes those filters, the SDK will try to present the message.
+- In-app messages are triggered when an event is tracked based on conditions set up in {user.mkg}. Once a message passes those filters, the SDK will try to present the message.
 
 - The SDK hooks into the application lifecycle.
   - On iOS, the message will be presented in the top-most `presentedViewController` (except for slide-in messages that use `UIWindow` directly).
@@ -153,10 +161,10 @@ If your app is successfully requesting and receiving in-app messages but they ar
 
 ### In-app message actions not tracked
 
-- If you have set a custom `InAppMessageCallback` using `BloomreachSDK.SetInAppMessageCallback`, the SDK only tracks actions automatically if `trackActions` is `true`. If `trackActions` is `false`, you must manually track the actions. Refer to [Customize in-app message actions](#customize-in-app-message-actions) above for details.
+- If you have set a custom `InAppMessageCallback` using `Bloomreach.BloomreachSDK.SetInAppMessageCallback`, the SDK only tracks actions automatically if `trackActions` is `true`. If `trackActions` is `false`, you must manually track the actions. Refer to [Customize in-app message actions](#customize-in-app-message-actions) above for details.
 
 ### Log messages
 
 While troubleshooting in-app message issues, you can follow the process of requesting, receiving, preloading, and displaying in-app messages through the information logged by the SDK at verbose log level.
 
-Please refer to the [Android](android-sdk-in-app-messages#log-messages) and [iOS](ios-sdk-in-app-messages#log-messages) documentation for the relevant log messages for each platform.
+See the [Android](https://documentation.bloomreach.com/engagement/docs/android-sdk-in-app-messages#log-messages) and [iOS](https://documentation.bloomreach.com/engagement/docs/ios-sdk-in-app-messages#log-messages) SDK documentation for the relevant log messages for each platform.

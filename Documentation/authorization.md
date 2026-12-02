@@ -1,29 +1,34 @@
 ---
-title: Authorization
-excerpt: Full authorization reference for the MAUI SDK
+title: Authorization for MAUI SDK
 slug: maui-sdk-authorization
-categorySlug: integrations
-parentDocSlug: maui-sdk-setup
+category:
+  uri: /branches/2/categories/guides/Developers
+parent:
+  uri: maui-sdk-setup
+content:
+  excerpt: Full authorization reference for the MAUI SDK
 ---
 
-The SDK exchanges data with the Engagement APIs through authorized HTTP/HTTPS communication. The SDK supports two authorization modes: the default **token authorization** for public API access and the more secure **customer token authorization** for private API access. Developers can choose the appropriate authorization mode for the required level of security.
+The SDK exchanges data with the {user.mkg} APIs through authorized HTTP/HTTPS communication. The SDK supports two authorization modes: the default **token authorization** for public API access and the more secure **customer token authorization** for private API access. Developers can choose the appropriate authorization mode for the required level of security.
 
 ## Token authorization
 
-The default token authorization mode provides [public API access](https://documentation.bloomreach.com/engagement/reference/authentication#public-api-access) using an API key as a token. 
+The default token authorization mode provides [public API access](https://documentation.bloomreach.com/engagement/reference/authentication#public-api-access) using an API key as a token.
 
 Token authorization is used for the following API endpoints by default:
 
 * `POST /track/v2/projects/<projectToken>/customers` for tracking of customer data
 * `POST /track/v2/projects/<projectToken>/customers/events` for tracking of event data
 * `POST /track/v2/projects/<projectToken>/campaigns/clicks` for tracking campaign events
-* `POST /data/v2/projects/<projectToken>/consent/categories` for fetching consents
-* `POST /webxp/s/<projectToken>/inappmessages?v=1` for fetching in-app messages
+* `POST /data/v2/projects/<projectToken>/customers/attributes` for fetching recommendations
+* `GET /data/v2/projects/<projectToken>/consent/categories` for fetching consents
+* `POST /webxp/s/<projectToken>/inappmessages?compatibility=3` for fetching in-app messages
+* `POST /webxp/s/<projectToken>/inappcontentblocks?v=2` for fetching in-app content blocks
 * `POST /webxp/projects/<projectToken>/appinbox/fetch` for fetching of App Inbox data
 * `POST /webxp/projects/<projectToken>/appinbox/markasread` for marking of App Inbox message as read
 * `POST /campaigns/send-self-check-notification?project_id=<projectToken>` for part of self-check push notification flow
 
-Developers must set the token using the `authorizationToken` [configuration](https://documentation.bloomreach.com/engagement/docs/maui-sdk-configuration) parameter when [initializing the SDK](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#initialize-the-sdk):
+Developers must set the token using the `Authorization` [configuration](https://documentation.bloomreach.com/engagement/docs/maui-sdk-configuration) parameter when [initializing the SDK](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#initialize-the-sdk):
 
 ```cs
 var config = new Configuration("YOUR_PROJECT_TOKEN", "YOUR_API_KEY", "YOUR_API_BASE_URL");
@@ -32,11 +37,11 @@ Bloomreach.BloomreachSDK.Configure(config);
 
 ## Customer token authorization
 
-Customer token authorization is optional and provides [private API access](https://documentation.bloomreach.com/engagement/docs/authentication#private-api-access) to select Engagement API endpoints. The [customer token](https://documentation.bloomreach.com/engagement/docs/customer-token) contains encoded customer IDs and a signature. When the Bloomreach Engagement API receives a customer token, it first verifies the signature and only processes the request if the signature is valid.
+Customer token authorization is optional and provides [private API access](https://documentation.bloomreach.com/engagement/reference/authentication#private-api-access) to select {user.mkg} API endpoints. The [customer token](https://documentation.bloomreach.com/engagement/docs/customer-token) contains encoded customer IDs and a signature. When the {user.mkg} API receives a customer token, it first verifies the signature and only processes the request if the signature is valid.
 
 The customer token is encoded using **JSON Web Token (JWT)**, an open industry standard [RFC 7519](https://tools.ietf.org/html/rfc7519) that defines a compact and self-contained way for securely transmitting information between parties.
 
-The SDK sends the customer token in `Bearer <value>` format. Currently, the SDK supports customer token authorization for the following Engagement API endpoints:
+The SDK sends the customer token in `Bearer <value>` format. Currently, the SDK supports customer token authorization for the following {user.mkg} API endpoints:
 
 * `POST /webxp/projects/<projectToken>/appinbox/fetch` for fetching of App Inbox data
 * `POST /webxp/projects/<projectToken>/appinbox/markasread` for marking of App Inbox message as read
@@ -57,7 +62,7 @@ Additionally, developers must implement an authorization provider that provides 
 
 > 📘
 >
-> Refer to [Generating customer token](https://documentation.bloomreach.com/engagement/docs/customer-token#generating-customer-token) in the customer token documentation for step-by-step instructions to generate a JWT customer token.
+> Refer to [Generate customer tokens](https://documentation.bloomreach.com/engagement/docs/customer-token#generate-customer-tokens) in the customer token documentation for step-by-step instructions to generate a JWT customer token.
 
 ### Android authorization provider
 
@@ -65,24 +70,25 @@ First, implement an authorization provider as in the following example:
 
 ```cs
 using Android.Runtime;
+using ExponeaSdk.Services;
 
 namespace YourApplicationNamespace.Droid
 {
-    [Register("RegisteredClassName")]
+    [Register("com.yourcompany.yourapp.ExampleAuthProvider")]
     public class ExampleAuthProvider : Java.Lang.Object, IAuthorizationProvider
     {
         public ExampleAuthProvider()
         {
         }
 
-        public string AuthorizationToken => ...
+        public string? AuthorizationToken => ...
     }
 }
 ```
 
-> ❗️
+> ❗️ Class requirements
 >
-> Please note the requirements of the class definition. Your class must be registered with a name (see `[Register("RegisteredClassName")]`) that will be searched by the SDK. Also, the class must extend `Java.Lang.Object` and `IAuthorizationProvider` to support valid communication between native and Xamarin implementations.
+> The `[Register]` attribute sets the Java class name of your provider. The SDK loads the class whose name is in the `ExponeaAuthProvider` metadata (see below), so both names must match. The class must also extend `Java.Lang.Object` and implement `IAuthorizationProvider` so that the native SDK can call it.
 
 Your authorization provider must be registered in the `AndroidManifest.xml` file as in the following example:
 
@@ -91,15 +97,17 @@ Your authorization provider must be registered in the `AndroidManifest.xml` file
     ...
     <meta-data
         android:name="ExponeaAuthProvider"
-        android:value="RegisteredClassName"
+        android:value="com.yourcompany.yourapp.ExampleAuthProvider"
         />
 </application>
 ```
 
-`AndroidManifest.xml` metadata are typically registered with `AssemblyInfo.cs`. To register your authorization provider, add the following line:
+Instead of editing `Platforms/Android/AndroidManifest.xml`, you can add the metadata with an assembly attribute in any C# file of your Android platform code, for example `Platforms/Android/MainApplication.cs`:
 
 ```cs
-[assembly: MetaData("ExponeaAuthProvider", Value = "RegisteredClassName")]
+using Android.App;
+
+[assembly: MetaData("ExponeaAuthProvider", Value = "com.yourcompany.yourapp.ExampleAuthProvider")]
 ```
 
 #### Troubleshooting
@@ -112,40 +120,41 @@ If your authorization provider is not working correctly, SDK initialization will
    ```
 2. If you register your class in `AndroidManifest.xml` but the SDK can't find that class, you'll see the following message logged:
    ```
-   Registered <your class> class has not been found` with detailed info.
+   Registered <your class> class has not been found
    ```
 3. If you register your class in `AndroidManifest.xml` but the class doesn't implement the `IAuthorizationProvider` interface, you'll see the following message logged:
    ```
    Registered <your class> class has to implement com.exponea.sdk.services.AuthorizationProvider
    ```
 
-The AuthorizationProvider is loaded during SDK initialization or after calling `BloomreachSDK.Configure()`. You should see the above log messages at the same time.
+The AuthorizationProvider is loaded during SDK initialization or after calling `Bloomreach.BloomreachSDK.Configure()`. You should see the above log messages at the same time.
 
 ### iOS authorization provider
 
-Implement the `MauiAuthorizationProvider` protocol with `[Register("MauiAuthProvider")]` as in the following example:
+Subclass `MauiAuthorizationProvider` and register the class as `ExponeaAuthProvider`, as in the following example:
 
 ```cs
+using BloomreachSdkNativeiOS;
 using Foundation;
 
 namespace YourApplicationNamespace.iOS
 {
-    [Register("MauiAuthProvider")]
+    [Register("ExponeaAuthProvider")]
     public class ExampleAuthProvider : MauiAuthorizationProvider
     {
         public ExampleAuthProvider()
         {
         }
 
-        public override string AuthorizationToken => ...
+        public override string? AuthorizationToken => ...
     }
 
 }
 ```
 
-> ❗️
+> ❗️ Class requirements
 >
-> Please note the requirements of the class definition. Your class must be registered with a name (see `[Register("MauiAuthProvider")]`) that will be searched by the SDK. Also, the class must extend `MauiAuthorizationProvider` to support valid communication between native and MAUI implementations.
+> The SDK looks up the provider by the Objective-C class name `ExponeaAuthProvider`, so the class must be registered with exactly `[Register("ExponeaAuthProvider")]`. The class must also extend `MauiAuthorizationProvider` so that the native SDK can call it.
 
 #### Troubleshooting
 
@@ -157,48 +166,47 @@ If you define `ExponeaAuthProvider` but it is not working as expected, check the
    ```
 2. The registered class must extend `NSObject`. If it doesn't, you'll see the following log message:
    ```
-   Class MauiAuthProvider does not conform to NSObject
+   Class 'ExponeaAuthProvider' does not conform to NSObject
    ```
-2. The registered class must conform to `MauiAuthorizationProvider`. If it doesn't, you'll see the following log message:
+3. The registered class must extend `MauiAuthorizationProvider`. If it doesn't, you'll see the following log message:
    ```
-   Class MauiAuthProvider does not conform to AuthorizationProviderType
+   Class 'ExponeaAuthProvider' does not conform to AuthorizationProviderType
    ```
 
 ### Asynchronous authorization provider implementation
 
-The customer token value is requested for every HTTP call at runtime. The value of `AuthorizationToken` is requires in a background thread. Therefore, you are able to block any asynchronous token retrieval (i.e. other HTTP call) and wait for the result by blocking this thread. If the token retrieval fails, you may return a NULL value but the request will automatically fail.
+The customer token value is requested for every HTTP call at runtime. The SDK reads `AuthorizationToken` on a background thread, so you can block that thread while you retrieve the token asynchronously (for example, with another HTTP call) and wait for the result. If the token retrieval fails, you can return `null`, but the request then fails.
 
 ### Customer token retrieval policy
 
 The customer token value is requested for every HTTP call that requires it.
 
-Typically, JWT tokens have their own expiration lifetime and can be used multiple times. The SDK does not store the token in any cache. Developers may implement their own token cache as they see fit. For example:
+Typically, JWT tokens have their own expiration lifetime and can be used multiple times. The SDK does not store the token in any cache. Developers may implement their own token cache as they see fit.
 
-> ❗️
+> ❗️ Cached tokens
 >
-> Please consider to store your cached token more securely. Android offers multiple options such as [KeyStore](https://developer.android.com/training/articles/keystore) or [Encrypted Shared Preferences](https://developer.android.com/reference/androidx/security/crypto/EncryptedSharedPreferences).
+> Store a cached token securely, for example with .NET MAUI [`SecureStorage`](https://learn.microsoft.com/en-us/dotnet/maui/platform-integration/storage/secure-storage), which uses the Android KeyStore and the iOS Keychain.
+>
+> A customer token is valid until its expiration and is assigned to the current customer IDs. If the customer IDs change (when you call `IdentifyCustomer` or `Anonymize`), the token may become invalid for later HTTP requests for the new customer IDs.
 
-> ❗️
->
-> A customer token is valid until its expiration and is assigned to the current customer IDs. Bear in mind that if customer IDs change (due to invoking the `IdentifyCustomer` or `Anonymize` methods), the customer token may become invalid for future HTTP requests invoked for new customer IDs.
 ## Event streams and SDK auth tokens
 
-Instead of an Engagement project, the SDK can send data to an event stream (Data Hub). Event stream requests are authorized per customer with an SDK auth token: a JSON Web Token (JWT) your backend issues for the identified customer.
+Instead of an {user.mkg} project, the SDK can send data to an event stream ({user.dh}). Event stream requests are authorized per customer with an SDK auth token: a JSON Web Token (JWT) your backend issues for the identified customer.
 
 ### Configure an event stream
 
 ```csharp
-BloomreachSDK.Configure(Configuration.ForStream("your-stream-id"));
+Bloomreach.BloomreachSDK.Configure(Configuration.ForStream("your-stream-id"));
 ```
 
-An event stream integration has no project token, authorization token or project mapping. All other configuration options work as usual.
+An event stream integration has no project token, authorization token or project mapping, and it ignores `AdvancedAuthEnabled`: [customer token authorization](#customer-token-authorization) applies to projects only. All other configuration options work as usual.
 
 ### Provide the SDK auth token
 
 If the customer is already known when the app starts, pass them to `Configure` so the SDK starts with the right identity and token:
 
 ```csharp
-BloomreachSDK.Configure(
+Bloomreach.BloomreachSDK.Configure(
     Configuration.ForStream("your-stream-id"),
     new Customer("customer@example.com").WithSdkAuthToken(jwtFromYourBackend)
 );
@@ -207,13 +215,13 @@ BloomreachSDK.Configure(
 Otherwise pass the token when you identify the customer:
 
 ```csharp
-BloomreachSDK.IdentifyCustomer(new Customer("customer@example.com").WithSdkAuthToken(jwtFromYourBackend));
+Bloomreach.BloomreachSDK.IdentifyCustomer(new Customer("customer@example.com").WithSdkAuthToken(jwtFromYourBackend));
 ```
 
 or set it at any time, for example after refreshing it:
 
 ```csharp
-BloomreachSDK.SetSdkAuthToken(newJwt);
+Bloomreach.BloomreachSDK.SetSdkAuthToken(newJwt);
 ```
 
 ### React to token errors
@@ -221,17 +229,22 @@ BloomreachSDK.SetSdkAuthToken(newJwt);
 The SDK reports when it needs a new token: the token is missing, has expired, is about to expire, or was rejected. Fetch a new token from your backend and set it:
 
 ```csharp
-BloomreachSDK.SetSdkAuthErrorCallback(async error =>
+Bloomreach.BloomreachSDK.SetSdkAuthErrorCallback(async error =>
 {
     // error.ErrorCode: TokenNotProvided, TokenExpired, TokenAboutToExpire or TokenRejected
     // error.CustomerIds: the customer the token is needed for (may be empty)
     var token = await MyBackend.FetchSdkAuthToken(error.CustomerIds);
-    BloomreachSDK.SetSdkAuthToken(token);
+    Bloomreach.BloomreachSDK.SetSdkAuthToken(token);
 });
 ```
 
-Only one error callback is active at a time. Remove it with `BloomreachSDK.RemoveSdkAuthErrorCallback()`.
+`SdkAuthErrorCode` also has the value `TokenInsufficient`:
+
+- **Android:** Never reported. The native SDK doesn't have this code.
+- **iOS:** The native SDK reserves it for future use and doesn't report it yet.
+
+Only one error callback is active at a time. Remove it with `Bloomreach.BloomreachSDK.RemoveSdkAuthErrorCallback()`.
 
 SDK auth tokens apply only to event stream integrations; `SetSdkAuthToken` has no effect for project integrations.
 
-To switch an anonymized customer to an event stream at runtime, use `BloomreachSDK.AnonymizeToStream("your-stream-id")`.
+To switch an anonymized customer to an event stream at runtime, use `Bloomreach.BloomreachSDK.AnonymizeToStream("your-stream-id")`.

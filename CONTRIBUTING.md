@@ -1,7 +1,7 @@
 # Contributing
 
-This guide covers the developer workflow: toolchain setup, building the SDK and the example app, tests, linting,
-the UI test suites and releasing. Integrators use the [documentation](https://documentation.bloomreach.com/engagement/docs/maui-sdk) instead.
+This guide covers the developer workflow: toolchain setup, building the SDK and the example app, tests and linting.
+Integrators use the [documentation](https://documentation.bloomreach.com/engagement/docs/maui-sdk) instead.
 
 Every step has a `make` target that runs a script in [`scripts/`](scripts); the scripts set up their own
 environment ([`scripts/env.sh`](scripts/env.sh)), so they work the same in a shell, in an IDE terminal and in CI.
@@ -75,8 +75,8 @@ changed (the targets `BuildNativeAndroidWrapper` and `BuildNativeIOSWrapper` in 
 
 To run the example app on a connected device or a running emulator / simulator, use the `Run` target of the .NET
 build, for example `dotnet build ExampleApp/ExampleApp.csproj -f net10.0-android -t:Run`. See
-[Documentation/example-app.md](Documentation/example-app.md) for the app itself and its local configuration files
-(Firebase, Huawei, signing), which are not committed.
+[Documentation/example-app.md](Documentation/example-app.md) for the app itself and its configuration files
+(Firebase, Huawei, signing); the Huawei file `agconnect-services.json` is not committed and must be supplied locally.
 
 Smaller Android APK: the Debug APK contains the arm64 and x86_64 runtimes (about 100 MB). For an emulator or device
 with little free storage, build one runtime only, which halves it:
@@ -118,30 +118,25 @@ The C# projects use the Roslyn analyzers (`AnalysisLevel` in `Directory.Build.pr
 `.editorconfig`; both report as build warnings, and the lint job builds the shared SDK code and tests with
 warnings as errors. Keep the build free of warnings.
 
-The Kotlin wrapper is linted with [ktlint](https://pinterest.github.io/ktlint/) (Android Studio style, rules in
+The Kotlin wrapper is linted with [ktlint](https://ktlint.github.io/) (Android Studio style, rules in
 `.editorconfig`) through Gradle. The Swift wrapper is linted with [SwiftLint](https://github.com/realm/SwiftLint)
 (`BloomreachSDKMauiIOS/.swiftlint.yml`); its Xcode build runs it as well when `swiftlint` is installed.
 
 CI runs the same checks on every pull request and on `develop` / `master`.
 
-## UI tests
+## Automation IDs
 
-The example app exposes the automation IDs shared by all Bloomreach example apps (`ExampleApp/AutomationIds.cs`),
-so Bloomreach's cross-platform mobile UI test suites (Appium + Robot Framework) drive it like the native, Flutter and
-React Native example apps. The suites are not part of this repository; they build the app the same way as
-`make example-android` (assemblies embedded, as a wiped app data directory needs them) and `make example-ios`. Keep
-the IDs in `AutomationIds.cs` stable and give new controls an ID from the same catalogue.
+The views of the example app carry automation IDs (`ExampleApp/AutomationIds.cs`) that UI tests use to find them,
+the same IDs as in the other Bloomreach example apps. Keep the IDs stable and give new controls an ID from the same
+catalogue.
 
-## Release
+## Version and release notes
 
-Releases are made by the Bloomreach SDK team from `master`. The version is `BloomreachSdkVersion` in
-`Directory.Build.props`, with the copies the native SDKs report in `BloomreachSDK/Properties/AssemblyInfo.cs` and
-`BloomreachSDKMauiIOS/BloomreachSDKMauiIOS/BloomreachSdkIOS.swift`; the release notes are the newest block of
-`Documentation/release-notes.md` and `PackageReleaseNotes` in `BloomreachSDK/BloomreachSDK.csproj` (shown on
-NuGet.org). A change merged into `develop` adds its notes under the `#### Unreleased` heading of the next version.
-`make pack` builds the NuGet packages into `artifacts/nuget` and `make publish` pushes them to NuGet.org (needs
-`NUGET_API_KEY`; `scripts/publish-nuget.sh --dry-run` only lists them). The tag, the mirror to the public repository
-and the GitHub release are made by the team's release tooling outside this repository.
+The version is `BloomreachSdkVersion` in `Directory.Build.props`, with the copies the native SDKs report in
+`BloomreachSDK/Properties/AssemblyInfo.cs` and `BloomreachSDKMauiIOS/BloomreachSDKMauiIOS/BloomreachSdkIOS.swift`.
+The release notes are the newest block of `Documentation/release-notes.md` and `PackageReleaseNotes` in
+`BloomreachSDK/BloomreachSDK.csproj` (shown on NuGet.org). A change merged into `develop` adds its notes under the
+`#### Unreleased` heading of the next version. `make pack` builds the NuGet package into `artifacts/nuget`.
 
 ## CI
 

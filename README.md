@@ -38,6 +38,7 @@ See [Initial SDK setup](https://documentation.bloomreach.com/engagement/docs/mau
 - [Fetch data](https://documentation.bloomreach.com/engagement/docs/maui-sdk-fetch-data)
 - [In-app personalization](https://documentation.bloomreach.com/engagement/docs/maui-sdk-in-app-personalization)
   - [In-app messages](https://documentation.bloomreach.com/engagement/docs/maui-sdk-in-app-messages)
+  - [In-app content blocks](https://documentation.bloomreach.com/engagement/docs/maui-sdk-in-app-content-blocks)
 - [App Inbox](https://documentation.bloomreach.com/engagement/docs/maui-sdk-app-inbox)
 - [Example app](https://documentation.bloomreach.com/engagement/docs/maui-sdk-example-app)
 - [Release notes](https://documentation.bloomreach.com/engagement/docs/maui-sdk-release-notes)
@@ -48,7 +49,7 @@ See [Initial SDK setup](https://documentation.bloomreach.com/engagement/docs/mau
 
 ## Support
 
-Are you a Bloomreach customer and dealing with some issues on mobile SDK? You can reach the official Engagement Support [via these recommended ways](https://support.bloomreach.com/hc/en-us/articles/18550445647517-How-To-Contact-Supportt).
+Are you a Bloomreach customer and dealing with some issues on mobile SDK? You can reach the official Marketing Support [via these recommended ways](https://documentation.bloomreach.com/engagement/docs/engagement-support#contacting-the-support).
 
 Note that Github repository issues and PRs will also be considered but with the lowest priority and without guaranteed output.
 

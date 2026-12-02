@@ -1,18 +1,21 @@
 ---
-title: App Inbox
-excerpt: Add a message inbox to your app using the MAUI SDK
+title: App Inbox for MAUI SDK
 slug: maui-sdk-app-inbox
-categorySlug: integrations
-parentDocSlug: maui-sdk
+category:
+  uri: /branches/2/categories/guides/Developers
+parent:
+  uri: maui-sdk
+content:
+  excerpt: Add a message inbox to your app using the MAUI SDK
 ---
 
-The App Inbox feature adds a mobile communication channel directly in the app. The App Inbox can receive messages sent by campaigns and store mobile push notifications for a defined period. Note that the SDK can only fetch App Inbox messages if the current app user has a customer profile identified by a [hard ID](https://documentation.bloomreach.com/engagement/docs/customer-identification#hard-id).
+The App Inbox feature adds a mobile communication channel directly in the app. The App Inbox can receive messages sent by campaigns and store mobile push notifications for a defined period. Note that the SDK can only fetch App Inbox messages if the current app user has a customer profile identified by a [hard ID](https://documentation.bloomreach.com/engagement/docs/customer-identification#hard-ids).
 
-Refer to the [App Inbox](https://documentation.bloomreach.com/engagement/docs/app-inbox) documentation for information on creating and sending App Inbox messages in the Engagement web app.
+Refer to the [App Inbox](https://documentation.bloomreach.com/engagement/docs/app-inbox) documentation for information on creating and sending App Inbox messages in the {user.mkg} web app.
 
 > 👍
 >
-> App Inbox is a separate module that can be enabled on request in your Engagement account by your Bloomreach CSM.
+> App Inbox is a separate module that can be enabled on request in your {user.mkg} account by your {user.br} CSM.
 
 ## Integrate the App Inbox
 
@@ -28,9 +31,13 @@ You can add the button anywhere in your app. For example:
 ```
 
 ```cs
-var button = Bloomreach.BloomreachSDK.GetAppInboxButton();
-AppInboxButtonHere.Children.Add(button);
+if (Bloomreach.BloomreachSDK.IsConfigured() && Bloomreach.BloomreachSDK.GetAppInboxButton() is { } button)
+{
+    AppInboxButtonHere.Children.Add(button);
+}
 ```
+
+Add the button once the SDK is configured. `GetAppInboxButton` returns `null` if the native button isn't available.
 
 The App Inbox button registers a click action to show an App Inbox list screen.
 
@@ -38,7 +45,7 @@ That's all that's required to integrate the App Inbox. Optionally, you can [cust
 
 > 📘
 >
-> See [MainPage.xaml](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/MainPage.xaml) and [MainPage.xaml.cs](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/MainPage.xaml.cs) in the [example app](https://documentation.bloomreach.com/engagement/docs/maui-sdk-example-app) for a reference implementation.
+> See `UpdateStatus` in [FetchingPage.cs](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/Pages/FetchingPage.cs) in the [example app](https://documentation.bloomreach.com/engagement/docs/maui-sdk-example-app) for a reference implementation. It adds the button once `IsConfigured` returns `true`.
 
 ## Default App Inbox behavior
 
@@ -68,9 +75,7 @@ The SDK fetches and displays the App Inbox automatically as follows:
 
 > ❗️
 >
-> Note that the SDK can only fetch App Inbox messages if the current app user has a customer profile identified by a [hard ID](https://documentation.bloomreach.com/engagement/docs/customer-identification#hard-id).
-
-> ❗️
+> Note that the SDK can only fetch App Inbox messages if the current app user has a customer profile identified by a [hard ID](https://documentation.bloomreach.com/engagement/docs/customer-identification#hard-ids).
 >
 > The behavior of `TrackAppInboxOpened` and `TrackAppInboxClick` may be affected by the tracking consent feature, which in enabled mode considers the requirement of explicit consent for tracking. Refer to [Tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) for details.
 
@@ -80,12 +85,11 @@ Although the App Inbox works out of the box once the button has been integrated 
 
 ### Localization
 
-The SDK provides the following UI labels in English. You can modify these or add localized labels by defining customized strings.
+The SDK provides the following UI labels in English for the App Inbox list and detail screens. You can modify these or add localized labels by defining customized strings.
 
 For Android, add to your `strings.xml` files:
 
 ```xml
-<string name="exponea_inbox_button">Inbox</string>
 <string name="exponea_inbox_title">Inbox</string>
 <string name="exponea_inbox_defaultTitle">Inbox message</string>
 <string name="exponea_inbox_emptyTitle">Empty Inbox</string>
@@ -95,12 +99,10 @@ For Android, add to your `strings.xml` files:
 <string name="exponea_inbox_mainActionTitle">See more</string>
 ```
 
-For iOS, add to your `Localizable.string` files:
+For iOS, add to your `Localizable.strings` files:
 
 ```text
-"exponea.inbox.button" = "Inbox";
-"exponea.inbox.title" = "AppInbox";
-"exponea.inbox.loading" = "Loading messages...";
+"exponea.inbox.title" = "Inbox";
 "exponea.inbox.emptyTitle" = "Empty Inbox";
 "exponea.inbox.emptyMessage" = "You have no messages yet.";
 "exponea.inbox.errorTitle" = "Something went wrong :(";
@@ -108,6 +110,8 @@ For iOS, add to your `Localizable.string` files:
 "exponea.inbox.defaultTitle" = "Message";
 "exponea.inbox.mainActionTitle" = "See more";
 ```
+
+These strings don't change the App Inbox button. Its label is `Inbox` by default; to change it, set `TextOverride` in the `AppInboxButton` style (see [Customize UI styles](#customize-ui-styles)). The button takes its style when you create it, so call `SetAppInboxProvider` before `GetAppInboxButton`.
 
 ### Customize UI styles
 
@@ -203,6 +207,8 @@ Supported text weight formats:
 * 'bold' - bold style on both platforms
 * Number from `100` to `900` - mainly usable on iOS. Limited support on Android (100-600 means 'normal'; 700-900 means 'bold')
 
+The App Inbox button supports only `bold`; any other `TextWeight` value shows normal text.
+
 > 👍
 >
 > You may register your own styling at any time - before [SDK initialization](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#initialize-the-sdk) or later in some of your screens. Every action in scope of the App Inbox uses currently registered styles. We recommend to register your styles configuration right before you initialize the SDK.
@@ -215,8 +221,8 @@ The SDK provides methods to access App Inbox data directly without accessing the
 
 The App Inbox is assigned to an existing customer account (identified by a hard ID). Calling either of the following methods will clear the App Inbox:
 
-- `BloomreachSDK.IdentifyCustomer`
-- `BloomreachSDK.Anonymize`
+- `Bloomreach.BloomreachSDK.IdentifyCustomer`
+- `Bloomreach.BloomreachSDK.Anonymize`
 
 To prevent large data transfers on each fetch, the SDK stores the App Inbox locally and loads incrementally. The first fetch will transfer the entire App Inbox, but subsequent fetches will only transfer new messages.
 
@@ -236,15 +242,15 @@ Fetching a single message triggers fetching the entire App Inbox (including incr
 
 #### Mark message as read
 
-Use the `markAppInboxAsRead` method, passing an App Inbox message object as an argument, to mark the message as read:
+Use the `MarkAppInboxAsRead` method, passing the ID of an App Inbox message as an argument, to mark the message as read:
 
 ```cs
-bool markedAsRead = await Bloomreach.BloomreachSDK.MarkAppInboxAsRead(message);
+bool markedAsRead = await Bloomreach.BloomreachSDK.MarkAppInboxAsRead(message.Id);
 ```
 
 > ❗️
 >
-> Marking a message as read using the `MarkAppInboxAsRead` method does not trigger a tracking event for opening the message. To track an opened message, you need to call the `BloomreachSDK.TrackAppInboxOpened` method). 
+> Marking a message as read using the `MarkAppInboxAsRead` method doesn't trigger a tracking event for opening the message. To track an opened message, call the `Bloomreach.BloomreachSDK.TrackAppInboxOpened` method.
 
 ### Track App Inbox events manually
 
@@ -252,16 +258,16 @@ The SDK tracks App Inbox events automatically by default. In case of a [custom i
 
 #### Track opened App Inbox message
 
-Use the `BloomreachSDK.TrackAppInboxOpened` method to track the opening of App Inbox messages.
+Use the `Bloomreach.BloomreachSDK.TrackAppInboxOpened` method to track the opening of App Inbox messages.
 
-The behavior of `BloomreachSDK.TrackAppInboxOpened` may be affected by the tracking consent feature, which, when enabled, requires explicit consent for tracking. Refer to [Tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) for details.
+The behavior of `Bloomreach.BloomreachSDK.TrackAppInboxOpened` may be affected by the tracking consent feature, which, when enabled, requires explicit consent for tracking. Refer to [Tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) for details.
 
-If you want to ignore tracking consent, use `BloomreachSDK.TrackAppInboxOpenedWithoutTrackingConsent` instead. This method will track the event regardless of consent.
+If you want to ignore tracking consent, use `Bloomreach.BloomreachSDK.TrackAppInboxOpenedWithoutTrackingConsent` instead. This method will track the event regardless of consent.
 
 #### Track clicked App Inbox message action
 
-Use the `BloomreachSDK.TrackAppInboxClick` method to track action invocations in App Inbox messages.
+Use the `Bloomreach.BloomreachSDK.TrackAppInboxClick` method to track action invocations in App Inbox messages.
 
-The behavior of `BloomreachSDK.TrackAppInboxClick` may be affected by the tracking consent feature, which, when enabled, requires explicit consent for tracking. Refer to [Tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) for details.
+The behavior of `Bloomreach.BloomreachSDK.TrackAppInboxClick` may be affected by the tracking consent feature, which, when enabled, requires explicit consent for tracking. Refer to [Tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) for details.
 
-If you want to ignore tracking consent, use `BloomreachSDK.TrackAppInboxClickWithoutTrackingConsent` instead. This method will track the event regardless of consent.
+If you want to ignore tracking consent, use `Bloomreach.BloomreachSDK.TrackAppInboxClickWithoutTrackingConsent` instead. This method will track the event regardless of consent.
