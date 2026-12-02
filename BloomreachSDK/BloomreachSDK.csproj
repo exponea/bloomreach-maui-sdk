@@ -26,15 +26,22 @@
 		<PackageTags>maui .net tracking analytics sdk bloomreach</PackageTags>
 		<PackageReleaseNotes>
 			## Release Notes for 2.0.0
-			* Breaking changes
-				* Requires .NET 10 (net10.0-android, net10.0-ios). Minimum Android 6.0 (API 23), minimum iOS 15.0.
-				* Native SDKs updated to Bloomreach Android SDK 5.5.0 and iOS SDK 5.1.0.
-				* Default session timeout is now 60 seconds on both platforms.
+			* Breaking:
+				* Requires .NET 10 and .NET MAUI 10 (net10.0-android, net10.0-ios). Minimum Android 6.0 (API 23), minimum iOS 15.0.
 				* iOS apps must adopt the UIScene lifecycle; handle universal links in the scene delegate.
-			* Features
-				* New configuration: ManualSessionAutoClose, ApplicationId, RegenerateDeviceIdOnAnonymize.
-				* In-app content blocks support.
-				* iOS framework is now an XCFramework built with Swift Package Manager (Apple Silicon simulators supported).
+				* The default session timeout is now 60 seconds on both platforms.
+				* The push token is tracked in notification_state events instead of customer properties.
+				* On iOS, AutomaticPushNotification no longer swizzles the push delegate; call HandlePushNotificationOpened and HandlePushToken from your AppDelegate.
+				* Huawei push can't be built with .NET 10 until a compatible HMS binding is available.
+			* Added:
+				* Updates the native Android SDK to version 5.5.0 and the native iOS SDK to version 5.1.0.
+				* Adds in-app content blocks (placeholder and carousel views, runtime controller), event streams with SDK auth tokens, real-time segments, InAppMessageCallback, StopIntegration and ClearLocalCustomerData.
+				* Adds the configuration options ManualSessionAutoClose, ApplicationId and RegenerateDeviceIdOnAnonymize.
+			* Changed:
+				* The iOS native library is an XCFramework built with Swift Package Manager (Apple Silicon simulators supported); CocoaPods is no longer used.
+				* The default App Inbox button is yellow (#FFD500) with dark text.
+			* Fixed:
+				* Fixes push callbacks never being called, ignored iOS configuration options, and other differences from the native SDKs on both platforms.
 			See https://documentation.bloomreach.com/engagement/docs/maui-sdk-release-notes
 		</PackageReleaseNotes>
 	</PropertyGroup>
