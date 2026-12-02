@@ -319,8 +319,27 @@ Bloomreach.BloomreachSDK.TrackClickedPush(new NotificationAction("action", "name
 
 The SDK tracks the action's `ActionName` as the `cta` property and its `Url` as the `url` property of the clicked `campaign` event.
 
-`HandlePushNotificationOpened` tracks a clicked push notification in the same way on Android. `HandlePushNotificationOpenedWithoutTrackingConsent` does the same regardless of tracking consent, like `TrackClickedPushWithoutTrackingConsent`. On iOS, the MAUI SDK doesn't support `HandlePushNotificationOpenedWithoutTrackingConsent` yet.
+`HandlePushNotificationOpened` tracks a clicked push notification in the same way on Android. `HandlePushNotificationOpenedWithoutTrackingConsent` does the same regardless of tracking consent, like `TrackClickedPushWithoutTrackingConsent`.
 
 > ❗️
 >
 > The behaviour of push notification delivery and click tracking may be affected by the tracking consent feature, which, if enabled, requires explicit consent for tracking. Refer to the [tracking consent documentation](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) for details.
+
+## Troubleshooting
+
+### Push notification token is missing after StopIntegration
+
+`StopIntegration` clears the push token the SDK stored. If you call `Configure` again later while the app is running, the SDK starts without a token, although Firebase still holds a valid one and doesn't call `OnNewToken` for it again. Track the token again after each new `Configure`:
+
+```cs
+using Android.Gms.Extensions;
+using Firebase.Messaging;
+
+Bloomreach.BloomreachSDK.Configure(config);
+var token = await FirebaseMessaging.Instance.GetToken();
+Bloomreach.BloomreachSDK.TrackPushToken(token.ToString()!);
+```
+
+With Huawei Mobile Services, call `TrackHmsPushToken` with the HMS token instead.
+
+`Anonymize` keeps the stored token and tracks it for the new anonymous customer, so you don't need to track it again after `Anonymize`. For details, see [Re-tracking the push token after stopIntegration()](https://documentation.bloomreach.com/engagement/docs/android-sdk-tracking#re-tracking-the-push-token-after-stopintegration) in the Android SDK documentation.

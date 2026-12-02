@@ -61,12 +61,12 @@ The following parameters are specified in a `Configuration` object. Refer to [Bl
   * Default value: `60` seconds. SDK 1.x defaulted to `20` seconds on Android and `6` seconds on iOS.
 
 * `ManualSessionAutoClose`
-  * When `AutomaticSessionTracking` is `false` and you start sessions manually, the SDK closes the open session when the app is terminated.
+  * Determines whether the SDK automatically tracks `session_end` for a session that is still open when you call `TrackSessionStart` again while `AutomaticSessionTracking` is `false`.
   * Default value: `true`
 
 * `ApplicationId`
   * Identifies your application when several apps send push notification tokens to the same {user.mkg} project.
-  * Must match the application ID configured in {user.mkg}. Use only lowercase letters, numbers, `-` and `.` (up to 50 characters).
+  * Must match the application ID configured in {user.mkg} under **Project Settings > Campaigns > Channels > Push Notifications**. Use only lowercase letters, numbers, `-` and `.` (up to 50 characters).
   * Default value: `default-application`
 
 * `RegenerateDeviceIdOnAnonymize`

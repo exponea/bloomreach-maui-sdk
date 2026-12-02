@@ -187,12 +187,12 @@ placeholderView.OnContentReady = contentLoaded =>
 
 When an in-app content block is shown or an action (click, close) is performed, the SDK by default tracks the appropriate event and, for a button click, opens the link.
 
-For a placeholder view, pass an `InAppContentBlockCallback`. With `invokeDefault: false`, the SDK neither tracks the events nor handles the actions, and your callback is responsible for both:
+For a placeholder view, pass an `InAppContentBlockCallback`. With `overrideDefaultBehavior: true`, the SDK neither tracks the events nor handles the actions, and your callback is responsible for both:
 
 ```csharp
 public class CustomInAppContentBlockCallback : InAppContentBlockCallback
 {
-    public CustomInAppContentBlockCallback() : base(invokeDefault: false) { }
+    public CustomInAppContentBlockCallback() : base(overrideDefaultBehavior: true) { }
 
     public override void OnMessageShown(string placeholderId, InAppContentBlock contentBlock)
     {
@@ -201,7 +201,11 @@ public class CustomInAppContentBlockCallback : InAppContentBlockCallback
 
     public override void OnError(string placeholderId, InAppContentBlock? contentBlock, string errorMessage)
     {
-        Bloomreach.BloomreachSDK.TrackInAppContentBlockError(placeholderId, contentBlock, errorMessage);
+        // The SDK tracks an error only together with the content block it belongs to
+        if (contentBlock is { } block)
+        {
+            Bloomreach.BloomreachSDK.TrackInAppContentBlockError(placeholderId, block, errorMessage);
+        }
     }
 
     public override void OnCloseClicked(string placeholderId, InAppContentBlock contentBlock)

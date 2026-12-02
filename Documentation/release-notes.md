@@ -68,6 +68,7 @@ content:
 5. iOS: make sure your `AppDelegate` calls `Bloomreach.BloomreachSDK.HandlePushNotificationOpened` and `Bloomreach.BloomreachSDK.HandlePushToken`; the SDK no longer swizzles the push delegate.
 6. Replace `SetInAppMessageActionCallback` with `SetInAppMessageCallback` and an `InAppMessageCallback` subclass.
 7. If your opened push callback compared `ActionType` with iOS values such as `browser`, use `web` instead.
+8. The SDK tracks the push token in `notification_state` events instead of the customer properties `google_push_notification_id`, `huawei_push_notification_id` and `apple_push_notification_id`. Make sure your {user.mkg} project allows creating `notification_state` events; if it blocks new event types, token registration fails silently. If several apps share the project, set `ApplicationId` in your `Configuration`. See [Token tracking via notification_state event](https://documentation.bloomreach.com/engagement/docs/android-sdk-push-notifications#token-tracking-via-notification_state-event).
 
 ## Release Notes for 1.0.0
 #### October 2, 2023

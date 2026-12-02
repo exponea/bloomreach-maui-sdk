@@ -173,7 +173,7 @@ If your app needs to turn the SDK off completely, for example when a user withdr
 bool stopped = await Bloomreach.BloomreachSDK.StopIntegration();
 ```
 
-The task returns `false` if the SDK was not configured. You can call `Bloomreach.BloomreachSDK.Configure` again later to start a new integration.
+The task returns `false` if the SDK was not configured. You can call `Bloomreach.BloomreachSDK.Configure` again later to start a new integration. On Android, track the push token again after that, see [Push notification token is missing after StopIntegration](https://documentation.bloomreach.com/engagement/docs/maui-sdk-push-android#push-notification-token-is-missing-after-stopintegration).
 
 ### Upload tracked data before stopping
 

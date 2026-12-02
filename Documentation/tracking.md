@@ -255,7 +255,7 @@ On iOS, `SetSessionTimeout` also turns automatic session tracking on: the native
 
 To disable automatic session tracking, set `AutomaticSessionTracking` to `false` in the [SDK configuration](https://documentation.bloomreach.com/engagement/docs/maui-sdk-configuration).
 
-Use the `TrackSessionStart` and `TrackSessionEnd` methods to track sessions manually.
+Use the `TrackSessionStart` and `TrackSessionEnd` methods to track sessions manually. If you call `TrackSessionStart` while a session is still open, the SDK first tracks `session_end` for it, unless you set `ManualSessionAutoClose` to `false` in the configuration.
 
 #### Examples
 
