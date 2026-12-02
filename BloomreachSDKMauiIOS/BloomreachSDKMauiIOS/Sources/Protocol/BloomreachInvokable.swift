@@ -522,36 +522,45 @@ public extension BloomreachInvokable {
     }
 
     func flushData(completion: TypeBlock<MethodResult>?) {
-        flushData(
-            deadline: Date().addingTimeInterval(flushInProgressMaxWait),
-            pollInterval: flushInProgressPollInterval,
-            completion: completion
-        )
+        flushData(maxWait: flushInProgressMaxWait, pollInterval: flushInProgressPollInterval, completion: completion)
     }
 
-    /// Waits for a flush that is already running (another call, or the SDK's own flush after an event in immediate mode)
-    /// until `deadline` instead of failing at once; the native Android SDK queues the caller behind the running flush.
-    internal func flushData(deadline: Date, pollInterval: TimeInterval, completion: TypeBlock<MethodResult>?) {
-        exponeaSDK.flushData { result in
-            switch result {
-            case .success:
-                completion?(.success("true"))
-            case .flushAlreadyInProgress:
-                guard Date() < deadline else {
-                    completion?(.failure("Flush already in progress"))
-                    return
+    /// Waits up to `maxWait` for a flush that is already running (another call, or the SDK's own flush after an event
+    /// in immediate mode) instead of failing at once; the native Android SDK queues the caller behind the running flush.
+    /// `now` is the clock and `retryAfter` the way a retry waits; tests replace both to run the retries without waiting.
+    internal func flushData(
+        maxWait: TimeInterval,
+        pollInterval: TimeInterval,
+        now: @escaping () -> Date = { Date() },
+        retryAfter: @escaping (TimeInterval, @escaping () -> Void) -> Void = { delay, retry in
+            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + delay, execute: retry)
+        },
+        completion: TypeBlock<MethodResult>?
+    ) {
+        // Retries stay on the SDK instance the call started with, even if another one is set up in the meantime.
+        let sdk = exponeaSDK
+        let deadline = now().addingTimeInterval(maxWait)
+        func attempt() {
+            sdk.flushData { result in
+                switch result {
+                case .success:
+                    completion?(.success("true"))
+                case .flushAlreadyInProgress:
+                    guard now() < deadline else {
+                        completion?(.failure("Flush already in progress"))
+                        return
+                    }
+                    retryAfter(pollInterval, attempt)
+                case .noInternetConnection:
+                    completion?(.failure("No internet connection"))
+                case let .error(error):
+                    completion?(.failure("Flush error \(error.localizedDescription)"))
+                @unknown default:
+                    completion?(.failure("Flush ended with an unknown result"))
                 }
-                DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + pollInterval) {
-                    self.flushData(deadline: deadline, pollInterval: pollInterval, completion: completion)
-                }
-            case .noInternetConnection:
-                completion?(.failure("No internet connection"))
-            case let .error(error):
-                completion?(.failure("Flush error \(error.localizedDescription)"))
-            @unknown default:
-                completion?(.failure("Flush ended with an unknown result"))
             }
         }
+        attempt()
     }
 
     func getConfiguration() -> MethodResult {

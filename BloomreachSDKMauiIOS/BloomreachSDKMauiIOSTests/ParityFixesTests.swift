@@ -137,16 +137,6 @@ class ParityFixesTests: QuickSpec {
         }
 
         describe("flush") {
-            // Starts flushData with fast retries; the returned closure reads every completion, collected on the main queue.
-            func flush(_ mock: MockExponea, waitingUpTo wait: TimeInterval) -> () -> [MethodResult] {
-                BloomreachSdkIOS.instance.setupExponeaSDK(type: mock)
-                var results: [MethodResult] = []
-                BloomreachSdkIOS.instance.flushData(deadline: Date().addingTimeInterval(wait), pollInterval: 0.01) { result in
-                    DispatchQueue.main.async { results.append(result) }
-                }
-                return { results }
-            }
-
             func flushCalls(_ mock: MockExponea) -> Int {
                 mock.calls.filter { $0.name == "flushData:completion" }.count
             }
@@ -154,40 +144,56 @@ class ParityFixesTests: QuickSpec {
             it("waits for a flush that is already running and completes once") {
                 let mock = MockExponea()
                 mock.flushResults = [.flushAlreadyInProgress, .flushAlreadyInProgress, .success(3)]
-                let results = flush(mock, waitingUpTo: 5)
-                expect(results().count).toEventually(equal(1))
-                expect(results().count).toNever(beGreaterThan(1), until: .milliseconds(200))
-                expect(results().first?.success).to(beTrue())
+                let run = FlushRun(mock)
+                expect(run.results.isEmpty).to(beTrue())
+                expect(run.pending.count).to(equal(1))
+                expect(run.runRetries()).to(equal(2))
+                expect(run.results.count).to(equal(1))
+                expect(run.results.first?.success).to(beTrue())
                 expect(flushCalls(mock)).to(equal(3))
             }
 
             it("fails once when the running flush outlasts the wait") {
                 let mock = MockExponea()
                 mock.flushResults = Array(repeating: .flushAlreadyInProgress, count: 1000)
-                let results = flush(mock, waitingUpTo: 0.1)
-                expect(results().count).toEventually(equal(1))
-                expect(results().count).toNever(beGreaterThan(1), until: .milliseconds(200))
-                expect(results().first?.success).to(beFalse())
-                expect(results().first?.error).to(equal("Flush already in progress"))
-                expect(flushCalls(mock)).to(beGreaterThan(1))
+                let run = FlushRun(mock, maxWait: 10, pollInterval: 0.25)
+                // one retry every 0.25 s until the 10 s are over
+                expect(run.runRetries()).to(equal(40))
+                expect(run.results.count).to(equal(1))
+                expect(run.results.first?.success).to(beFalse())
+                expect(run.results.first?.error).to(equal("Flush already in progress"))
+                expect(flushCalls(mock)).to(equal(41))
             }
 
             it("does not retry a flush that failed for another reason") {
                 let offline = MockExponea()
                 offline.flushResults = [.noInternetConnection]
-                let offlineResults = flush(offline, waitingUpTo: 5)
-                expect(offlineResults().count).toEventually(equal(1))
-                expect(offlineResults().first?.error).to(equal("No internet connection"))
+                let offlineRun = FlushRun(offline)
+                expect(offlineRun.results.count).to(equal(1))
+                expect(offlineRun.results.first?.error).to(equal("No internet connection"))
+                expect(offlineRun.pending.isEmpty).to(beTrue())
+                expect(flushCalls(offline)).to(equal(1))
 
                 let failing = MockExponea()
                 failing.flushResults = [.error(NSError(domain: "test", code: 1))]
-                let failingResults = flush(failing, waitingUpTo: 5)
-                expect(failingResults().count).toEventually(equal(1))
-                expect(failingResults().first?.error).to(beginWith("Flush error"))
-
-                expect(offlineResults().count + failingResults().count).toNever(beGreaterThan(2), until: .milliseconds(200))
-                expect(flushCalls(offline)).to(equal(1))
+                let failingRun = FlushRun(failing)
+                expect(failingRun.results.count).to(equal(1))
+                expect(failingRun.results.first?.error).to(beginWith("Flush error"))
+                expect(failingRun.pending.isEmpty).to(beTrue())
                 expect(flushCalls(failing)).to(equal(1))
+            }
+
+            it("keeps retrying on the SDK the flush started with") {
+                let first = MockExponea()
+                first.flushResults = [.flushAlreadyInProgress, .success(1)]
+                let run = FlushRun(first)
+                // a new configuration sets up another SDK while the retry waits
+                let second = MockExponea()
+                BloomreachSdkIOS.instance.setupExponeaSDK(type: second)
+                expect(run.runRetries()).to(equal(1))
+                expect(run.results.first?.success).to(beTrue())
+                expect(flushCalls(first)).to(equal(2))
+                expect(flushCalls(second)).to(equal(0))
             }
         }
 
@@ -340,5 +346,38 @@ class ParityFixesTests: QuickSpec {
                 expect(msg?.hasTrackingConsent).to(beFalse())
             }
         }
+    }
+}
+
+/// Runs `flushData` with a clock and a retry scheduler the test controls. A scheduled retry moves the clock by its
+/// delay and waits in `pending` until the test runs it, so the flush tests depend on no dispatch queue and no real
+/// time: retries scheduled on a background queue stalled for seconds on the CI simulator.
+private final class FlushRun {
+    private var now = Date(timeIntervalSince1970: 0)
+    private(set) var pending: [() -> Void] = []
+    private(set) var results: [MethodResult] = []
+
+    init(_ mock: MockExponea, maxWait: TimeInterval = 10, pollInterval: TimeInterval = 0.25) {
+        BloomreachSdkIOS.instance.setupExponeaSDK(type: mock)
+        BloomreachSdkIOS.instance.flushData(
+            maxWait: maxWait,
+            pollInterval: pollInterval,
+            now: { self.now },
+            retryAfter: { delay, retry in
+                self.now += delay
+                self.pending.append(retry)
+            },
+            completion: { self.results.append($0) }
+        )
+    }
+
+    /// Runs the scheduled retries until none is left and returns how many ran.
+    func runRetries() -> Int {
+        var count = 0
+        while !pending.isEmpty {
+            pending.removeFirst()()
+            count += 1
+        }
+        return count
     }
 }
