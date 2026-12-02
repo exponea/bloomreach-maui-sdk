@@ -22,64 +22,125 @@ namespace ExampleApp
             }
         }
 
+        private readonly HttpMessageHandler? httpHandler;
+        private readonly object stateLock = new object();
         private string? host;
         private string? projectToken;
         private string? publicKey;
         private IDictionary<string, string>? customerIds;
         private string? tokenCache;
         private long lastTokenRequestTime;
+        // Changes with every configuration, so a token that was loading for the previous customer isn't cached.
+        private int configurationVersion;
 
+        internal CustomerTokenStorage(HttpMessageHandler? httpHandler = null)
+        {
+            this.httpHandler = httpHandler;
+        }
+
+        /// <summary>
+        /// Sets everything the token request needs, replacing the previous configuration (null clears a value),
+        /// and drops the cached token.
+        /// </summary>
         public void Configure(
-            string? host = null,
-            string? projectToken = null,
-            string? publicKey = null,
-            IDictionary<string, string>? customerIds = null
+            string? host,
+            string? projectToken,
+            string? publicKey,
+            IDictionary<string, string>? customerIds
         )
         {
-            this.host = host ?? this.host;
-            this.projectToken = projectToken ?? this.projectToken;
-            this.publicKey = publicKey ?? this.publicKey;
-            this.customerIds = customerIds ?? this.customerIds;
+            lock (stateLock)
+            {
+                this.host = host;
+                this.projectToken = projectToken;
+                this.publicKey = publicKey;
+                SetCustomerIdsLocked(customerIds);
+            }
+        }
+
+        /// <summary>
+        /// Sets the customer the token is requested for, e.g. when a customer is identified, and drops the cached token.
+        /// </summary>
+        public void SetCustomerIds(IDictionary<string, string>? customerIds)
+        {
+            lock (stateLock)
+            {
+                SetCustomerIdsLocked(customerIds);
+            }
+        }
+
+        private void SetCustomerIdsLocked(IDictionary<string, string>? customerIds)
+        {
+            this.customerIds = customerIds == null ? null : new Dictionary<string, string>(customerIds);
+            tokenCache = null;
+            lastTokenRequestTime = 0;
+            configurationVersion++;
         }
 
         public string? RetrieveJwtToken()
         {
-            long now = DateTime.Now.Ticks / TimeSpan.TicksPerSecond;
-            long timeDiffMinutes = Math.Abs(now - lastTokenRequestTime) / 60;
-            if (timeDiffMinutes < 5)
+            int version;
+            string? requestHost, requestProjectToken, requestPublicKey;
+            IDictionary<string, string>? requestCustomerIds;
+            lock (stateLock)
             {
-                // allows request for token once per 5 minutes, doesn't care if cache is NULL
+                long now = DateTime.Now.Ticks / TimeSpan.TicksPerSecond;
+                long timeDiffMinutes = Math.Abs(now - lastTokenRequestTime) / 60;
+                if (timeDiffMinutes < 5)
+                {
+                    // allows request for token once per 5 minutes, doesn't care if cache is NULL
+                    return tokenCache;
+                }
+                lastTokenRequestTime = now;
+                if (tokenCache != null)
+                {
+                    // return cached value
+                    return tokenCache;
+                }
+                version = configurationVersion;
+                requestHost = host;
+                requestProjectToken = projectToken;
+                requestPublicKey = publicKey;
+                requestCustomerIds = customerIds;
+            }
+            // loads outside the lock, so configuring a new customer doesn't wait for the request
+            var token = LoadJwtTokenAsync(requestHost, requestProjectToken, requestPublicKey, requestCustomerIds);
+            lock (stateLock)
+            {
+                if (version != configurationVersion)
+                {
+                    // the customer changed while loading; the next call requests a token for the new one
+                    return null;
+                }
+                tokenCache = token;
                 return tokenCache;
             }
-            lastTokenRequestTime = now;
-            if (tokenCache != null)
-            {
-                // return cached value
-                return tokenCache;
-            }
-            tokenCache = LoadJwtTokenAsync();
-            return tokenCache;
         }
 
-        private string? LoadJwtTokenAsync()
+        private string? LoadJwtTokenAsync(
+            string? host,
+            string? projectToken,
+            string? publicKey,
+            IDictionary<string, string>? customerIds
+        )
         {
             if (
-                this.host == null
-                || this.projectToken == null
-                || this.publicKey == null
-                || this.customerIds == null
-                || this.customerIds.Count == 0
+                host == null
+                || projectToken == null
+                || publicKey == null
+                || customerIds == null
+                || customerIds.Count == 0
                 )
             {
                 Console.WriteLine("CustomerTokenStorage not configured yet");
                 return null;
             }
-            var client = new HttpClient();
-            client.BaseAddress = new Uri(this.host);
+            var client = httpHandler == null ? new HttpClient() : new HttpClient(httpHandler, disposeHandler: false);
+            client.BaseAddress = new Uri(host);
             var content = new StringContent(JsonConvert.SerializeObject(new
             {
-                project_id = this.projectToken,
-                kid = this.publicKey,
+                project_id = projectToken,
+                kid = publicKey,
                 sub = customerIds
             }), Encoding.UTF8, "application/json");
             Task<HttpResponseMessage> call = client.PostAsync("/webxp/exampleapp/customertokens", content);

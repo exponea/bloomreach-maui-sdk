@@ -46,6 +46,8 @@ public class IdentifyCustomerModal : ExponeaModal
                 return;
             }
         }
+        // Advanced auth: the customer token is requested for the identified customer, see ExampleAuthProvider.
+        CustomerTokenStorage.INSTANCE.SetCustomerIds(_hardIds.Properties);
         try
         {
             Bloomreach.BloomreachSDK.IdentifyCustomer(customer);

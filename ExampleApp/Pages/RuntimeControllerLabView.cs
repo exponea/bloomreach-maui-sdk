@@ -210,6 +210,7 @@ public class RuntimeControllerLabView : ScrollView
     {
         Log($"identify registered={registered}");
         ExampleSdk.CustomerIds = new Dictionary<string, string> { { "registered", registered } };
+        CustomerTokenStorage.INSTANCE.SetCustomerIds(ExampleSdk.CustomerIds);
         var customer = new Customer(registered);
         if (ExampleSdk.IsStream)
         {

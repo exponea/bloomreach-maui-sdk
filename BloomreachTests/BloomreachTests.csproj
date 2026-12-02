@@ -21,6 +21,10 @@
   <ItemGroup>
     <ProjectReference Include="..\BloomreachSDK\BloomreachSDK.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The example app's customer token storage (advanced auth) has no MAUI dependencies, so it's tested here. -->
+    <Compile Include="..\ExampleApp\CustomerTokenStorage.cs" Link="ExampleApp\CustomerTokenStorage.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Update="Jsons\*">
