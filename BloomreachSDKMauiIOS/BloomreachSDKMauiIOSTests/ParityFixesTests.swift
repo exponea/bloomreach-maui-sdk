@@ -136,6 +136,61 @@ class ParityFixesTests: QuickSpec {
             }
         }
 
+        describe("flush") {
+            // Starts flushData with fast retries; the returned closure reads every completion, collected on the main queue.
+            func flush(_ mock: MockExponea, waitingUpTo wait: TimeInterval) -> () -> [MethodResult] {
+                BloomreachSdkIOS.instance.setupExponeaSDK(type: mock)
+                var results: [MethodResult] = []
+                BloomreachSdkIOS.instance.flushData(deadline: Date().addingTimeInterval(wait), pollInterval: 0.01) { result in
+                    DispatchQueue.main.async { results.append(result) }
+                }
+                return { results }
+            }
+
+            func flushCalls(_ mock: MockExponea) -> Int {
+                mock.calls.filter { $0.name == "flushData:completion" }.count
+            }
+
+            it("waits for a flush that is already running and completes once") {
+                let mock = MockExponea()
+                mock.flushResults = [.flushAlreadyInProgress, .flushAlreadyInProgress, .success(3)]
+                let results = flush(mock, waitingUpTo: 5)
+                expect(results().count).toEventually(equal(1))
+                expect(results().count).toNever(beGreaterThan(1), until: .milliseconds(200))
+                expect(results().first?.success).to(beTrue())
+                expect(flushCalls(mock)).to(equal(3))
+            }
+
+            it("fails once when the running flush outlasts the wait") {
+                let mock = MockExponea()
+                mock.flushResults = Array(repeating: .flushAlreadyInProgress, count: 1000)
+                let results = flush(mock, waitingUpTo: 0.1)
+                expect(results().count).toEventually(equal(1))
+                expect(results().count).toNever(beGreaterThan(1), until: .milliseconds(200))
+                expect(results().first?.success).to(beFalse())
+                expect(results().first?.error).to(equal("Flush already in progress"))
+                expect(flushCalls(mock)).to(beGreaterThan(1))
+            }
+
+            it("does not retry a flush that failed for another reason") {
+                let offline = MockExponea()
+                offline.flushResults = [.noInternetConnection]
+                let offlineResults = flush(offline, waitingUpTo: 5)
+                expect(offlineResults().count).toEventually(equal(1))
+                expect(offlineResults().first?.error).to(equal("No internet connection"))
+
+                let failing = MockExponea()
+                failing.flushResults = [.error(NSError(domain: "test", code: 1))]
+                let failingResults = flush(failing, waitingUpTo: 5)
+                expect(failingResults().count).toEventually(equal(1))
+                expect(failingResults().first?.error).to(beginWith("Flush error"))
+
+                expect(offlineResults().count + failingResults().count).toNever(beGreaterThan(2), until: .milliseconds(200))
+                expect(flushCalls(offline)).to(equal(1))
+                expect(flushCalls(failing)).to(equal(1))
+            }
+        }
+
         describe("session timeout") {
             it("keeps fractions of a second") {
                 let mock = MockExponea()

@@ -1,6 +1,7 @@
 ﻿using Bloomreach;
 using Bloomreach.View;
 using BloomreachTests.Utils;
+using Newtonsoft.Json.Linq;
 
 namespace BloomreachTests;
 
@@ -51,6 +52,37 @@ public class ContentBlocksTests
             ContentType = InAppContentBlockContentType.Html,
             IsContentPersonalized = true
         };
+    }
+
+    private IList<JObject> CreatePlaceholderViews(params InAppContentBlockPlaceholder[] placeholders)
+    {
+        _methodCollector.RegisterSuccessUiMethodResult("GetInAppContentBlocksPlaceholder", new object());
+        foreach (var placeholder in placeholders)
+        {
+            placeholder.CreateNativeView(_ => { });
+        }
+        return _methodCollector.FindMethodInputs("GetInAppContentBlocksPlaceholder").Select(input => JObject.Parse(input!)).ToList();
+    }
+
+    [Test]
+    public void In_App_CB_Placeholder_Lets_The_SDK_Handle_Events_Unless_Overridden()
+    {
+        var inputs = CreatePlaceholderViews(
+            new InAppContentBlockPlaceholder("placeholder1"),
+            new InAppContentBlockPlaceholder("placeholder1", new InAppContentBlockCallback()),
+            new InAppContentBlockPlaceholder("placeholder1", new InAppContentBlockCallback(overrideDefaultBehavior: true))
+        );
+        Assert.That(inputs.Select(input => (bool?)input["invokeDefault"]), Is.EqualTo(new bool?[] { true, true, false }));
+    }
+
+    [Test]
+    public void In_App_CB_Placeholder_Sends_Its_Id_To_The_Bridge()
+    {
+        var inputs = CreatePlaceholderViews(
+            new InAppContentBlockPlaceholder("example_top"),
+            new InAppContentBlockPlaceholder("example_list", new InAppContentBlockCallback())
+        );
+        Assert.That(inputs.Select(input => (string?)input["placeholderId"]), Is.EqualTo(new[] { "example_top", "example_list" }));
     }
 
     [Test]
@@ -326,6 +358,21 @@ public class ContentBlocksTests
         _methodCollector.VerifyMethodCalled("TrackInAppContentBlockErrorWithoutTrackingConsent");
         var methodInput = _methodCollector.FindMethodInput("TrackInAppContentBlockErrorWithoutTrackingConsent");
         _methodCollector.VerifyMethodInput("TrackInAppContentBlockErrorWithoutTrackingConsent", TestUtils.ReadFile("TrackInAppContentBlockError"));
+    }
+
+    [Test]
+    public void In_App_CB_Track_Error_Requires_Content_Block()
+    {
+        // like the native SDKs, error tracking needs the content block; a nullable parameter let callers omit it
+        foreach (var name in new[]
+                 {
+                     nameof(BloomreachSDK.TrackInAppContentBlockError),
+                     nameof(BloomreachSDK.TrackInAppContentBlockErrorWithoutTrackingConsent)
+                 })
+        {
+            var contentBlock = typeof(BloomreachSDK).GetMethod(name)!.GetParameters()[1];
+            Assert.That(contentBlock.ParameterType, Is.EqualTo(typeof(InAppContentBlock)), name);
+        }
     }
 
     [Test]

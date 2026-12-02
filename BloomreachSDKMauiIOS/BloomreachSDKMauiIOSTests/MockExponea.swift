@@ -242,8 +242,11 @@ class MockExponea: ExponeaType {
         calls.append(Call(name: "flushData", params: []))
     }
 
+    /// Results of the next `flushData(completion:)` calls, in order; `.success(0)` once empty.
+    var flushResults: [FlushResult] = []
     func flushData(completion: ((FlushResult) -> Void)?) {
-        fatalError("Not implemented")
+        calls.append(Call(name: "flushData:completion", params: []))
+        completion?(flushResults.isEmpty ? .success(0) : flushResults.removeFirst())
     }
 
     func trackPushToken(_ token: Data) {

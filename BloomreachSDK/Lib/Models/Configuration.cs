@@ -70,8 +70,8 @@ namespace Bloomreach
         public string? AppGroup { get; set; }
         public List<string>? InAppContentBlockPlaceholdersAutoLoad { get; set; }
         /// <summary>
-        /// When automatic session tracking is disabled, closes a manually started session on app termination.
-        /// Native default is true.
+        /// With manual session tracking, whether calling <c>TrackSessionStart</c> again tracks <c>session_end</c> for
+        /// the session that is still open. Native default is true.
         /// </summary>
         public bool? ManualSessionAutoClose { get; set; }
         /// <summary>

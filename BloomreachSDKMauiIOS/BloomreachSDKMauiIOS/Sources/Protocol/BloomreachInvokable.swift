@@ -17,6 +17,10 @@ protocol AutomaticSessionTrackingSettable {
 
 extension ExponeaInternal: AutomaticSessionTrackingSettable {}
 
+// How long and how often `flushData` retries while another flush is running, as in the React Native wrapper.
+private let flushInProgressMaxWait: TimeInterval = 10
+private let flushInProgressPollInterval: TimeInterval = 0.25
+
 public protocol BloomreachInvokable {
     var exponeaSDK: ExponeaType { get set }
     func parse(method: String?, params: String?) -> MethodResult
@@ -518,12 +522,28 @@ public extension BloomreachInvokable {
     }
 
     func flushData(completion: TypeBlock<MethodResult>?) {
+        flushData(
+            deadline: Date().addingTimeInterval(flushInProgressMaxWait),
+            pollInterval: flushInProgressPollInterval,
+            completion: completion
+        )
+    }
+
+    /// Waits for a flush that is already running (another call, or the SDK's own flush after an event in immediate mode)
+    /// until `deadline` instead of failing at once; the native Android SDK queues the caller behind the running flush.
+    internal func flushData(deadline: Date, pollInterval: TimeInterval, completion: TypeBlock<MethodResult>?) {
         exponeaSDK.flushData { result in
             switch result {
             case .success:
                 completion?(.success("true"))
             case .flushAlreadyInProgress:
-                completion?(.failure("¨Flush already in progress"))
+                guard Date() < deadline else {
+                    completion?(.failure("Flush already in progress"))
+                    return
+                }
+                DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + pollInterval) {
+                    self.flushData(deadline: deadline, pollInterval: pollInterval, completion: completion)
+                }
             case .noInternetConnection:
                 completion?(.failure("No internet connection"))
             case let .error(error):

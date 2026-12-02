@@ -56,6 +56,7 @@ content:
   * Android: push payload string values were trimmed.
   * iOS: `HandlePushNotificationOpenedWithoutTrackingConsent` failed as an unsupported method.
   * iOS: `SetSessionTimeout` dropped fractions of a second.
+  * iOS: `FlushData` returned `false` while another flush was running; it now waits for that flush.
 * Improvements
   * The iOS native library is now an XCFramework built with Swift Package Manager, so iOS Simulator builds work on Apple Silicon Macs. CocoaPods is no longer used.
   * Android native dependencies are resolved from Maven and NuGet instead of bundled copies.

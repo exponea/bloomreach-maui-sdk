@@ -1192,31 +1192,25 @@ namespace Bloomreach
             Instance.Channel.InvokeMethod("TrackInAppContentBlockShownWithoutTrackingConsent", ConverterUtils.SerializeInput(trackData));
         }
 
-        public static void TrackInAppContentBlockError(string placeholderId, InAppContentBlock? contentBlock, string errorMessage)
+        public static void TrackInAppContentBlockError(string placeholderId, InAppContentBlock contentBlock, string errorMessage)
         {
             var trackData = new Dictionary<string, object>()
             {
                 { "placeholderId", placeholderId },
                 { "errorMessage", errorMessage },
+                { "contentBlock", contentBlock },
             };
-            if (contentBlock != null)
-            {
-                trackData["contentBlock"] = contentBlock;
-            }
             Instance.Channel.InvokeMethod("TrackInAppContentBlockError", ConverterUtils.SerializeInput(trackData));
         }
 
-        public static void TrackInAppContentBlockErrorWithoutTrackingConsent(string placeholderId, InAppContentBlock? contentBlock, string errorMessage)
+        public static void TrackInAppContentBlockErrorWithoutTrackingConsent(string placeholderId, InAppContentBlock contentBlock, string errorMessage)
         {
             var trackData = new Dictionary<string, object>()
             {
                 { "placeholderId", placeholderId },
                 { "errorMessage", errorMessage },
+                { "contentBlock", contentBlock },
             };
-            if (contentBlock != null)
-            {
-                trackData["contentBlock"] = contentBlock;
-            }
             Instance.Channel.InvokeMethod("TrackInAppContentBlockErrorWithoutTrackingConsent", ConverterUtils.SerializeInput(trackData));
         }
 

@@ -15,20 +15,28 @@ public class InAppContentBlockPlaceholder : Microsoft.Maui.Controls.View
 {
     public Action<float>? HeightCompletion { get; set; }
     public Action<bool>? OnContentReady { get; set; }
-    public string placeholder;
+    public string PlaceholderId { get; }
     internal readonly InAppContentBlockCallback? BehaviourCallback;
 
-    public InAppContentBlockPlaceholder(string placeholder)
+    public InAppContentBlockPlaceholder(string placeholderId)
     {
-        this.placeholder = placeholder;
+        this.PlaceholderId = placeholderId;
         this.BehaviourCallback = null;
     }
 
-    public InAppContentBlockPlaceholder(string placeholder, InAppContentBlockCallback behaviourCallback)
+    public InAppContentBlockPlaceholder(string placeholderId, InAppContentBlockCallback behaviourCallback)
     {
-        this.placeholder = placeholder;
+        this.PlaceholderId = placeholderId;
         this.BehaviourCallback = behaviourCallback;
     }
+
+    internal object? CreateNativeView(Action<InAppContentBlockNativeData> onNativeAction) =>
+        Bloomreach.BloomreachSDK.GetInAppContentBlocksPlaceholder(
+            PlaceholderId,
+            // the native bridges take the inverse flag
+            !(BehaviourCallback?.OverrideDefaultBehavior ?? false),
+            onNativeAction
+        );
 }
 
 public partial class InAppContentBlockPlaceholderHandler { }
@@ -46,11 +54,7 @@ public partial class InAppContentBlockPlaceholderHandler : ViewHandler<InAppCont
     {
         // VirtualView should be ready
         // MauiContext should be ready
-        var placeholderView = Bloomreach.BloomreachSDK.GetInAppContentBlocksPlaceholder(
-            VirtualView.placeholder,
-            VirtualView.BehaviourCallback?.InvokeDefault ?? true,
-            HandleNativeAction
-        );
+        var placeholderView = VirtualView.CreateNativeView(HandleNativeAction);
 #if IOS
         return placeholderView as NativeView ?? new UIView();
 #elif ANDROID
