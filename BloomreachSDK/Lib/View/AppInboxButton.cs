@@ -35,7 +35,7 @@ public class AppInboxButton : Button
                 BloomreachSDK.ThrowOrLog(BloomreachException.Common(
                     $"Unable to parse color {style.BackgroundColor} for App Inbox"
                 ));
-                this.BackgroundColor = Color.FromArgb("#FF3F06CA");
+                this.BackgroundColor = Color.FromArgb("#FFD500");
             }
         }
         this.IsEnabled = style.Enabled ?? true;

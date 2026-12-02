@@ -18,6 +18,7 @@ content:
   * Minimum Android version is 6.0 (API 23), required by current AndroidX libraries. Minimum iOS version is 15.0.
   * Native SDKs updated to {user.br} Android SDK 5.5.0 and iOS SDK 5.1.0.
   * Default session timeout is now 60 seconds on both platforms (previously 20 seconds on Android and 6 seconds on iOS). Set `SessionTimeout` to keep the previous behavior.
+  * The App Inbox button from `GetAppInboxButton` is now yellow (`#FFD500`) with dark text (`#262626`) by default, as in the App Inbox docs of the other {user.br} SDKs, instead of purple with white text. To keep the previous colors, set `BackgroundColor = "#3F06CA"` and `TextColor = "#FFFFFF"` in the `AppInboxButton` style of `SetAppInboxProvider`.
   * iOS: starting with iOS 27, apps must adopt the UIScene lifecycle. Universal links are delivered to the scene delegate; see [App Links](https://documentation.bloomreach.com/engagement/docs/maui-sdk-links).
   * iOS: `AutomaticPushNotification` no longer enables native push swizzling. Your `AppDelegate` must call `HandlePushNotificationOpened` and `HandlePushToken` (as the documentation always described); previously push opens were tracked twice. The option still controls automatic push handling on Android.
   * Opened push callbacks (`SetOpenedPushCallback`) receive the same `NotificationAction` on both platforms: `ActionType` is `app`, `deeplink` or `web`, with `Url` and the push `Attributes`. `ActionName` and `Url` are nullable.

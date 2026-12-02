@@ -1277,13 +1277,14 @@ namespace Bloomreach
 
         private static ButtonStyle BuildDefaultAppInboxButtonStyle()
         {
+            // the colors the App Inbox docs of the other SDKs show; the black icon stays readable on them
             return new ButtonStyle()
             {
-                BackgroundColor = "#FF3F06CA",
+                BackgroundColor = "#FFD500",
                 BorderRadius = "8",
                 Enabled = true,
                 ShowIcon = true,
-                TextColor = "#FFFFFF",
+                TextColor = "#262626",
                 TextOverride = "Inbox",
                 TextSize = "14",
                 TextWeight = "normal"

@@ -425,6 +425,35 @@ public class AppInboxApiTests
     }
 
     [Test]
+    public void AppInboxButton_DefaultStyle()
+    {
+        var style = BloomreachSDK.Instance.AppInboxButtonStyle;
+        Assert.Multiple(() =>
+        {
+            Assert.That(style.BackgroundColor, Is.EqualTo("#FFD500"));
+            Assert.That(style.TextColor, Is.EqualTo("#262626"));
+            Assert.That(style.ShowIcon, Is.True);
+            Assert.That(style.TextOverride, Is.EqualTo("Inbox"));
+        });
+    }
+
+    [Test]
+    public void SetAppInboxProvider_PartialButtonStyle_KeepsDefaultColors()
+    {
+        BloomreachSDK.SetAppInboxProvider(new AppInboxStyle()
+        {
+            AppInboxButton = new ButtonStyle() { TextOverride = "Messages" }
+        });
+        var style = BloomreachSDK.Instance.AppInboxButtonStyle;
+        Assert.Multiple(() =>
+        {
+            Assert.That(style.TextOverride, Is.EqualTo("Messages"));
+            Assert.That(style.BackgroundColor, Is.EqualTo("#FFD500"));
+            Assert.That(style.TextColor, Is.EqualTo("#262626"));
+        });
+    }
+
+    [Test]
     public void GetAppInboxButton_Error()
     {
         _methodCollector.RegisterFailureUiMethodResult("GetAppInboxButton", "Not init SDK");

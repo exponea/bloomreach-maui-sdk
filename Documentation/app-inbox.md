@@ -21,7 +21,7 @@ Refer to the [App Inbox](https://documentation.bloomreach.com/engagement/docs/ap
 
 You can integrate the App Inbox through a button provided by the SDK, which opens the App Inbox messages list view.
 
-![App Inbox button](https://files.readme.io/8017149-app-inbox-button.png)
+![App Inbox button](https://raw.githubusercontent.com/exponea/bloomreach-maui-sdk/main/Documentation/images/app-inbox-button.png)
 
 You can add the button anywhere in your app. For example:
 
