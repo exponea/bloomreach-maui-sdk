@@ -36,7 +36,8 @@ namespace Bloomreach
 
         /// <summary>
         /// Anonymizes the current customer and switches tracking to an event stream.
-        /// Project route maps don't apply to streams. Without <paramref name="baseUrl"/>, the current base URL is used.
+        /// Project route maps don't apply to streams. Without <paramref name="baseUrl"/>, the SDK default base URL
+        /// https://api.exponea.com is used, as in the native SDKs.
         /// </summary>
         public static void AnonymizeToStream(string streamId, string? baseUrl = null)
         {

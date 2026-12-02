@@ -54,6 +54,8 @@ content:
   * iOS: `SetAutomaticSessionTracking(true)` reset the session timeout to the default.
   * Async calls rejected by the native layer never completed.
   * Android: push payload string values were trimmed.
+  * iOS: `HandlePushNotificationOpenedWithoutTrackingConsent` failed as an unsupported method.
+  * iOS: `SetSessionTimeout` dropped fractions of a second.
 * Improvements
   * The iOS native library is now an XCFramework built with Swift Package Manager, so iOS Simulator builds work on Apple Silicon Macs. CocoaPods is no longer used.
   * Android native dependencies are resolved from Maven and NuGet instead of bundled copies.

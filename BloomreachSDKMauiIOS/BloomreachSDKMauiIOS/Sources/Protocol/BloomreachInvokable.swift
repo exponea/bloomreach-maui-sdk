@@ -10,6 +10,13 @@ import Foundation
 import UIKit
 import UserNotifications
 
+/// The native setter of automatic session tracking, which `ExponeaType` does not declare.
+protocol AutomaticSessionTrackingSettable {
+    func setAutomaticSessionTracking(automaticSessionTracking: Exponea.AutomaticSessionTracking)
+}
+
+extension ExponeaInternal: AutomaticSessionTrackingSettable {}
+
 public protocol BloomreachInvokable {
     var exponeaSDK: ExponeaType { get set }
     func parse(method: String?, params: String?) -> MethodResult
@@ -61,6 +68,7 @@ public protocol BloomreachInvokable {
 
     // MARK: - Notification
     func handlePushNotificationOpened(data: [String: Any]) -> MethodResult
+    func handlePushNotificationOpenedWithoutTrackingConsent(data: [String: Any]) -> MethodResult
     func handleCampaignIntent(url: String?) -> MethodResult
     func handleHmsPushToken() -> MethodResult
     func handlePushToken(token: String) -> MethodResult
@@ -268,6 +276,8 @@ public extension BloomreachInvokable {
             return trackSessionStart()
         case let .handlePushNotificationOpened(data):
             return handlePushNotificationOpened(data: data)
+        case let .handlePushNotificationOpenedWithoutTrackingConsent(data):
+            return handlePushNotificationOpenedWithoutTrackingConsent(data: data)
         case let .handleCampaignIntent(data):
             return handleCampaignIntent(url: data)
         case .handleHmsPushToken:
@@ -332,7 +342,8 @@ public extension BloomreachInvokable {
 public extension BloomreachInvokable {
     func anonymize(data: [String: Any]) -> MethodResult {
         do {
-            let defaultBaseUrl = exponeaSDK.configuration?.baseUrl ?? Constants.Repository.baseUrl
+            // Integrations given without a base URL use the SDK default, as in the native SDKs.
+            let defaultBaseUrl = Constants.Repository.baseUrl
             let mappingDic = data["projectMapping"] as? [String: Any]
             // 1. Resolve the integration to switch to: a stream, a project, or the current main project
             //    when only a route map is given.
@@ -615,7 +626,10 @@ public extension BloomreachInvokable {
         guard let millis = millis else {
             return .failure("Flush period not set")
         }
-        (exponeaSDK as! ExponeaInternal).setAutomaticSessionTracking(automaticSessionTracking: .enabled(timeout: Double(millis / 1000)))
+        guard let sessionTracking = exponeaSDK as? AutomaticSessionTrackingSettable else {
+            return .failure("Session timeout can't be set")
+        }
+        sessionTracking.setAutomaticSessionTracking(automaticSessionTracking: .enabled(timeout: Double(millis) / 1000))
         return .success("Flush period set successfuly")
     }
 
@@ -778,9 +792,12 @@ public extension BloomreachInvokable {
     }
 
     func setAutomaticSessionTracking(value: Bool) -> MethodResult {
+        guard let sessionTracking = exponeaSDK as? AutomaticSessionTrackingSettable else {
+            return .failure("Automatic session tracking can't be set")
+        }
         // keep the configured session timeout instead of resetting it to the default
         let timeout = exponeaSDK.configuration?.sessionTimeout ?? Constants.Session.defaultTimeout
-        (exponeaSDK as! ExponeaInternal).setAutomaticSessionTracking(automaticSessionTracking: value ? .enabled(timeout: timeout) : .disabled)
+        sessionTracking.setAutomaticSessionTracking(automaticSessionTracking: value ? .enabled(timeout: timeout) : .disabled)
         return .success("Automatic session set")
     }
 
@@ -881,6 +898,15 @@ public extension BloomreachInvokable {
         }
         let identifier = data["url"] as? String
         exponeaSDK.handlePushNotificationOpened(userInfo: userInfo, actionIdentifier: identifier)
+        return .success(nil)
+    }
+
+    func handlePushNotificationOpenedWithoutTrackingConsent(data: [String: Any]) -> MethodResult {
+        guard let userInfo = data["attributes"] as? [String: Any] else {
+            return .failure("Push notification payload is missing")
+        }
+        let identifier = data["url"] as? String
+        exponeaSDK.handlePushNotificationOpenedWithoutTrackingConsent(userInfo: userInfo, actionIdentifier: identifier)
         return .success(nil)
     }
 

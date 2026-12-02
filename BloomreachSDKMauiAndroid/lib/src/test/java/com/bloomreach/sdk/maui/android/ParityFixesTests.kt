@@ -175,6 +175,25 @@ internal class ParityFixesTests : TestsBase() {
     }
 
     @Test
+    fun Anonymize_ToStreamWithoutBaseUrl_UsesSdkDefault() {
+        every {
+            Exponea.anonymize(integrationConfig = any(), exponeaConfigurationOverrides = any())
+        } just Runs
+        val result = instance.invokeMethod("Anonymize", """{"stream":{"streamId":"stream-1"}}""")
+        assertTrue(result.success)
+        verify {
+            Exponea.anonymize(
+                integrationConfig = match {
+                    it is StreamConfig &&
+                        it.streamId == "stream-1" &&
+                        it.baseUrl == "https://api.exponea.com"
+                },
+                exponeaConfigurationOverrides = null
+            )
+        }
+    }
+
+    @Test
     fun Anonymize_ProjectAuthorizationNotPrefixedTwice() {
         instance.invokeMethod(
             "Anonymize",

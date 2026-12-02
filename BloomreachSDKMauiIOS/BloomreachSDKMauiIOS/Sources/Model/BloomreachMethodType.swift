@@ -50,6 +50,7 @@ public enum BloomreachMethodType {
     case trackSessionEnd
     case trackSessionStart
     case handlePushNotificationOpened(data: [String: Any])
+    case handlePushNotificationOpenedWithoutTrackingConsent(data: [String: Any])
     case handleCampaignIntent(data: String?)
     case handleHmsPushToken
     case handlePushToken(data: String?)
@@ -168,6 +169,8 @@ public enum BloomreachMethodType {
             self = .setSafeMode(data: JsonDataParser.parseBoolean(params))
         case "handlepushnotificationopened":
             self = .handlePushNotificationOpened(data: params.json)
+        case "handlepushnotificationopenedwithouttrackingconsent":
+            self = .handlePushNotificationOpenedWithoutTrackingConsent(data: params.json)
         case "handlecampaignintent":
             self = .handleCampaignIntent(data: params)
         case "handlehmspushtoken":

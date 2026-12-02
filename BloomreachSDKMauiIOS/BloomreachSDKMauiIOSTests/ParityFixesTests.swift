@@ -104,11 +104,81 @@ class ParityFixesTests: QuickSpec {
                 expect(result.success).to(beFalse())
             }
 
+            it("uses the SDK default base URL for integrations without one, like the native SDKs") {
+                let mock = MockExponea()
+                BloomreachSdkIOS.instance.setupExponeaSDK(type: mock)
+                expect(BloomreachSdkIOS.instance.configure(data: projectConfig).success).to(beTrue())
+                expect(BloomreachSdkIOS.instance.anonymize(data: ["stream": ["streamId": "stream-1"]]).success).to(beTrue())
+                expect(BloomreachSdkIOS.instance.anonymize(data: [
+                    "project": ["projectToken": "otherToken", "authorization": "otherAuth"]
+                ]).success).to(beTrue())
+                let integrations = mock.calls.filter { $0.name == "anonymizeIntegration" }.map { $0.params[0] }
+                expect((integrations.first as? ExponeaIntegration)?.baseUrl).to(equal("https://api.exponea.com"))
+                expect((integrations.last as? ExponeaProject)?.baseUrl).to(equal("https://api.exponea.com"))
+            }
+
+            it("switches to a stream with the given base URL") {
+                let mock = MockExponea()
+                BloomreachSdkIOS.instance.setupExponeaSDK(type: mock)
+                let result = BloomreachSdkIOS.instance.anonymize(data: [
+                    "stream": ["streamId": "stream-1", "baseUrl": "https://stream.example.com"]
+                ])
+                expect(result.success).to(beTrue())
+                let call = mock.calls.first(where: { $0.name == "anonymizeIntegration" })
+                expect((call?.params[0] as? ExponeaIntegration)?.baseUrl).to(equal("https://stream.example.com"))
+            }
+
             it("without parameters keeps current integration") {
                 let mock = MockExponea()
                 BloomreachSdkIOS.instance.setupExponeaSDK(type: mock)
                 _ = BloomreachSdkIOS.instance.anonymize(data: [:])
                 expect(mock.calls.contains(where: { $0.name == "anonymize" })).to(beTrue())
+            }
+        }
+
+        describe("session timeout") {
+            it("keeps fractions of a second") {
+                let mock = MockExponea()
+                BloomreachSdkIOS.instance.setupExponeaSDK(type: mock)
+                let result = BloomreachSdkIOS.instance.parse(method: "SetSessionTimeout", params: "1500")
+                expect(result.success).to(beTrue())
+                let tracking = MockExponea.sessionTracking(
+                    mock.calls.first(where: { $0.name == "setAutomaticSessionTracking" })?.params[0] as Any?
+                )
+                expect(tracking?.enabled).to(beTrue())
+                expect(tracking?.timeout).to(equal(1.5))
+            }
+
+            it("automatic session tracking keeps the configured timeout") {
+                let mock = MockExponea()
+                BloomreachSdkIOS.instance.setupExponeaSDK(type: mock)
+                var data = projectConfig
+                data["sessionTimeout"] = 25.5
+                expect(BloomreachSdkIOS.instance.configure(data: data).success).to(beTrue())
+                expect(BloomreachSdkIOS.instance.setAutomaticSessionTracking(value: true).success).to(beTrue())
+                expect(BloomreachSdkIOS.instance.setAutomaticSessionTracking(value: false).success).to(beTrue())
+                let recorded = mock.calls.filter { $0.name == "setAutomaticSessionTracking" }.map {
+                    MockExponea.sessionTracking($0.params[0] as Any?)
+                }
+                expect(recorded.count).to(equal(2))
+                expect(recorded.first??.enabled).to(beTrue())
+                expect(recorded.first??.timeout).to(equal(25.5))
+                expect(recorded.last??.enabled).to(beFalse())
+            }
+        }
+
+        describe("push opened") {
+            it("handles a push opened without tracking consent") {
+                let mock = MockExponea()
+                BloomreachSdkIOS.instance.setupExponeaSDK(type: mock)
+                let result = BloomreachSdkIOS.instance.parse(
+                    method: "HandlePushNotificationOpenedWithoutTrackingConsent",
+                    params: TestUtils.readTestFile("HandlePushNotificationOpenedWithoutTrackingConsent")
+                )
+                expect(result.success).to(beTrue())
+                let call = mock.calls.first(where: { $0.name == "handlePushNotificationOpenedWithoutTrackingConsent" })
+                expect((call?.params[0] as? [AnyHashable: Any])?["prop1"] as? String).to(equal("val1"))
+                expect(call?.params[1] as? String).to(equal("https://google.com"))
             }
         }
 

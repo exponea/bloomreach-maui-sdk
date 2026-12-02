@@ -28,7 +28,7 @@ import com.exponea.sdk.util.logOnException
 import java.util.concurrent.TimeUnit
 
 internal fun BloomreachSdkAndroid.anonymize(params: Map<String, Any?>) {
-    // TODO: default baseUrl should be get from Configuration, is not visible yet
+    // integrations given without a base URL use the SDK default, as in the native SDK
     val defaultBaseUrl = "https://api.exponea.com"
     params.getNullSafelyMap<Any>("stream")?.let { stream ->
         // switch to an event stream; project route maps don't apply to streams

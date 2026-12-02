@@ -11,6 +11,8 @@ import ExponeaSDK
 import Foundation
 import Nimble
 
+@testable import BloomreachSDKMauiIOS
+
 class MockExponea: ExponeaType {
 
     var inAppContentBlocksManager: ExponeaSDK.InAppContentBlocksManagerType?
@@ -308,7 +310,7 @@ class MockExponea: ExponeaType {
     }
 
     func handlePushNotificationOpenedWithoutTrackingConsent(userInfo: [AnyHashable: Any], actionIdentifier: String?) {
-        fatalError("Not implemented")
+        calls.append(Call(name: "handlePushNotificationOpenedWithoutTrackingConsent", params: [userInfo, actionIdentifier]))
     }
 
     func trackInAppMessageClickWithoutTrackingConsent(
@@ -565,4 +567,20 @@ class TestDefaultInAppDelegate: InAppMessageActionDelegate {
     public func inAppMessageError(message: InAppMessage?, errorMessage: String) {}
     public func inAppMessageClickAction(message: InAppMessage, button: InAppMessageButton) {}
     public func inAppMessageCloseAction(message: InAppMessage, button: InAppMessageButton?, interaction: Bool) {}
+}
+
+extension MockExponea: AutomaticSessionTrackingSettable {
+    func setAutomaticSessionTracking(automaticSessionTracking: Exponea.AutomaticSessionTracking) {
+        calls.append(Call(name: "setAutomaticSessionTracking", params: [automaticSessionTracking]))
+    }
+
+    /// Reads `enabled` and `timeout` of a recorded `Exponea.AutomaticSessionTracking`; the native SDK keeps them internal.
+    static func sessionTracking(_ value: Any?) -> (enabled: Bool, timeout: Double)? {
+        guard let value else { return nil }
+        let fields = Mirror(reflecting: value).children.reduce(into: [String: Any]()) { result, child in
+            if let label = child.label { result[label] = child.value }
+        }
+        guard let enabled = fields["enabled"] as? Bool, let timeout = fields["timeout"] as? Double else { return nil }
+        return (enabled, timeout)
+    }
 }
