@@ -6,7 +6,7 @@ category:
 parent:
   uri: maui-sdk-setup
 content:
-  excerpt: Learn how track different types of events to different Marketing projects using the MAUI SDK
+  excerpt: Learn how to track different types of events to different Marketing projects using the MAUI SDK
 ---
 
 The SDK can track specified event types into multiple projects.
@@ -27,11 +27,11 @@ You can use the following event types (defined in [`EventType.cs`](https://githu
 | `TrackEvent`    | Custom event tracking is used to report any custom events that you want. |
 | `TrackCustomer` | Tracking of customers is used to identify a current customer by some identifier. |
 | `Payment`       | Virtual and hard payments can be tracked to better measure conversions, for example. |
-| `PushToken`     | Event used for registering the push notifications token of the device with {user.mkg}. |
+| `PushToken`     | Tracks the device's push notification token in `notification_state` events. Android only: on iOS, the SDK tracks these events only into the default project. |
 | `PushDelivered` | Tracks that a push notification has been delivered. |
 | `PushOpened`    | Tracks that a push notification has been opened. |
 | `CampaignClick` | Tracks that a campaign button has been clicked. |
-| `Banner`        | Tracks in-app message-related events. |
+| `Banner`        | Tracks in-app message and in-app content block events. |
 
 ## Example
 
