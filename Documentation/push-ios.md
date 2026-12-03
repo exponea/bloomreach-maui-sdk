@@ -6,7 +6,7 @@ category:
 parent:
   uri: maui-sdk-push-notifications
 content:
-  excerpt: Set up iOS push notifications with the Bloomreach MAUI SDK: enable capabilities, implement app delegate methods, add rich push extensions, and show alerts.
+  excerpt: "Set up iOS push notifications with the Bloomreach MAUI SDK: enable capabilities, implement app delegate methods, add rich push extensions, and show alerts."
 ---
 
 The MAUI SDK relies on the native iOS SDK to handle push notifications on iOS. These shortened instructions cover iOS within the context of the MAUI SDK. For details, see the [push notifications documentation for the iOS SDK](https://documentation.bloomreach.com/engagement/docs/ios-sdk-push-notifications).
