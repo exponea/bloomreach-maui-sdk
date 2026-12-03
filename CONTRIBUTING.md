@@ -4,8 +4,7 @@ This guide covers the developer workflow: toolchain setup, building the SDK and 
 Integrators use the [documentation](https://documentation.bloomreach.com/engagement/docs/maui-sdk) instead.
 
 Every step has a `make` target that runs a script in [`scripts/`](scripts). The scripts set up their own
-environment ([`scripts/env.sh`](scripts/env.sh)), so they work the same in a shell, in an IDE terminal, and in
-continuous integration (CI). Run `make help` for the list.
+environment ([`scripts/env.sh`](scripts/env.sh)), so they work the same in a shell and in an IDE terminal. Run `make help` for the list.
 
 ## Repository layout
 
@@ -17,7 +16,7 @@ continuous integration (CI). Run `make help` for the list.
 | `BloomreachTests/` | NUnit tests of the public .NET API. |
 | `ExampleApp/` | Example app, with `ExamplePushServiceExtension` and `ExamplePushContentExtension` on iOS. |
 | `Documentation/` | Integrator documentation. The ReadMe workflows sync it to the documentation site (`documentation.bloomreach.com`). |
-| `scripts/`, `Makefile` | Build, test, lint, pack, and publish commands for developers and CI. |
+| `scripts/`, `Makefile` | Build, test, lint, pack, and publish commands for developers. |
 
 ## Set up the toolchain
 
@@ -37,7 +36,7 @@ make check     # the same checks without installing anything
 ```
 
 `make setup` installs the .NET SDK with Microsoft's official `dotnet-install` script into `DOTNET_ROOT` (default
-`~/.dotnet`). It needs no administrator rights, so the same command works on a CI machine. The scripts put the SDK
+`~/.dotnet`). The scripts put the SDK
 on their `PATH` themselves. To use `dotnet` directly in your shell, add the two `export` lines that `make setup`
 prints to your shell profile.
 
@@ -66,7 +65,7 @@ make example-ios-release       # signed Release IPA for testers: artifacts/examp
 ```
 
 The two `-release` targets (`scripts/publish-example.sh`) build what testers get: version `<SDK version> MAUI` and
-build number `BUILD_NUMBER` (the build number on CI, default 1).
+build number `BUILD_NUMBER` (default 1).
 
 Android builds are signed with the demo key `ExampleApp/Platforms/Android/Exponea.jks`, which the example apps of
 the other SDKs share. The key signs every build, so the app links of the example apps verify against their host and
@@ -74,8 +73,7 @@ the push setup of the demo project matches.
 
 iOS builds are signed with your own `Apple Development` identity and automatic provisioning. The exception is when
 `EXAMPLE_IOS_PROFILE_APP`, `EXAMPLE_IOS_PROFILE_SERVICE`, `EXAMPLE_IOS_PROFILE_CONTENT`, and
-`EXAMPLE_IOS_CODESIGN_KEY` name the provisioning profiles and the identity. CI sets them with the profiles of the SDK
-team, and `ExampleApp.csproj` and the two extension projects read them.
+`EXAMPLE_IOS_CODESIGN_KEY` name the provisioning profiles and the identity. 
 
 The first build of a platform also builds its native wrapper. Later builds rebuild it only when its sources change
 (the targets `BuildNativeAndroidWrapper` and `BuildNativeIOSWrapper` in `BloomreachSDK.csproj`):
@@ -137,8 +135,6 @@ warnings as errors. Keep the build free of warnings.
 (`BloomreachSDKMauiIOS/.swiftlint.yml`), and the Xcode build of the wrapper runs it as well when `swiftlint` is
 installed.
 
-CI runs the same checks on every pull request and on `develop` and `master`.
-
 ## Automation IDs
 
 The views of the example app carry automation IDs (`ExampleApp/AutomationIds.cs`) that UI tests use to find them.
@@ -151,14 +147,5 @@ The version is `BloomreachSdkVersion` in `Directory.Build.props`. The copies of 
 `BloomreachSDK/Properties/AssemblyInfo.cs` and `BloomreachSDKMauiIOS/BloomreachSDKMauiIOS/BloomreachSdkIOS.swift`.
 
 The release notes live in two places: the newest block of `Documentation/release-notes.md`, and
-`PackageReleaseNotes` in `BloomreachSDK/BloomreachSDK.csproj` (shown on NuGet.org). A change merged into `develop`
-adds its notes under the `### Unreleased` heading of the next version. `make pack` builds the NuGet package into
+`PackageReleaseNotes` in `BloomreachSDK/BloomreachSDK.csproj` (shown on NuGet.org). `make pack` builds the NuGet package into
 `artifacts/nuget`.
-
-## Continuous integration
-
-Continuous integration (CI) builds every pull request and every push to `develop` and `master` with the same `make`
-targets as this guide (`make setup lint test example-android example-ios`), so a green local run is a green CI run.
-The CI configuration isn't part of this repository. The steps it runs are all `make` targets. The scripts read
-`CI_ARTIFACTS_DIR`, `CI_TEST_RESULTS_DIR`, and `BUILD_NUMBER` when CI sets them (artifacts, test reports, and the
-build number).
