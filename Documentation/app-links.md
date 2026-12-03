@@ -6,30 +6,28 @@ category:
 parent:
   uri: maui-sdk
 content:
-  excerpt: Enable and track Android App Links and iOS Universal Links in your app using the MAUI SDK
+  excerpt: Support and track Android App Links and iOS Universal Links in your MAUI app with the Bloomreach MAUI SDK, from intent filters and domains to link handling.
 ---
 
-Android App Links and iOS Universal Links allow the links you send through {user.mkg} to open directly in your mobile application without any redirects that would hinder your users' experience.
+Android App Links and iOS Universal Links open the links you send through {user.mkg} directly in your mobile app. They avoid redirects that would hinder your users' experience. Use the MAUI SDK to support and track incoming App Links and Universal Links in your app.
 
-For details on how App Links and Universal Links work and how they can improve your users' experience, refer to the [Universal Links](https://documentation.bloomreach.com/engagement/docs/universal-link) section in the Campaigns documentation.
-
-This page describes the steps required to support and track incoming App Links and Universal Links in your app using the Maui SDK.
+For details on how App Links and Universal Links work and how they can improve your users' experience, see the [Universal Links](https://documentation.bloomreach.com/engagement/docs/universal-link) section in the Campaigns documentation.
 
 ## Android
 
 ### Enable Android App Links
 
-To enable your app to handle App Links, you must add an intent filter to your Android manifest and host a Digital Asset Link JSON file on your domain.
+To enable your app to handle App Links, you must do two things. Add an intent filter to your Android manifest, and host a Digital Asset Link JSON file on your domain.
 
-Refer to [Android app links](https://learn.microsoft.com/en-us/dotnet/maui/android/app-links) in the MAUI documentation for details.
+For details, see [Android app links](https://learn.microsoft.com/en-us/dotnet/maui/android/app-links) in the MAUI documentation.
 
 #### Add an intent filter to Android manifest
 
-Since the `AndroidManifest.xml` file is auto-generated in Maui, you must make these changes in your `MainActivity` instead.
+Because the `AndroidManifest.xml` file is auto-generated in MAUI, you must make these changes in your `MainActivity` instead.
 
-It's important to set `AutoVerify = true` so that the Android system can check your Digital Asset Link JSON and automatically handle App Links.
+Set `AutoVerify = true` so that the Android system can check your Digital Asset Link JSON and automatically handle App Links.
 
-Also set `LaunchMode = LaunchMode.SingleTask`, as the example app does. With the `SingleTop` launch mode of the MAUI template, Android can start a second instance of your activity for a link instead of passing the link to the running one.
+Also set `LaunchMode = LaunchMode.SingleTask`, as the example app does. The MAUI template uses the `SingleTop` launch mode. With `SingleTop`, Android can start a second instance of your activity for a link instead of passing the link to the running instance.
 
 Example:
 
@@ -58,7 +56,7 @@ public class MainActivity : MauiAppCompatActivity
 
 #### Add Digital Asset Links JSON to your domain
 
-Refer to [Verify App Links](https://developer.android.com/training/app-links/verify-android-applinks) in the official Google documentation for detailed instructions.
+For detailed instructions, see [Verify App Links](https://developer.android.com/training/app-links/verify-android-applinks) in the official Google documentation.
 
 The resulting file should be hosted at `https://your-domain.name/.well-known/assetlinks.json`.
 
@@ -75,15 +73,17 @@ Example:
 }]
 ```
 
-> 👍
+> 📘 Note
 >
-> To get the SHA256 certificate fingerprint, you can use `keytool -list -v -keystore my-release-key.keystore`.
+> To get the SHA256 certificate fingerprint, use `keytool -list -v -keystore my-release-key.keystore`.
 
 ### Track Android App Links
 
-The SDK can automatically decide whether the Intent that opened your application is an App Link. All you need to do is call `Bloomreach.BloomreachSDK.HandleCampaignClick(new Uri(campaignUrl))`.
+The SDK can automatically decide whether the Intent that opened your app is an App Link. To use this feature, call `Bloomreach.BloomreachSDK.HandleCampaignClick(new Uri(campaignUrl))`.
 
-To track session events with App Link parameters, call `HandleCampaignClick` **before** your `Activity`'s `OnResume` method is called. A link that starts your app arrives in your `MainActivity`'s `OnCreate` method. With the `SingleTask` launch mode, a link opened while your app runs arrives in `OnNewIntent`. Handle both, as the example app does in [`MainActivity.cs`](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/Platforms/Android/MainActivity.cs).
+To track session events with App Link parameters, call `HandleCampaignClick` **before** your `Activity`'s `OnResume` method is called.
+
+A link that starts your app arrives in your `MainActivity`'s `OnCreate` method. With the `SingleTask` launch mode, a link opened while your app is running arrives in `OnNewIntent`. Handle both methods, as the example app does in [`MainActivity.cs`](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/Platforms/Android/MainActivity.cs).
 
 Example:
 
@@ -119,16 +119,16 @@ public class MainActivity : MauiAppCompatActivity
 
 ### Enable Universal Links
 
-To support universal links in your app, you must create a two-way association between your app and your website and specify the URLs that your app handles.
+To support universal links in your app, you must create a two-way association between your app and your website. You must also specify the URLs that your app handles.
 
 Follow the instructions in [Apple universal links](https://learn.microsoft.com/en-us/dotnet/maui/macios/universal-links) in the MAUI documentation.
 
-- Ensure you have added the [Associated Domains Entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com_apple_developer_associated-domains) to your app, for example:
+- Make sure you added the [Associated Domains Entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com_apple_developer_associated-domains) to your app, for example:
   ```
   applinks:example.com
   webcredentials:example.com
   ```
-- Ensure you have set up the `apple-app-site-association` file on your website and that it lists the app identifiers for your domain in the `applinks` service. For example:
+- Make sure you set up the `apple-app-site-association` file on your website and that it lists the app identifiers for your domain in the `applinks` service. For example:
   ```
   {
     "applinks": {
@@ -150,17 +150,17 @@ Follow the instructions in [Apple universal links](https://learn.microsoft.com/e
   https://<fully qualified domain>/.well-known/apple-app-site-association
   ```
 
-Once the above items are in place, opening universal links should open your app.
+Once the Associated Domains entitlement and the `apple-app-site-association` file are in place, universal links should open your app.
 
-> 👍
+> 📘 Note
 >
-> The easiest way to test the integration is to send yourself an email containing a universal link and open it in your email client in a web browser. Universal links work correctly when a user taps or clicks a link to a different domain. Copy-pasting the URL into Safari doesn't work, neither does following a link to the current domain, or opening the URL with Javascript.
+> To test the integration, send yourself an email containing a universal link and open it in your email client in a web browser. Universal links work correctly when a user taps or clicks a link to a different domain. Copy-pasting the URL into Safari doesn't work. Following a link to the current domain or opening the URL with JavaScript doesn't work either.
 
 ### Track Universal Links
 
-When the system opens your app after a user taps or clicks on a universal link, your app receives an `NSUserActivity` object with an `activityType` value of `NSUserActivityTypeBrowsingWeb`. The activity object's `webpageURL` property contains the URL you need to pass on to the SDK's `HandleCampaignClick` method.
+When a user taps or clicks a universal link, the system opens your app. Your app receives an `NSUserActivity` object with an `activityType` value of `NSUserActivityTypeBrowsingWeb`. The activity object's `webpageURL` property contains the URL. Pass this URL to the SDK's `HandleCampaignClick` method.
 
-> ❗️
+> 🚧 Important
 >
 > Starting with iOS 27, apps must adopt the UIScene lifecycle. With scenes, iOS delivers universal links to your **scene delegate**. `AppDelegate.ContinueUserActivity` and `AppDelegate.OpenUrl` are no longer called.
 
@@ -190,7 +190,7 @@ Declare a scene configuration in `Platforms/iOS/Info.plist`:
 
 #### Track universal links in the scene delegate
 
-Create `Platforms/iOS/SceneDelegate.cs`. A link that launches the app arrives in `WillConnect`; a link opened while the app is running arrives in `ContinueUserActivity`:
+Create `Platforms/iOS/SceneDelegate.cs`. A link that launches the app arrives in `WillConnect`. A link opened while the app is running arrives in `ContinueUserActivity`:
 
 ```csharp
 using Foundation;
@@ -255,6 +255,6 @@ builder.ConfigureLifecycleEvents(events =>
 
 See [`SceneDelegate.cs`](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/Platforms/iOS/SceneDelegate.cs) and [`MauiProgram.cs`](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/MauiProgram.cs) in the example app for a complete implementation.
 
-> ❗️
+> 📘 Note
 >
-> The SDK might not be initialized when `HandleCampaignClick` is called. In this case, the event will be sent to {user.br} servers **after** the SDK is [initialized](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#initialize-the-sdk).
+> The SDK might not be initialized when `HandleCampaignClick` is called. In this case, the SDK sends the event to {user.br} servers only **after** it is [initialized](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#initialize-the-sdk).

@@ -6,14 +6,14 @@ category:
 parent:
   uri: maui-sdk-setup
 content:
-  excerpt: Learn how to track different types of events to different Marketing projects using the MAUI SDK
+  excerpt: Route Bloomreach MAUI SDK events to multiple projects. Configure ProjectRouteMap to track specific event types into different projects in your MAUI app.
 ---
 
 The SDK can track specified event types into multiple projects.
 
-In the SDK [configuration](https://documentation.bloomreach.com/engagement/docs/maui-sdk-configuration), you can optionally specify `ProjectRouteMap`, a map of event types and projects into which you'd like to track events. A project is identified by its base URL, project token, and authorization token.
+In the SDK [configuration](https://documentation.bloomreach.com/engagement/docs/maui-sdk-configuration), you can optionally specify `ProjectRouteMap`. It's a map of event types and the projects into which you want to track those events. A project is identified by its base URL, project token, and authorization token.
 
-Events are always tracked both into the default project and into the project(s) specifically mapped to the event type.
+The SDK always tracks events into both the default project and the project(s) specifically mapped to the event type.
 
 ## Event types
 
@@ -33,9 +33,9 @@ You can use the following event types (defined in [`EventType.cs`](https://githu
 | `CampaignClick` | Tracks that a campaign button has been clicked. |
 | `Banner`        | Tracks in-app message and in-app content block events. |
 
-## Example
+## Example project mapping
 
-If you want to track "push notification opened" events to projects `project-a` and `project-b`, you should configure the `ProjectRouteMap` in the configuration object as:
+To track "push notification opened" events to projects `project-a` and `project-b`, configure the `ProjectRouteMap` in the configuration object as follows:
 
 ```csharp
 var config = new Configuration("default-project", "default-api-key", "https://api.exponea.com");
@@ -59,4 +59,4 @@ config.ProjectRouteMap = new Dictionary<EventType, IList<Project>>() {
 };
 ```
 
-When a push notification is opened, the SDK will track the event three times with the same parameters, in different projects. That means that you will see the same event in the projects `default-project`, `project-a`, and `project-b`.
+When a push notification is opened, the SDK tracks the event three times with the same parameters, in different projects. You see the same event in the projects `default-project`, `project-a`, and `project-b`.

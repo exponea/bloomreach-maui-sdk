@@ -6,14 +6,10 @@ category:
 parent:
   uri: maui-sdk-push-notifications
 content:
-  excerpt: Enable push notifications on Android using the MAUI SDK
+  excerpt: Set up Android push notifications with the Bloomreach MAUI SDK using Firebase or Huawei. Request permission, handle deep links and silent push, and track them.
 ---
 
-The MAUI SDK relies on the [native Android SDK](https://documentation.bloomreach.com/engagement/docs/android-sdk) to handle push notifications on Android. This guide provides shortened instructions for Android within the context of the MAUI SDK and refers to the [push notifications documentation for the Android SDK](https://documentation.bloomreach.com/engagement/docs/android-sdk-push-notifications) for details.
-
-> ❗️
->
-> The behaviour of push notification delivery and click tracking may be affected by the tracking consent feature, which, if enabled, requires explicit consent for tracking. Refer to the [tracking consent documentation](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) for details.
+The MAUI SDK relies on the [native Android SDK](https://documentation.bloomreach.com/engagement/docs/android-sdk) to handle push notifications on Android. These shortened instructions cover Android within the context of the MAUI SDK. For details, see the [push notifications documentation for the Android SDK](https://documentation.bloomreach.com/engagement/docs/android-sdk-push-notifications).
 
 ## Integration
 
@@ -24,13 +20,13 @@ Exponea Android SDK supports the following integrations:
 
 ### Standard (Firebase) integration
 
-To be able to send [push notifications](https://documentation.bloomreach.com/engagement/docs/maui-sdk-push-notifications) from the {user.mkg} platform and receive them in your app on Android devices, you must:
+To send [push notifications](https://documentation.bloomreach.com/engagement/docs/maui-sdk-push-notifications) from the {user.mkg} platform and receive them in your app on Android devices, you must:
 
 1. Set up a Firebase project.
 2. Implement Firebase messaging in your app.
 3. Configure the Firebase Cloud Messaging integration in the {user.mkg} web app.
 
-> 👍
+> 📘 Note
 >
 > Google removed the FCM legacy API in June 2024, and {user.mkg} is now using Firebase HTTP v1 API.
 
@@ -51,7 +47,7 @@ These steps replace the Gradle steps in [Set up Firebase](https://documentation.
 
 #### Implement Firebase messaging in your app
 
-To handle incoming push messages, you must create and register a service that extends `FirebaseMessagingService`, which calls the SDK method `HandleRemoteMessage` when the message is received and `HandlePushToken` when the token is obtained from the Firebase:
+To handle incoming push messages, you must create and register a service that extends `FirebaseMessagingService`. The service calls the SDK method `HandleRemoteMessage` when the message is received and `HandlePushToken` when the token is obtained from Firebase:
 
 ```cs
 ...
@@ -81,7 +77,7 @@ namespace YourNameSpace
 }
 ```
 
-`OnNewToken` is called only when Firebase creates a new token or changes it. To make sure the SDK has the current token, get it when your app starts and track it, as the example app does in [`MainActivity.cs`](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/Platforms/Android/MainActivity.cs):
+`OnNewToken` is called only when Firebase creates a new token or changes it. To make sure the SDK has the current token, get it when your app starts and track it. The example app does this in [`MainActivity.cs`](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/Platforms/Android/MainActivity.cs):
 
 ```cs
 using Android.Content;
@@ -115,19 +111,19 @@ Follow the instructions in [Configure the Firebase Cloud Messaging integration](
 
 ### Huawei integration
 
-> ❗️ Huawei push on .NET 10
->
-> The `Huawei.Hms.*` NuGet packages still depend on the Android Support libraries, which .NET 9 and later reject (build error `XA1039`). Until a .NET 10-compatible HMS binding is available, you can't build the HMS message service below with them. The SDK's HMS methods (`HandleHmsPushToken`, `TrackHmsPushToken`, and `HandleRemoteMessage`) work once you have such a binding.
+To send [push notifications](https://documentation.bloomreach.com/engagement/docs/maui-sdk-push-notifications) from the {user.mkg} platform and receive them in your app on Huawei devices, you must:
 
-To be able to send [push notifications](https://documentation.bloomreach.com/engagement/docs/maui-sdk-push-notifications) from the {user.mkg} platform and receive them in your app on Huawei devices, you must:
-
-1. Set up Huawei Mobile Services (HMS)
+1. Set up Huawei Mobile Services (HMS).
 2. Implement HMS in your app.
 3. Configure the Huawei Push Service integration in the {user.mkg} web app.
 
+> ❗️ Huawei push on .NET 10
+>
+> The `Huawei.Hms.*` NuGet packages still depend on the Android Support libraries, which .NET 9 and later reject (build error `XA1039`). Until a .NET 10-compatible HMS binding is available, you can't build the HMS message service described in [Implement HMS Message Service in your app](#implement-hms-message-service-in-your-app) with them. The SDK's HMS methods (`HandleHmsPushToken`, `TrackHmsPushToken`, and `HandleRemoteMessage`) work once you have such a binding.
+
 #### Set up Huawei Mobile Services
 
-First, you must set up Huawei Mobile Services:
+First, set up Huawei Mobile Services:
 
 1. Register and set up a [Huawei Developer account](https://developer.huawei.com/consumer/en/console).
 2. Create a Project and App in AppGallery Connect.
@@ -136,7 +132,7 @@ First, you must set up Huawei Mobile Services:
 5. Add the generated `agconnect-services.json` to your app. The example app loads it from `Platforms/Android/Assets` with [`HmsLazyInputStream.cs`](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/Platforms/Android/HmsLazyInputStream.cs).
 6. Configure the Signing Information in your app.
 
-> 📘
+> 📘 Note
 >
 > For detailed instructions, see [Preparations for Integrating HUAWEI HMS Core](https://developer.huawei.com/consumer/en/codelab/HMSPreparation/index.html#0) in the official HMS documentation.
 
@@ -148,7 +144,7 @@ We also recommend adding this attribute to a C# file in your Android platform co
 
 #### Implement HMS Message Service in your app
 
-To handle incoming push messages, you must create and register a service that extends HmsMessageService, which calls the SDK method `HandleRemoteMessage` when the message is received and `HandleHmsPushToken` when the token is obtained from the Huawei Messaging Service.
+To handle incoming push messages, you must create and register a service that extends `HmsMessageService`. The service calls the SDK method `HandleRemoteMessage` when the message is received and `HandleHmsPushToken` when the token is obtained from the Huawei Messaging Service.
 
 ``` csharp
 ...
@@ -178,7 +174,7 @@ namespace YourNameSpace
 }
 ```
 
-The SDK will only handle push notification messages sent from the {user.mkg} platform. A helper method `IsBloomreachNotification()` is also provided.
+The SDK only handles push notification messages sent from the {user.mkg} platform. The SDK also provides the helper method `IsBloomreachNotification()`.
 
 #### Configure the Huawei Push Service integration in {user.mkg}
 
@@ -212,27 +208,29 @@ For details, see [Token tracking via notification_state event](https://documenta
 
 ### Configure automatic push notification tracking
 
-By default, the SDK tracks push notifications automatically. In the [SDK configuration](https://documentation.bloomreach.com/engagement/docs/maui-sdk-configuration), you can set the desired frequency using the `TokenTrackFrequency` property (default value is `TokenTrackFrequency.OnTokenChange`). `GetTokenTrackFrequency()` returns the frequency in use. You can also disable automatic push notification tracking by setting the Boolean value of the `AutomaticPushNotification` property to `false`.
+By default, the SDK tracks push notifications automatically. In the [SDK configuration](https://documentation.bloomreach.com/engagement/docs/maui-sdk-configuration), you can set the desired frequency using the `TokenTrackFrequency` property. The default value is `TokenTrackFrequency.OnTokenChange`. `GetTokenTrackFrequency()` returns the frequency in use.
 
-To change this setting while the app runs, call `SetAutoPushNotification(false)` (or `true`). `IsAutoPushNotification()` returns the current value. Both are Android only: iOS ignores `SetAutoPushNotification`, and `IsAutoPushNotification` returns `false` there.
+You can also disable automatic push notification tracking by setting the Boolean value of the `AutomaticPushNotification` property to `false`. To change this setting while the app runs, call `SetAutoPushNotification(false)` (or `true`). `IsAutoPushNotification()` returns the current value.
 
-If `AutomaticPushNotification` is enabled, the SDK will display push notifications from {user.mkg} and track a "campaign" event for every delivered/opened push notification with the relevant properties.
+`SetAutoPushNotification` and `IsAutoPushNotification` are Android only. iOS ignores `SetAutoPushNotification`, and `IsAutoPushNotification` returns `false` there.
 
-> ❗️
+If `AutomaticPushNotification` is enabled, the SDK displays push notifications from {user.mkg} and tracks a `campaign` event for every delivered or opened push notification with the relevant properties.
+
+> 🚧 Important
 >
-> The behaviour of push notification delivery and click tracking may be affected by the tracking consent feature, which, if enabled, requires explicit consent for tracking. Refer to the [tracking consent documentation](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) for details.
+> The behavior of push notification delivery and click tracking may be affected by the tracking consent feature, which, if enabled, requires explicit consent for tracking. For details, see the [tracking consent documentation](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent).
 
 ### Respond to push notifications
 
-When [creating a push notification](https://documentation.bloomreach.com/engagement/docs/mobile-push-notifications#create-and-configure-notifications) in the {user.mkg} web app, you can choose from three different actions to be performed when tapping the notification or additional buttons displayed with the notification.
+When [creating a push notification](https://documentation.bloomreach.com/engagement/docs/mobile-push-notifications#create-and-configure-notifications) in the {user.mkg} web app, you can choose from three different actions to perform when the user taps the notification or the additional buttons displayed with it.
 
 #### Open app
 
-The "Open app" action opens your app's launcher activity; no code is required. To read the push notification's data, set a listener with `SetOpenedPushCallback` as described in [Respond to push notification interactions](https://documentation.bloomreach.com/engagement/docs/maui-sdk-push-notifications#respond-to-push-notification-interactions). The SDK calls it with `ActionType` `app`, and `Attributes` contains the push notification's additional data.
+The **Open app** action opens your app's launcher activity. No code is required. To read the push notification's data, set a listener with `SetOpenedPushCallback`. For details, see [Respond to push notification interactions](https://documentation.bloomreach.com/engagement/docs/maui-sdk-push-notifications#respond-to-push-notification-interactions). The SDK calls the listener with `ActionType` `app`, and `Attributes` contains the push notification's additional data.
 
 #### Deep link
 
-The "Deep link" action creates a "view" intent that contains the URL specified when setting up the action in {user.mkg}. To respond to this intent, create an intent filter on the activity that handles it:
+The **Deep link** action creates a `view` intent that contains the URL specified when setting up the action in {user.mkg}. To respond to this intent, create an intent filter on the activity that handles it:
 
 ```cs
 [IntentFilter(new[] { Intent.ActionView },
@@ -247,15 +245,17 @@ The "Deep link" action creates a "view" intent that contains the URL specified w
         ...
 ```
 
-Set `LaunchMode = LaunchMode.SingleTask` on this activity so that a link opened while your app runs reaches the running activity, and read the link in both `OnCreate` and `OnNewIntent`, as shown in [Track Android App Links](https://documentation.bloomreach.com/engagement/docs/maui-sdk-links#track-android-app-links). The listener set with `SetOpenedPushCallback` also receives the link in `Url`, with `ActionType` `deeplink`.
+Set `LaunchMode = LaunchMode.SingleTask` on this activity so that a link opened while your app runs reaches the running activity. Read the link in both `OnCreate` and `OnNewIntent`. For an example, see [Track Android App Links](https://documentation.bloomreach.com/engagement/docs/maui-sdk-links#track-android-app-links). The listener set with `SetOpenedPushCallback` also receives the link in `Url`, with `ActionType` `deeplink`.
 
 #### Open web browser
 
-The "Open web browser" action is handled automatically by the SDK and no work is required from the developer to handle it.
+The SDK handles the **Open web browser** action automatically. No work is required from the developer.
 
 ### Campaign data of clicked push notifications
 
-When the user clicks a push notification, the SDK keeps its campaign data (the UTM parameters) and adds it to the next `session_start` event if that event is tracked within the time set by `CampaignTTL` (10 seconds by default, see [Android-specific configuration parameters](https://documentation.bloomreach.com/engagement/docs/maui-sdk-configuration#android-specific-configuration-parameters)). To change this time while the app runs, call `SetCampaignTTL`. It's available on Android only; iOS ignores it.
+When the user clicks a push notification, the SDK keeps its campaign data (the UTM parameters). It adds the data to the next `session_start` event if the SDK tracks that event within the time set by `CampaignTTL`. The default is 10 seconds. For details, see [Android-specific configuration parameters](https://documentation.bloomreach.com/engagement/docs/maui-sdk-configuration#android-specific-configuration-parameters).
+
+To change this time while the app runs, call `SetCampaignTTL`. It's available on Android only, and iOS ignores it.
 
 ```cs
 Bloomreach.BloomreachSDK.SetCampaignTTL(TimeSpan.FromSeconds(30));
@@ -263,7 +263,7 @@ Bloomreach.BloomreachSDK.SetCampaignTTL(TimeSpan.FromSeconds(30));
 
 ### Handle additional data payload
 
-When [creating a push notification](https://documentation.bloomreach.com/engagement/docs/mobile-push-notifications#create-and-configure-notifications) in the {user.mkg} web app, you can set it up to contain additional data. Whenever a notification with additional data arrives, the SDK calls the listener you set with `Bloomreach.BloomreachSDK.SetReceivedPushCallback`. The additional data is in `payload.RawData`, an `IDictionary<string, object>`.
+When [creating a push notification](https://documentation.bloomreach.com/engagement/docs/mobile-push-notifications#create-and-configure-notifications) in the {user.mkg} web app, you can include additional data in it. Whenever a notification with additional data arrives, the SDK calls the listener you set with `Bloomreach.BloomreachSDK.SetReceivedPushCallback`. The additional data is in `payload.RawData`, an `IDictionary<string, object>`.
 
 ```cs
 Bloomreach.BloomreachSDK.SetReceivedPushCallback(payload =>
@@ -277,7 +277,7 @@ If additional data arrives while no listener is set, the SDK keeps the latest da
 
 ### Silent push notifications
 
-The {user.mkg} web app allows you to set up silent push notifications, which aren't displayed to the user. The SDK tracks a `campaign` event when a silent push notification is delivered. Silent push notifications can't be opened, but if you have set up extra data in the payload, the SDK calls the listener set with `SetReceivedPushCallback` as described in [Handle additional data payload](#handle-additional-data-payload).
+In the {user.mkg} web app, you can set up silent push notifications, which aren't displayed to the user. The SDK tracks a `campaign` event when a silent push notification is delivered. Silent push notifications can't be opened. If you set up extra data in the payload, the SDK calls the listener set with `SetReceivedPushCallback`. For details, see [Handle additional data payload](#handle-additional-data-payload).
 
 ### Manually track push notifications
 
@@ -291,7 +291,7 @@ Use the `TrackPushToken` method to manually track the FCM push token:
 Bloomreach.BloomreachSDK.TrackPushToken("382d4221-3441-44b7-a676-3eb5f515157f");
 ```
 
-Invoking this method will track the push token immediately regardless of the [SDK configuration](https://documentation.bloomreach.com/engagement/docs/maui-sdk-configuration) for `TokenTrackFrequency`.
+This method tracks the push token immediately regardless of the [SDK configuration](https://documentation.bloomreach.com/engagement/docs/maui-sdk-configuration) for `TokenTrackFrequency`.
 
 #### Track push token (HMS)
 
@@ -321,15 +321,11 @@ The SDK tracks the action's `ActionName` as the `cta` property and its `Url` as 
 
 `HandlePushNotificationOpened` tracks a clicked push notification in the same way on Android. `HandlePushNotificationOpenedWithoutTrackingConsent` does the same regardless of tracking consent, like `TrackClickedPushWithoutTrackingConsent`.
 
-> ❗️
->
-> The behaviour of push notification delivery and click tracking may be affected by the tracking consent feature, which, if enabled, requires explicit consent for tracking. Refer to the [tracking consent documentation](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) for details.
-
 ## Troubleshooting
 
-### Push notification token is missing after StopIntegration
+### Push notification token is missing after `StopIntegration`
 
-`StopIntegration` clears the push token the SDK stored. If you call `Configure` again later while the app is running, the SDK starts without a token, although Firebase still holds a valid one and doesn't call `OnNewToken` for it again. Track the token again after each new `Configure`:
+`StopIntegration` clears the push token the SDK stored. If you call `Configure` again later while the app is running, the SDK starts without a token. Firebase still holds a valid token but doesn't call `OnNewToken` for it again. Track the token again after each new `Configure`:
 
 ```cs
 using Android.Gms.Extensions;

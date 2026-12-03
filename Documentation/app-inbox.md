@@ -6,20 +6,22 @@ category:
 parent:
   uri: maui-sdk
 content:
-  excerpt: Add a message inbox to your app using the MAUI SDK
+  excerpt: Add an App Inbox button to your MAUI app with the Bloomreach MAUI SDK. Localize and style the inbox, fetch messages with the data API, and track inbox events.
 ---
 
-The App Inbox feature adds a mobile communication channel directly in the app. The App Inbox can receive messages sent by campaigns and store mobile push notifications for a defined period. Note that the SDK can only fetch App Inbox messages if the current app user has a customer profile identified by a [hard ID](https://documentation.bloomreach.com/engagement/docs/customer-identification#hard-ids).
+The App Inbox feature adds a mobile communication channel directly in the app. The App Inbox can receive messages sent by campaigns and store mobile push notifications for a defined period.
 
-Refer to the [App Inbox](https://documentation.bloomreach.com/engagement/docs/app-inbox) documentation for information on creating and sending App Inbox messages in the {user.mkg} web app.
+The SDK can only fetch App Inbox messages if the current app user has a customer profile identified by a [hard ID](https://documentation.bloomreach.com/engagement/docs/customer-identification#hard-ids).
 
-> 👍
+To create and send App Inbox messages in the {user.mkg} web app, see the [App Inbox](https://documentation.bloomreach.com/engagement/docs/app-inbox) documentation.
+
+> 📘 Note
 >
 > App Inbox is a separate module that can be enabled on request in your {user.mkg} account by your {user.br} CSM.
 
 ## Integrate the App Inbox
 
-You can integrate the App Inbox through a button provided by the SDK, which opens the App Inbox messages list view.
+Integrate the App Inbox through a button provided by the SDK. The button opens the App Inbox messages list view.
 
 ![App Inbox button](https://raw.githubusercontent.com/exponea/bloomreach-maui-sdk/main/Documentation/images/app-inbox-button.png)
 
@@ -39,13 +41,13 @@ if (Bloomreach.BloomreachSDK.IsConfigured() && Bloomreach.BloomreachSDK.GetAppIn
 
 Add the button once the SDK is configured. `GetAppInboxButton` returns `null` if the native button isn't available.
 
-The App Inbox button registers a click action to show an App Inbox list screen.
+The App Inbox button registers a click action that shows the App Inbox list screen.
 
-That's all that's required to integrate the App Inbox. Optionally, you can [customize](#customize-app-inbox) it to your needs.
+No further steps are required to integrate the App Inbox. Optionally, you can [customize](#customize-app-inbox) the App Inbox to your needs.
 
-> 📘
+> 📘 Note
 >
-> See `UpdateStatus` in [FetchingPage.cs](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/Pages/FetchingPage.cs) in the [example app](https://documentation.bloomreach.com/engagement/docs/maui-sdk-example-app) for a reference implementation. It adds the button once `IsConfigured` returns `true`.
+> For a reference implementation, see `UpdateStatus` in [`FetchingPage.cs`](https://github.com/exponea/bloomreach-maui-sdk/blob/main/ExampleApp/Pages/FetchingPage.cs) in the [example app](https://documentation.bloomreach.com/engagement/docs/maui-sdk-example-app). It adds the button once `IsConfigured` returns `true`.
 
 ## Default App Inbox behavior
 
@@ -55,12 +57,12 @@ The SDK fetches and displays the App Inbox automatically as follows:
 2. Display a messages list view. Display each item with:
    - Flag indicating whether the message is read or unread.
    - Delivery time in human-readable form (for example, `2 hours ago`).
-   - Single-lined title of the message (ended by '...' for longer values).
-   - Two-lined content of the message (ended by '...' for longer values).
+   - Single-lined title of the message (ended by `...` for longer values).
+   - Two-lined content of the message (ended by `...` for longer values).
    - Squared image if the message contains any.
    - Loading progress indicator of the list.
    - Empty Inbox title and message in case there are no messages.
-   - Error title and description in case of an error loading the list
+   - Error title and description in case of an error loading the list.
 3. Call `Bloomreach.BloomreachSDK.TrackAppInboxOpened` when the user clicks on a list item and mark the message as read automatically.
 4. Display a message detail view that contains:
    - Large squared image (or a gray placeholder if the message doesn't contain an image).
@@ -70,18 +72,15 @@ The SDK fetches and displays the App Inbox automatically as follows:
    - A button for each action in the message that opens a browser link or invokes a universal link. No button is displayed for an action that opens the current app.
 5. Call `Bloomreach.BloomreachSDK.TrackAppInboxClick` automatically when the user clicks a button in the message detail view.
 
-
 ![App Inbox messages list view and message detail view](https://files.readme.io/0c8bac7-app-inbox-maui.png)
 
-> ❗️
+> 🚧 Important
 >
-> Note that the SDK can only fetch App Inbox messages if the current app user has a customer profile identified by a [hard ID](https://documentation.bloomreach.com/engagement/docs/customer-identification#hard-ids).
->
-> The behavior of `TrackAppInboxOpened` and `TrackAppInboxClick` may be affected by the tracking consent feature, which in enabled mode considers the requirement of explicit consent for tracking. Refer to [Tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) for details.
+> The tracking consent feature may affect the behavior of `TrackAppInboxOpened` and `TrackAppInboxClick`. When enabled, it requires explicit consent for tracking. For details, see [Tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent).
 
 ## Customize App Inbox
 
-Although the App Inbox works out of the box once the button has been integrated in your app, you may want to customize it to your app's requirements.
+The App Inbox works out of the box once you integrate the button in your app. You can customize it to your app's requirements.
 
 ### Localization
 
@@ -111,11 +110,11 @@ For iOS, add to your `Localizable.strings` files:
 "exponea.inbox.mainActionTitle" = "See more";
 ```
 
-These strings don't change the App Inbox button. Its label is `Inbox` by default; to change it, set `TextOverride` in the `AppInboxButton` style (see [Customize UI styles](#customize-ui-styles)). The button takes its style when you create it, so call `SetAppInboxProvider` before `GetAppInboxButton`.
+These strings don't change the App Inbox button. Its label is `Inbox` by default. To change the label, set `TextOverride` in the `AppInboxButton` style. For details, see [Customize UI styles](#customize-ui-styles). The button takes its style when you create it, so call `SetAppInboxProvider` before `GetAppInboxButton`.
 
 ### Customize UI styles
 
-The App Inbox screens are designed to satisfy most customers' needs. However, they may not fit the design of your application. You can customize colors and text styles through configuration.
+The App Inbox screens are designed to satisfy most customers' needs, but they may not fit the design of your app. You can customize colors and text styles through configuration.
 
 ```cs
 Bloomreach.BloomreachSDK.SetAppInboxProvider(new AppInboxStyle()
@@ -179,39 +178,39 @@ Bloomreach.BloomreachSDK.SetAppInboxProvider(new AppInboxStyle()
   });
 ```
 
-Supported colors formats:
+Supported color formats:
 
-* Short hex `#rgb` or with alpha `#rgba`
-* Hex format `#rrggbb` or `#rrggbbaa`
-* RGB format `rgb(255, 255, 255)`
-* RGBA format `rgba(255, 255, 255, 1.0)` or `rgba(255 255 255 / 1.0)`
-* ARGB format `argb(1.0, 255, 255, 255)`
-* Name format `yellow` (names has to be supported by Android/iOS platform)
+- Short hex `#rgb` or with alpha `#rgba`
+- Hex format `#rrggbb` or `#rrggbbaa`
+- RGB format `rgb(255, 255, 255)`
+- RGBA format `rgba(255, 255, 255, 1.0)` or `rgba(255 255 255 / 1.0)`
+- ARGB format `argb(1.0, 255, 255, 255)`
+- Name format `yellow` (names have to be supported by the Android/iOS platform)
 
 Supported size formats:
 
-* Pixels `12px` or `12`
-* Scaleable Pixels `12sp`
-* Density-independent Pixels `12dp` or `12dip`
-* Points `12pt`
-* Inches `12in`
-* Millimeters `12mm`
+- Pixels `12px` or `12`
+- Scaleable Pixels `12sp`
+- Density-independent Pixels `12dp` or `12dip`
+- Points `12pt`
+- Inches `12in`
+- Millimeters `12mm`
 
-> ❗️
+> 📘 Note
 >
-> The iOS platform does not support DPI conversions and only accepts number values for size.
+> The iOS platform doesn't support DPI conversions and only accepts number values for size.
 
 Supported text weight formats:
 
-* 'normal' - normal/regular style on both platforms
-* 'bold' - bold style on both platforms
-* Number from `100` to `900` - mainly usable on iOS. Limited support on Android (100-600 means 'normal'; 700-900 means 'bold')
+- `normal` - normal/regular style on both platforms.
+- `bold` - bold style on both platforms.
+- Number from `100` to `900` - mainly usable on iOS. Limited support on Android (100-600 means `normal`; 700-900 means `bold`).
 
-The App Inbox button supports only `bold`; any other `TextWeight` value shows normal text.
+The App Inbox button supports only `bold`. Any other `TextWeight` value shows normal text.
 
-> 👍
+> 📘 Note
 >
-> You may register your own styling at any time - before [SDK initialization](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#initialize-the-sdk) or later in some of your screens. Every action in scope of the App Inbox uses currently registered styles. We recommend to register your styles configuration right before you initialize the SDK.
+> You can register your own styling at any time, either before [SDK initialization](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#initialize-the-sdk) or later in some of your screens. Every action in scope of the App Inbox uses the currently registered styles. We recommend registering your styles right before you initialize the SDK.
 
 ### App Inbox data API
 
@@ -219,55 +218,55 @@ The SDK provides methods to access App Inbox data directly without accessing the
 
 #### Fetch App Inbox
 
-The App Inbox is assigned to an existing customer account (identified by a hard ID). Calling either of the following methods will clear the App Inbox:
+The App Inbox is assigned to an existing customer account, identified by a hard ID. Calling either of the following methods clears the App Inbox:
 
 - `Bloomreach.BloomreachSDK.IdentifyCustomer`
 - `Bloomreach.BloomreachSDK.Anonymize`
 
-To prevent large data transfers on each fetch, the SDK stores the App Inbox locally and loads incrementally. The first fetch will transfer the entire App Inbox, but subsequent fetches will only transfer new messages.
+To prevent large data transfers on each fetch, the SDK stores the App Inbox locally and loads it incrementally. The first fetch transfers the entire App Inbox. Subsequent fetches only transfer new messages.
 
-The App Inbox assigned to the current customer can be fetched as follows:
+Fetch the App Inbox assigned to the current customer as follows:
 
 ```cs
 var res = await Bloomreach.BloomreachSDK.FetchAppInbox();
 ```
 
-It's also possible to fetch a single message by its ID from the App Inbox as follows:
+You can also fetch a single message by its ID from the App Inbox as follows:
 
 ```cs
 var res = await Bloomreach.BloomreachSDK.FetchAppInboxItem(messageId);
 ```
 
-Fetching a single message triggers fetching the entire App Inbox (including incremental loading) but will retrieve the data from local storage if the App Inbox was fetched previously.
+Fetching a single message triggers fetching the entire App Inbox, including incremental loading. If the App Inbox was fetched previously, the SDK retrieves the data from local storage.
 
 #### Mark message as read
 
-Use the `MarkAppInboxAsRead` method, passing the ID of an App Inbox message as an argument, to mark the message as read:
+To mark a message as read, call the `MarkAppInboxAsRead` method with the ID of the App Inbox message:
 
 ```cs
 bool markedAsRead = await Bloomreach.BloomreachSDK.MarkAppInboxAsRead(message.Id);
 ```
 
-> ❗️
+> 🚧 Important
 >
-> Marking a message as read using the `MarkAppInboxAsRead` method doesn't trigger a tracking event for opening the message. To track an opened message, call the `Bloomreach.BloomreachSDK.TrackAppInboxOpened` method.
+> The `MarkAppInboxAsRead` method doesn't trigger a tracking event for opening the message. To track an opened message, call the `Bloomreach.BloomreachSDK.TrackAppInboxOpened` method.
 
 ### Track App Inbox events manually
 
-The SDK tracks App Inbox events automatically by default. In case of a [custom implementation](#customize-app-inbox), it is the developers' responsibility to use the relevant tracking methods in the right places.
+The SDK tracks App Inbox events automatically by default. If you use a [custom implementation](#customize-app-inbox), you're responsible for using the relevant tracking methods in the right places.
 
 #### Track opened App Inbox message
 
 Use the `Bloomreach.BloomreachSDK.TrackAppInboxOpened` method to track the opening of App Inbox messages.
 
-The behavior of `Bloomreach.BloomreachSDK.TrackAppInboxOpened` may be affected by the tracking consent feature, which, when enabled, requires explicit consent for tracking. Refer to [Tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) for details.
+The behavior of `Bloomreach.BloomreachSDK.TrackAppInboxOpened` may be affected by the tracking consent feature, which, when enabled, requires explicit consent for tracking. For details, see [Tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent).
 
-If you want to ignore tracking consent, use `Bloomreach.BloomreachSDK.TrackAppInboxOpenedWithoutTrackingConsent` instead. This method will track the event regardless of consent.
+If you want to ignore tracking consent, use `Bloomreach.BloomreachSDK.TrackAppInboxOpenedWithoutTrackingConsent` instead. This method tracks the event regardless of consent.
 
 #### Track clicked App Inbox message action
 
 Use the `Bloomreach.BloomreachSDK.TrackAppInboxClick` method to track action invocations in App Inbox messages.
 
-The behavior of `Bloomreach.BloomreachSDK.TrackAppInboxClick` may be affected by the tracking consent feature, which, when enabled, requires explicit consent for tracking. Refer to [Tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) for details.
+The behavior of `Bloomreach.BloomreachSDK.TrackAppInboxClick` may be affected by the tracking consent feature, which, when enabled, requires explicit consent for tracking. For details, see [Tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent).
 
-If you want to ignore tracking consent, use `Bloomreach.BloomreachSDK.TrackAppInboxClickWithoutTrackingConsent` instead. This method will track the event regardless of consent.
+If you want to ignore tracking consent, use `Bloomreach.BloomreachSDK.TrackAppInboxClickWithoutTrackingConsent` instead. This method tracks the event regardless of consent.

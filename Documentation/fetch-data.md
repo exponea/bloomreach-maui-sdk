@@ -6,7 +6,7 @@ category:
 parent:
   uri: maui-sdk
 content:
-  excerpt: Fetch data from Bloomreach Marketing using the MAUI SDK
+  excerpt: Fetch personalized recommendations, consent categories, and real-time customer segments with the Bloomreach MAUI SDK, and observe segment changes in your app.
 ---
 
 ## Fetch recommendations
@@ -17,20 +17,20 @@ The method returns a list of `CustomerRecommendation` objects containing the rec
 
 ### Arguments
 
-| Name    | Type                                            | Description |
-| ------- | ----------------------------------------------- | ----------- |
-| options | [CustomerRecommendationOptions](#customerrecommendationoptions) | Recommendation options (see below for details )
+| Name      | Type                                                            | Description |
+| --------- | --------------------------------------------------------------- | ----------- |
+| `options` | [CustomerRecommendationOptions](#customerrecommendationoptions) | Recommendation options. |
 
 ### CustomerRecommendationOptions
 
-| Name                       | Type                 | Description |
-| -------------------------- | -------------------- | ----------- |
-| Id (required)              | string               | ID of your recommendation model. |
-| FillWithRandom             | bool?                | If true, fills the recommendations with random items until size is reached. This is utilized when models cannot recommend enough items. |
-| Size                       | int                  | Specifies the upper limit for the number of recommendations to return. Defaults to 10. |
-| Items                      | Dictionary<string, string>? | If present, the recommendations are related not only to a customer, but to products with IDs specified in this array. Item IDs from the catalog used to train the recommendation model must be used. Input product IDs in a dictionary as `[product_id: weight]`, where the value weight determines the preference strength for the given product (bigger number = higher preference).<br/><br/>Example:<br/>`["product_id_1": "1", "product_id_2": "2",]` |
-| NoTrack                    | bool?                | Default value: false |
-| CatalogAttributesWhitelist | List<string>?        | Returns only the specified attributes from catalog items. If empty or not set, returns all attributes.<br/><br/>Example:<br/>`["item_id", "title", "link", "image_link"]` |
+| Name                         | Type                          | Description |
+| ---------------------------- | ----------------------------- | ----------- |
+| `Id` (required)              | `string`                      | ID of your recommendation model. |
+| `FillWithRandom`             | `bool?`                       | If `true`, fills the recommendations with random items until the size is reached. Applies when models can't recommend enough items. |
+| `Size`                       | `int`                         | Upper limit for the number of recommendations to return. Defaults to 10. |
+| `Items`                      | `Dictionary<string, string>?` | If present, the recommendations are related not only to a customer, but to products with IDs specified in this array. Item IDs from the catalog used to train the recommendation model must be used. Input product IDs in a dictionary as `[product_id: weight]`, where the value weight determines the preference strength for the given product (bigger number = higher preference).<br/><br/>Example:<br/>`["product_id_1": "1", "product_id_2": "2",]` |
+| `NoTrack`                    | `bool?`                       | Default value: `false`. |
+| `CatalogAttributesWhitelist` | `List<string>?`               | Returns only the specified attributes from catalog items. If empty or not set, returns all attributes.<br/><br/>Example:<br/>`["item_id", "title", "link", "image_link"]` |
 
 ### Example
 
@@ -46,19 +46,19 @@ var recommendations = await Bloomreach.BloomreachSDK.FetchRecommendation(
 
 #### CustomerRecommendation
 
-| Name                    | Type                 | Description |
-| ----------------------- | -------------------- | ----------- |
-| EngineName              | string               | Name of the recommendation engine used. |
-| ItemId                  | string               | ID of the recommended item. |
-| RecommendationId        | string               | ID of the recommendation engine (model) used. |
-| RecommendationVariantId | string?              | ID of the recommendation engine variant used. |
-| Data                    | Dictionary<string, object> | The recommendation engine data and recommended item IDs returned from the server. |
+| Name                      | Type                         | Description |
+| ------------------------- | ---------------------------- | ----------- |
+| `EngineName`              | `string`                     | Name of the recommendation engine used. |
+| `ItemId`                  | `string`                     | ID of the recommended item. |
+| `RecommendationId`        | `string`                     | ID of the recommendation engine (model) used. |
+| `RecommendationVariantId` | `string?`                    | ID of the recommendation engine variant used. |
+| `Data`                    | `Dictionary<string, object>` | The recommendation engine data and recommended item IDs returned from the server. |
 
 ## Fetch consent categories
 
 Use the `FetchConsents` method to get a list of your consent categories and their definitions.
 
-Use when you want to get a list of your existing consent categories and their properties, such as sources and translations. This is useful when rendering a consent form.
+Use it to get your existing consent categories and their properties, such as sources and translations. This is useful when you render a consent form.
 
 The method returns a list of `Consent` objects.
 
@@ -72,27 +72,27 @@ var consents = await Bloomreach.BloomreachSDK.FetchConsents();
 
 #### Consent
 
-| Name               | Type                              | Description |
-| -------------------| --------------------------------- | ----------- |
-| Id                 | string                            | Name of the consent category. |
-| LegitimateInterest | bool                              | If the user has legitimate interest. |
-| Sources            | [ConsentSources](#consentsources) | The sources of this consent. |
-| Translations       | Dictionary<string, Dictionary<string, string>> | Contains the translations for the consent.<br/><br/>Keys of this dictionary are the short ISO language codes (eg. "en", "cz", "sk"...) and the values are dictionaries containing the translation key as the dictionary key and translation value as the dictionary value. |
+| Name                 | Type                                             | Description |
+| -------------------- | ------------------------------------------------ | ----------- |
+| `Id`                 | `string`                                         | Name of the consent category. |
+| `LegitimateInterest` | `bool`                                           | If the user has legitimate interest. |
+| `Sources`            | [ConsentSources](#consentsources)                | The sources of this consent. |
+| `Translations`       | `Dictionary<string, Dictionary<string, string>>` | Contains the translations for the consent.<br/><br/>Keys of this dictionary are the short ISO language codes (for example `en`, `cz`, `sk`...) and the values are dictionaries containing the translation key as the dictionary key and translation value as the dictionary value. |
 
 #### ConsentSources
 
-| Name                | Type | Description |
-| --------------------| -------------------------- | ----------- |
-| CreatedFromCrm      | bool | Manually created from the web application. |
-| Imported            | bool | Imported from the importing wizard. |
-| FromConsentPage     | bool | Tracked from the consent page. |
-| PrivateApi          | bool | API which uses basic authentication. |
-| PublicApi           | bool | API which only uses public token for authentication. |
-| TrackedFromScenario | bool | Tracked from the scenario from event node. |
+| Name                  | Type   | Description |
+| --------------------- | ------ | ----------- |
+| `CreatedFromCrm`      | `bool` | Manually created from the web app. |
+| `Imported`            | `bool` | Imported from the importing wizard. |
+| `FromConsentPage`     | `bool` | Tracked from the consent page. |
+| `PrivateApi`          | `bool` | API which uses basic authentication. |
+| `PublicApi`           | `bool` | API which only uses public token for authentication. |
+| `TrackedFromScenario` | `bool` | Tracked from the scenario from event node. |
 
 ## Fetch customer segments
 
-Use real-time segments to personalize your app's content. The SDK returns the segments the current customer belongs to for an exposing category (for example `discovery`, `merchandising` or `content`) configured in {user.mkg}.
+Use real-time segments to personalize your app's content. The SDK returns the segments that the current customer belongs to in an exposing category configured in {user.mkg}, for example `discovery`, `merchandising`, or `content`.
 
 ### Get segments once
 
@@ -104,11 +104,17 @@ foreach (var segment in segments)
 }
 ```
 
-Pass `force: true` to always fetch from the platform instead of using the SDK's cache. Without it, the SDK fetches the segments only if its cache is empty, belongs to a previous customer, or is older than 5 seconds. The task returns an empty list if the SDK is not configured.
+Pass `force: true` to always fetch from the platform instead of using the SDK's cache. Without `force: true`, the SDK fetches the segments only in these cases:
+
+- The cache is empty.
+- The cache belongs to a previous customer.
+- The cache is older than 5 seconds.
+
+The task returns an empty list if the SDK isn't configured.
 
 ### Observe segment changes
 
-Register a `SegmentationDataCallback` to be notified whenever the customer's segments in a category change, for example after `IdentifyCustomer` or after tracking an event that moves the customer into another segment:
+Register a `SegmentationDataCallback` to be notified whenever the customer's segments in a category change. A change can happen, for example, after `IdentifyCustomer` or after you track an event that moves the customer into another segment:
 
 ```csharp
 var callback = new SegmentationDataCallback(
@@ -122,7 +128,7 @@ Bloomreach.BloomreachSDK.RegisterSegmentationDataCallback(callback);
 Bloomreach.BloomreachSDK.UnregisterSegmentationDataCallback(callback);
 ```
 
-You can register several callbacks, also for the same category. The callback may be called on a background thread; switch to the main thread (for example with `MainThread.BeginInvokeOnMainThread`) before updating UI. Callbacks are removed when you call `StopIntegration`.
+You can register several callbacks, including several for the same category. The SDK may call the callback on a background thread. Before you update the UI, switch to the main thread, for example with `MainThread.BeginInvokeOnMainThread`. `StopIntegration` removes all callbacks.
 
 The SDK reloads the segments in the following cases:
 
@@ -132,21 +138,21 @@ The SDK reloads the segments in the following cases:
   - **Android:** after the event has been uploaded.
   - **iOS:** only in `FlushMode.Immediate`.
 
-The SDK waits 5 seconds after a trigger before it reloads, so that events tracked in quick succession lead to one request. After a reload, it notifies the callbacks whose category changed. A callback registered with `includeFirstLoad: true` also receives the result of its first reload when nothing changed.
+The SDK waits 5 seconds after a trigger before it reloads, so events tracked in quick succession lead to one request. After a reload, the SDK notifies the callbacks whose category changed. A callback registered with `includeFirstLoad: true` also receives the result of its first reload when nothing changed.
 
-> ❗️ Use immediate flushing
+> 🚧 Use immediate flushing
 >
 > Segments are calculated from the events uploaded to {user.mkg}. To get accurate results, keep the [flushing mode](https://documentation.bloomreach.com/engagement/docs/maui-sdk-data-flushing#flushing-modes) `FlushMode.Immediate` (the default).
 
 ### Segment
 
-| Name             | Type   | Description |
-| ---------------- | ------ | ----------- |
-| `Id`             | string? | ID of the segment. |
-| `SegmentationId` | string? | ID of the segmentation the segment belongs to. |
+| Name             | Type      | Description |
+| ---------------- | --------- | ----------- |
+| `Id`             | `string?` | ID of the segment. |
+| `SegmentationId` | `string?` | ID of the segmentation the segment belongs to. |
 
 `Segment` is a `Dictionary<string, string>`, so any additional values returned by the platform are available by key.
 
 ### Troubleshooting
 
-The SDK logs the segmentation process with the prefix `Segments:`, for example when it skips a reload because no callback is registered or when a fetch fails. Set the [log level](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#log-level) to `Verbose` to see all of these messages. Supporting processes, such as HTTP communication, log without this prefix.
+The SDK logs the segmentation process with the prefix `Segments:`. For example, it logs when it skips a reload because no callback is registered or when a fetch fails. To see all of these messages, set the [log level](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#log-level) to `Verbose`. Supporting processes, such as HTTP communication, log without this prefix.

@@ -6,10 +6,13 @@ category:
 parent:
   uri: maui-sdk
 content:
-  excerpt: Display in-app personalization based on definitions set up in Marketing using the MAUI SDK
+  excerpt: Display in-app messages and in-app content blocks in your MAUI app with the Bloomreach MAUI SDK, based on the campaigns that you set up in Bloomreach.
 ---
 
-Through in-app personalization, {user.mkg} provides ways to display campaigns within your mobile applications. In-app personalization can take the form of in-app messages that appear as overlays or pop-ups, or in-app content blocks that appear in line with the app's existing content.
+In-app personalization lets {user.mkg} display campaigns within your mobile apps. It takes two forms:
+
+- In-app messages appear as overlays or pop-ups.
+- In-app content blocks appear in line with the app's existing content.
 
 The following pages describe how to implement in-app messages and in-app content blocks using the SDK:
 

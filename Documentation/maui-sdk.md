@@ -4,26 +4,17 @@ slug: maui-sdk
 category:
   uri: /branches/2/categories/guides/Developers
 content:
-  excerpt: Bloomreach SDK for MAUI
+  excerpt: Integrate the Bloomreach MAUI SDK into your .NET MAUI app on Android and iOS to track events and customers, send push notifications, and show in-app messages.
 ---
-
-## What is the {user.br} MAUI SDK?
-
-The {user.br} MAUI SDK allows you to integrate your MAUI-based mobile application with {user.mkg} and track your customers' behavior in your app. Integrating the SDK in your app will enable you to track events and customer properties, send push notifications, and display in-app messages and content blocks.
+The {user.br} MAUI SDK integrates your MAUI-based mobile app with {user.mkg} and tracks your customers' behavior in your app. With the SDK, you can track events and customer properties, send push notifications, and display in-app messages and content blocks.
 
 The MAUI SDK is implemented as a wrapper around the native [Android](https://documentation.bloomreach.com/engagement/docs/android-sdk) and [iOS](https://documentation.bloomreach.com/engagement/docs/ios-sdk) SDKs.
 
-The SDK is [available as open source on GitHub](https://github.com/exponea/bloomreach-maui-sdk) for maximum transparency and includes an [Example app for MAUI SDK](https://documentation.bloomreach.com/engagement/docs/maui-sdk-example-app) you can use as a reference implementation.
+The SDK is [available as open source on GitHub](https://github.com/exponea/bloomreach-maui-sdk) for maximum transparency. It includes an [Example app for MAUI SDK](https://documentation.bloomreach.com/engagement/docs/maui-sdk-example-app) that you can use as a reference implementation.
 
-> ❗️
+> ❗️ Warning
 >
-> Always make sure to capture explicit consent before using the SDK to track and collect data.
-
-## Video tutorial
-
-This short video guide provides a step-by-step introduction to integrating the MAUI SDK into your app.
-
-<iframe src="//cdn.embedly.com/widgets/media.html?src=https%3A%2F%2Fwww.youtube.com%2Fembed%2FDbmQZJWYVfs%3Ffeature%3Doembed&display_name=YouTube&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DDbmQZJWYVfs&image=https%3A%2F%2Fi.ytimg.com%2Fvi%2FDbmQZJWYVfs%2Fhqdefault.jpg&key=7788cb384c9f4d5dbbdbeffd9fe4b92f&type=text%2Fhtml&schema=youtube" width="854" height="480" scrolling="no" title="YouTube embed" frameBorder="0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture;" allowFullScreen={true}></iframe>
+> Always capture explicit consent before using the SDK to track and collect data.
 
 ## Get started
 

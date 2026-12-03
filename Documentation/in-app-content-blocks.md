@@ -6,20 +6,20 @@ category:
 parent:
   uri: maui-sdk-in-app-personalization
 content:
-  excerpt: Display native in-app content blocks based on definitions set up in Marketing using the MAUI SDK
+  excerpt: Add in-app content block placeholders and carousels to your MAUI app with the Bloomreach MAUI SDK. Prefetch content, customize actions, and fix display issues.
 ---
 
-In-app content blocks provide a way to display campaigns within your mobile applications that seamlessly blend with the overall app design. Unlike [in-app messages](https://documentation.bloomreach.com/engagement/docs/maui-sdk-in-app-messages) that appear as overlays or pop-ups demanding immediate attention, in-app content blocks display inline with the app's existing content.
+In-app content blocks display campaigns within your mobile apps in a way that blends with the overall app design. [In-app messages](https://documentation.bloomreach.com/engagement/docs/maui-sdk-in-app-messages) appear as overlays or pop-ups that demand immediate attention. In-app content blocks display inline with the app's existing content.
 
-You can strategically position placeholders for in-app content blocks within your app, either for a single content block or as a carousel that rotates through several of them.
+You can position placeholders for in-app content blocks within your app. A placeholder can show a single content block or a carousel that rotates through several of them.
 
-> 📘
+> 📘 Note
 >
-> Refer to the [In-app content blocks](https://documentation.bloomreach.com/engagement/docs/in-app-content-blocks) user guide for instructions on how to create in-app content blocks in {user.mkg}.
+> To create in-app content blocks in {user.mkg}, see the [In-app content blocks](https://documentation.bloomreach.com/engagement/docs/in-app-content-blocks) user guide.
 
 ## Integration
 
-Each in-app content block must have a `Placeholder ID` specified in its [settings](https://documentation.bloomreach.com/engagement/docs/in-app-content-blocks#configure-settings) in {user.mkg}. The SDK displays an in-app content block in the corresponding placeholder view in the app if the current app user matches the target audience.
+Each in-app content block must have a **Placeholder ID** specified in its [settings](https://documentation.bloomreach.com/engagement/docs/in-app-content-blocks#configure-settings) in {user.mkg}. If the current app user matches the target audience, the SDK displays the in-app content block in the corresponding placeholder view in the app.
 
 ### Register the view handlers
 
@@ -50,11 +50,11 @@ stack.Add(placeholderView);
 
 The content block's height is only known after it has loaded. Use `HeightCompletion` to size the view.
 
-- **Android:** add placeholder and carousel views to the screen only after you [initialize the SDK](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#initialize-the-sdk). A view added before the SDK is configured stays empty, even after `Configure`.
+**Android:** add placeholder and carousel views to the screen only after you [initialize the SDK](https://documentation.bloomreach.com/engagement/docs/maui-sdk-setup#initialize-the-sdk). A view added before the SDK is configured stays empty, even after `Configure`.
 
-> 👍
+> 📘 Note
 >
-> Always use descriptive, human-readable placeholder IDs. They are tracked as an event property and can be used for analytics within {user.mkg}.
+> Always use descriptive, human-readable placeholder IDs. The SDK tracks them as an event property, and you can use them for analytics within {user.mkg}.
 
 ### Add a carousel view
 
@@ -92,7 +92,9 @@ The callback also provides `OnMessagesChanged`, `OnError`, `OnCloseClicked`, `On
 
 #### Filter and sort carousel content
 
-Override `FilterContentBlocks` to choose which content blocks the carousel shows, and `SortContentBlocks` to change their order. `SortContentBlocks` receives the content blocks in the default order (by priority, then name). Both are called synchronously while the carousel loads, so they must return quickly. Return content blocks from the list you received; others are ignored.
+Override `FilterContentBlocks` to choose which content blocks the carousel shows, and `SortContentBlocks` to change their order. `SortContentBlocks` receives the content blocks in the default order (by priority, then name).
+
+The SDK calls both methods synchronously while the carousel loads, so they must return quickly. Return content blocks from the list you received. The SDK ignores any other content blocks.
 
 ```csharp
 public class FilteredCarouselCallback : ContentBlockCarouselCallback
@@ -121,15 +123,15 @@ The SDK automatically tracks `banner` events for in-app content blocks with the 
 - `close`: User clicked on the close button inside the in-app content block.
 - `error`: Displaying the in-app content block failed. The event contains an `error` property with an error message.
 
-> ❗️
+> 🚧 Important
 >
-> In-app content block tracking may be affected by the [tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) feature, which in enabled mode requires explicit consent for tracking.
+> In-app content block tracking may be affected by the [tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent) feature, which, when enabled, requires explicit consent for tracking.
 
 ## Customization
 
 ### Prefetch in-app content blocks
 
-The SDK can only display an in-app content block after it has been fully loaded (including its content, any images, and its height). Therefore, the in-app content block may only show in the app after a delay.
+The SDK can only display an in-app content block after it has been fully loaded, including its content, any images, and its height. As a result, the in-app content block may only show in the app after a delay.
 
 You can prefetch in-app content blocks for specific placeholders so they display as soon as possible:
 
@@ -143,7 +145,7 @@ Bloomreach.BloomreachSDK.Configure(config);
 
 ### Control content at runtime
 
-`Bloomreach.BloomreachSDK.InAppContentBlocks` lets you warm content before showing a placeholder, wait for it, or evict it after a known content change. Rendering and tracking stay with the placeholder and carousel views. The SDK must be configured.
+`Bloomreach.BloomreachSDK.InAppContentBlocks` lets you warm content before showing a placeholder, wait for the content, or evict it after a known content change. Rendering and tracking stay with the placeholder and carousel views. The SDK must be configured.
 
 ```csharp
 // Warm content for screens the user is likely to open next
@@ -162,15 +164,23 @@ var showBanner = decision.Status == InAppContentBlockAvailabilityStatus.Resolved
 Bloomreach.BloomreachSDK.InAppContentBlocks.Invalidate(new[] { "example_top" }, "cart changed");
 ```
 
-- `Prefetch` waits until each placeholder is `Ready` or `Empty`. With a deadline, it returns a snapshot when the deadline expires; placeholders that are still loading are reported as `Loading` on iOS and `Empty` on Android, and loading continues in the background.
-- `Availability` returns `TimedOut` when the deadline expires first; loading continues and a later call or a placeholder view can use the content.
-- `Invalidate` with `InAppContentBlockInvalidateMode.Eager` (default) reloads immediately; `Lazy` reloads on next access. Don't invalidate right after a successful prefetch: it discards the warmed content.
-- `Invalidate` doesn't refresh placeholder and carousel views that are already displayed; they keep showing the content they loaded. To show the reloaded content, replace the view with a new `InAppContentBlockPlaceholder` or `InAppContentBlockCarousel`. The new view loads the content again and tracks a new `show` event.
+- `Prefetch` waits until each placeholder is `Ready` or `Empty`.
+  - With a deadline, `Prefetch` returns a snapshot when the deadline expires.
+  - Placeholders that are still loading at that point are reported as `Loading` on iOS and `Empty` on Android.
+  - Loading continues in the background.
+- `Availability` returns `TimedOut` when the deadline expires first. Loading continues, and a later call or a placeholder view can use the content.
+- `Invalidate` reloads content according to the mode you pass.
+  - `InAppContentBlockInvalidateMode.Eager` (default) reloads immediately.
+  - `Lazy` reloads on next access.
+  - Don't invalidate right after a successful prefetch, because it discards the warmed content.
+- `Invalidate` doesn't refresh placeholder and carousel views that are already displayed. They keep showing the content they loaded.
+  - To show the reloaded content, replace the view with a new `InAppContentBlockPlaceholder` or `InAppContentBlockCarousel`.
+  - The new view loads the content again and tracks a new `show` event.
 - The SDK resets loaded content when the customer changes. Call `Prefetch` after `IdentifyCustomer` or `Anonymize`, not before, so that the content is loaded for the current customer.
 
 ### Display an in-app content block after its content has loaded
 
-Your layout may depend on whether an in-app content block is available, or on its exact dimensions, which are only known once it has loaded. Use the `OnContentReady` callback of the placeholder view:
+Your layout may depend on whether an in-app content block is available, or on its exact dimensions. Both are only known once the content block has loaded. Use the `OnContentReady` callback of the placeholder view:
 
 ```csharp
 placeholderView.OnContentReady = contentLoaded =>
@@ -185,9 +195,9 @@ placeholderView.OnContentReady = contentLoaded =>
 
 ### Customize action behavior
 
-When an in-app content block is shown or an action (click, close) is performed, the SDK by default tracks the appropriate event and, for a button click, opens the link.
+By default, the SDK tracks the appropriate event when an in-app content block is shown or an action (click, close) is performed. For a button click, the SDK also opens the link.
 
-For a placeholder view, pass an `InAppContentBlockCallback`. With `overrideDefaultBehavior: true`, the SDK neither tracks the events nor handles the actions, and your callback is responsible for both:
+For a placeholder view, pass an `InAppContentBlockCallback`. With `overrideDefaultBehavior: true`, the SDK neither tracks the events nor handles the actions. Your callback is responsible for both:
 
 ```csharp
 public class CustomInAppContentBlockCallback : InAppContentBlockCallback
@@ -225,7 +235,7 @@ var placeholderView = new InAppContentBlockPlaceholder("example_top", new Custom
 
 To track these events regardless of [tracking consent](https://documentation.bloomreach.com/engagement/docs/maui-sdk-tracking-consent), use `TrackInAppContentBlockShownWithoutTrackingConsent`, `TrackInAppContentBlockClickWithoutTrackingConsent`, `TrackInAppContentBlockCloseWithoutTrackingConsent`, and `TrackInAppContentBlockErrorWithoutTrackingConsent`. They take the same parameters.
 
-For a carousel, set the options on `ContentBlockCarouselCallback` instead: `overrideDefaultBehavior: true` stops the SDK from handling actions, and `trackActions: false` stops automatic click and close tracking.
+For a carousel, set the options on `ContentBlockCarouselCallback` instead. `overrideDefaultBehavior: true` stops the SDK from handling actions. `trackActions: false` stops automatic click and close tracking.
 
 ```csharp
 public class CustomCarouselCallback : ContentBlockCarouselCallback
@@ -241,17 +251,17 @@ public class CustomCarouselCallback : ContentBlockCarouselCallback
 
 ## Troubleshooting
 
-> 👍
->
-> The SDK logs detailed information while loading in-app content blocks at the verbose log level. When troubleshooting, set `Bloomreach.BloomreachSDK.SetLogLevel(LogLevel.Verbose)` first.
+The SDK logs detailed information while loading in-app content blocks at the verbose log level. When troubleshooting, set `Bloomreach.BloomreachSDK.SetLogLevel(LogLevel.Verbose)` first.
 
 ### In-app content block not displayed
 
 - Make sure you registered the view handlers in `MauiProgram.cs`.
 - **Android:** make sure you add the views to the screen after the SDK is configured. A view added before `Configure` stays empty.
-- The SDK can only display an in-app content block after it has been fully loaded (including its content, any images, and its height), so it may appear after a delay.
+- The SDK can only display an in-app content block after it has been fully loaded, including its content, any images, and its height. As a result, the content block may appear after a delay.
 - Make sure the placeholder IDs in the in-app content block configuration in {user.mkg} and in your app match.
 
 ### In-app content block shows an incorrect image
 
-To reduce API calls and loading time, the SDK caches the images contained in content blocks. Once the SDK downloads an image, an image with the same URL may not be downloaded again. If a content block contains a new image with the same URL as a previously used image, the cached image is displayed. Always use different URLs for different images.
+To reduce API calls and loading time, the SDK caches the images contained in content blocks. Once the SDK downloads an image, an image with the same URL may not be downloaded again.
+
+If a content block contains a new image with the same URL as a previously used image, the SDK displays the cached image. Always use different URLs for different images.
