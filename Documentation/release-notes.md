@@ -9,10 +9,8 @@ content:
   excerpt: Review Bloomreach MAUI SDK release notes for 2.0.0 and earlier versions, including new features, behavior changes, fixes, and upgrade steps from 1.x to 2.0.0.
 ---
 
-## Release Notes
-
 ## Release Notes for 2.0.0
-#### Unreleased
+#### December 03, 2026
 * Breaking:
   * Requires .NET 10 and .NET MAUI 10: target `net10.0-android` and `net10.0-ios`. Version 1.0.0 targeted .NET 6 on Android and .NET 7 on iOS; .NET 6 to 9 are no longer supported.
   * Raises the minimum Android version to 6.0 (API 23, previously API 21), required by current AndroidX libraries, and the minimum iOS version to 15.0 (previously 14.2).
