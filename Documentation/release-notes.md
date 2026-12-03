@@ -9,10 +9,10 @@ content:
   excerpt: Review Bloomreach MAUI SDK release notes for 2.0.0 and earlier versions, including new features, behavior changes, fixes, and upgrade steps from 1.x to 2.0.0.
 ---
 
-## Release notes for 2.0.0
+## Release Notes
 
-### Unreleased
-
+## Release Notes for 2.0.0
+#### Unreleased
 * Breaking:
   * Requires .NET 10 and .NET MAUI 10: target `net10.0-android` and `net10.0-ios`. Version 1.0.0 targeted .NET 6 on Android and .NET 7 on iOS; .NET 6 to 9 are no longer supported.
   * Raises the minimum Android version to 6.0 (API 23, previously API 21), required by current AndroidX libraries, and the minimum iOS version to 15.0 (previously 14.2).
@@ -68,7 +68,6 @@ content:
   * Fixes `FlushData` returning `false` on iOS while another flush was running. It now waits up to 10 seconds for that flush, as the React Native SDK does.
 
 ### Upgrading from 1.x
-
 1. Change your app's target frameworks to `net10.0-android;net10.0-ios` and update the `BloomreachSDK` package to 2.0.0.
 2. Set `SupportedOSPlatformVersion` to at least `23.0` for Android and `15.0` for iOS.
 3. iOS: add a `UIApplicationSceneManifest` and a `SceneDelegate`, and move universal link handling from `AppDelegate` to the scene delegate.
@@ -78,26 +77,20 @@ content:
 7. If your opened push callback compared `ActionType` with iOS values such as `browser`, use `web` instead.
 8. The SDK tracks the push token in `notification_state` events instead of the customer properties `google_push_notification_id`, `huawei_push_notification_id`, and `apple_push_notification_id`. Make sure your {user.mkg} project allows creating `notification_state` events. If it blocks new event types, token registration fails silently. If several apps share the project, set `ApplicationId` in your `Configuration`. See [Token tracking via notification_state event](https://documentation.bloomreach.com/engagement/docs/android-sdk-push-notifications#token-tracking-via-notification_state-event).
 
-## Release notes for 1.0.0
-
-### October 2, 2023
-
+## Release Notes for 1.0.0
+#### October 2, 2023
 * Features
   * App Inbox support added
   * Fetch Consents and Recommendations support added
 
-## Release notes for 0.2.0
-
-### September 28, 2023
-
+## Release Notes for 0.2.0
+#### September 28, 2023
 * Features
   * In-app messages support added
   * PUSH notifications support added
 
-## Release notes for 0.1.0
-
-### September 14, 2023
-
+## Release Notes for 0.1.0
+#### September 14, 2023
 * Features
   * Added base API
   * Added tracking API
